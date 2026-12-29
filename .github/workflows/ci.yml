@@ -1,0 +1,48 @@
+name: Verify VLSI Prep
+on:
+  push:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm run check
+      - run: npm test
+      - run: npm run build:pages
+  firebase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: firebase88/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: npm ci --prefix firebase88 --no-fund --no-audit
+      - name: Verify client bundle and offline cache
+        run: |
+          npm run build:firebase
+          git diff --exit-code --stat -- dist
+      - name: Test access rules, sync, peer rooms and 100 simulated workspaces
+        run: npm run test:firebase

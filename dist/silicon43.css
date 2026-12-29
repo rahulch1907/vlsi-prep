@@ -1,0 +1,29 @@
+.entry43 .x40-launch{margin:0}
+.domains43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.domains43 .pv-launch,.domains43 .v42-block{margin:0;min-width:0;width:100%;gap:10px;padding:14px 16px}
+.domains43 .pv-launch>svg{flex-shrink:0}
+.domains43 .pv-launch small,.domains43 .v42-block small,.sc43 small{color:var(--sub);font-size:.87rem;line-height:1.45;display:block}
+.sc43 h3,.sc43 p,.sc43 h2{margin:0;line-height:1.48}
+.sc43 .actions{margin-top:2px}
+.sc43 .v42-table{margin:0}
+.sc43 .v42-table table{width:100%}
+.sc43 .v42-table th,.sc43 .v42-table td{text-align:start}
+.sc43 .curve43{display:block;width:100%;max-width:570px;border:1px solid #273751;border-radius:18px;background:#0e172a;justify-self:center}
+.curve43 text{font-size:13px;fill:#bacce8;font-weight:500;stroke:none;font-variant-numeric:tabular-nums}
+.curve43 text.bright43,.diagram43 text{font-weight:650;fill:#f3f6ff;font-size:15px}
+.sc43 .field43,.sc43 .choice43{min-width:0;margin:0;padding:0;border:0;line-height:1.5;font-weight:650}
+.field43>div{display:flex;align-items:center;gap:13px;margin-top:10px;font-weight:600}
+.field43 input{max-width:220px;min-width:0;width:72%}
+.sc43 .choice43 legend{padding:0}
+.sc43 .choice43 label{min-height:46px;display:flex;align-items:center;gap:10px;font-weight:500;line-height:1.4;background:var(--inner);border:1px solid var(--border);border-radius:15px;padding:12px 14px;margin:8px 0 0;cursor:pointer}
+.sc43 .choice43 input{appearance:auto;accent-color:var(--accent);flex:0 0 17px;width:17px;height:17px;min-height:0;margin:0;padding:0}
+.choice43 label:has(:checked),.choice43 label:hover{border-color:var(--accent-text);background:var(--soft)}
+#hint43:empty{display:none}
+#hint43{color:var(--danger)}
+@media(max-width:620px){
+ .domains43{grid-template-columns:minmax(0,1fr)}
+ .curve43 text{font-size:15px}
+ .domains43 .v42-block{grid-template-columns:auto 1fr;align-items:center}
+ .domains43 .v42-block small,.domains43 .v42-block .actions{grid-column:1/-1}
+ .sc43 .choice43 label{padding:11px}
+}

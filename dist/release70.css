@@ -1,0 +1,37 @@
+.pack67{margin-top:21px}
+.pack67 h2{display:flex;align-items:center;gap:10px;line-height:1.25}
+.pack67 h2 svg{color:var(--accent-text)}
+.pack67 .actions,.confirm67 .actions{flex-wrap:wrap;gap:12px}
+.pack67 .hint{margin:16px 0 0;max-width:80ch;font-size:.9rem;color:var(--sub);line-height:1.55}
+.pack67 [hidden]{display:none!important}
+#status67,#error67{font-size:.938rem;line-height:1.5;overflow-wrap:anywhere;margin:12px 0 0;color:var(--accent-text)}
+#status67:empty,#error67:empty{display:none}
+.confirm67 h3{font-size:1rem;margin:18px 0 0}
+.confirm67 p,.probe69 p{line-height:1.55}
+.checks69{border:1px solid var(--border);border-radius:18px;padding:6px 14px;background:var(--inner)}
+.checks69 p{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:9px 0;font-size:.938rem}
+.checks69 p+p{border-top:1px solid var(--border)}
+.checks69 span{color:var(--sub);text-align:right}
+.vox,.vox-clip,.vox-actions,.probe69,.vox-shelf,.vox-row,.vox-file span{min-width:0;overflow-wrap:anywhere}
+.vox .vox-audio,.vox-shelf .vox-audio{display:block;width:100%;min-width:0;max-width:100%}
+.vox-file span{white-space:normal}
+@media(max-width:680px),(pointer:coarse){
+ .vox-panel .vox-row .btn,.vox-panel .vox-actions .vox-link,.vox-row button,.vox-actions :is(a,button),.vox-shelf button,.pack67 button,.confirm67 button,.probe69 button{height:auto;min-height:44px;max-width:100%;white-space:normal;line-height:1.35}
+ .vox-actions :is(a,button){display:inline-flex;align-items:center}
+ .vox-row{gap:8px}
+ .vox .vox-panel{padding:12px}
+ .vox-panel textarea,.guide-modal :is(textarea,input),.finder63 input,.pick-search input{font-size:1rem}
+ .vox-row .vox-mic,.vox-row .vox-stop{flex:1 1 100%;justify-content:center}
+ .vox-actions,.vox-row{gap:6px 12px}
+ .guide-modal,.finder63{overscroll-behavior:contain;max-height:calc(95dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ .finder63 #hits .desk-option{min-height:42px}
+}
+@media(max-width:450px){
+ .pack67 .actions button,.confirm67 .actions button{width:100%;justify-content:center}
+ .checks69 p{font-size:.9rem;align-items:baseline}
+ .vox-switch button{flex:1 1 auto}
+ .vox-panel .vox-switch .btn.vox-link{min-height:44px}
+ .vox .vox-cap{flex-wrap:wrap}
+ .probe69 .row60{flex-wrap:wrap}
+ .finder63 .results63{flex-wrap:wrap;gap:6px}
+}

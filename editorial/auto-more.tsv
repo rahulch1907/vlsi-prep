@@ -1,0 +1,93 @@
+How do you skip commented failures?|Ignore lines starting with # after lstrip().|What if distinct cells exhaust memory?|Use a disk-backed keyed table of first offsets.|Can malformed failures be silently ignored?|Report rejected lines and flag incomplete evidence.
+How would you return absent names only?|Subtract the actual name set from expected.|Which method bounds memory on huge lists?|Externally sort and merge adjacent group counts.|Can equal counts certify a symbol replacement?|Require pin order and binding checks too.
+How do you reject duplicated headers?|Compare header count with distinct name count.|How do you manage renamed waiver columns?|Use explicit mappings per supported schema version.|Can waivers lack named owners?|Require responsibility before approval.
+How do you locate rejected widths?|Attach source row numbers to conversion errors.|How do you support multiple technology grids?|Bind scale and grid to the technology version.|Can coordinates move unchanged between kits?|Verify matching units and physical dimensions first.
+How would you include all third-place ties?|Rescan for durations meeting the third highest threshold.|Can a top-three heap handle late retractions?|Retain source history or rebuild corrected rankings.|Does queue delay count as execution?|Track waiting and execution separately.
+How do you find dependency leaves?|Select keys with empty predecessor collections.|Can independent tasks proceed despite cycles?|After prepare reports a cycle, process available ready nodes.|Who should break cross-library dependency loops?|Assign an integration owner to define dependency direction.
+How do you count corners per block?|Count distinct indexed pairs by block.|How do you detect inaccessible subtrees?|Handle traversal errors explicitly and reconcile expected paths.|Can kit releases share an index?|Include release identity in all archive keys.
+How do you report time spent at peak?|Sum intervals with the maximum active count.|How should time zones be reconciled?|Normalize aware timestamps before sorting events.|How should open jobs enter monthly reports?|Clip at reporting cutoff and disclose unfinished observations.
+How do you list only affected corners?|Collect corner names from missing pairs into a set.|How would cell-specific eligibility change this?|Iterate explicit allowed corners per cell.|Should running jobs enter completion percentages?|Separate dispatched, running and completed counts.
+How do you remove failed candidates?|Clean up owned temporary paths in finally.|What if staging initially occurs on another filesystem?|Copy to destination staging before local atomic replacement.|Should failed refreshes remain invisible to users?|Flag stale results and show publication time.
+How do you prepend an executable name?|Use set cmd [linsert $opts 0 $program]. The executable becomes a single list element even if its path contains spaces. Pass the resulting list with argument expansion when invoking it.|How can options span tool versions?|Check against supported flags for each version.|Should users submit free-form command text?|Prefer typed options and reproducible argument manifests.
+How do you group counts per cell?|Maintain separate cell dictionaries of rule counts.|How do you save space for sparse tallies?|Materialize missing zeroes only at reporting time.|Do zero counts prove activation?|Require independent evidence the checks ran.
+How do you handle a missing bit index?|Check for -1 before indexing the list.|How do you distinguish invalid bit notation?|Validate syntax and bounds before lookup.|Should translated bus notation ship untested?|Require reversible mapping and verified bit correspondence.
+How do you reject invalid durations?|Check strict integer type and nonnegative range.|How do parallel workers keep ties deterministic?|Use a secondary key independent of arrival order.|-|-
+How do you enumerate one cell's metrics?|Iterate its subdictionary with dict for.|Why avoid underscore-separated compound keys?|Embedded underscores can cause key collisions.|-|-
+How do you flag an empty report?|Check the successful record count after reading.|What changes for nonblocking channels?|Use readable events and explicit EOF checks.|-|-
+How do you count removals without storing names?|Increment a counter for rejected entries.|How do you compare exclusion policies?|Compare retained input positions under each policy.|-|-
+How do you preserve invalid input for review?|Store raw text, line number and error.|How do comments survive serialization?|Construct Tcl lists then verify round-trip equality.|-|-
+How do you select cells failing schematic?|Search each view list using lsearch -exact.|How do you preserve frequency and order?|Keep occurrence counts alongside first-seen lists.|-|-
+How do you allow indented comments?|Apply string trimleft before checking #.|Why avoid a plain PASS substring search?|Comments and diagnostics create false positives.|-|-
+How do you reject surplus fields?|Require exactly three resulting entries.|How can blank owners remain distinguishable?|Validate owner and reason independently.|-|-
+How do you return only duplicate IDs?|Filter final counts greater than one.|How do workers merge duplicate indexes?|Select minimum global position per ID and sum counts.|-|-
+How do you collect matching line numbers?|Increment a counter while streaming each record.|How do you avoid matching longer sibling paths?|Require the documented component boundaries.|-|-
+How do you group equivalent suffixes?|Hash original IDs by normalized digit strings.|Why cache parsed suffixes?|Comparisons repeatedly revisit the same names.|-|-
+How do you detect missing END at EOF?|Check for remaining active sections.|How do you bound malformed nesting?|Reject stacks exceeding the approved nesting depth.|-|-
+How do you report cells without usable samples?|Emit an unavailable status for zero counts.|How do you compare mixed memory units?|Normalize to agreed units before accumulation.|-|-
+How do you limit long valid chains?|Enforce a declared depth limit with diagnostics.|What invalidates alias caches?|Rebuild on mapping or target identity changes.|-|-
+How do you reject embedded unit matches?|Anchor the complete input grammar.|How do you avoid native integer overflow?|Bound digits or use arbitrary precision integers.|-|-
+How do you detect unsorted source rows?|Compare each name with its predecessor.|How do you retain common multiplicities?|Emit the minimum of paired group counts.|-|-
+How do you emit the inverse mapping?|Require uniqueness then swap validated keys and values.|Why avoid sequential in-place mapping?|Earlier replacements could overwrite later source names.|-|-
+How do you support dash-prefixed filenames?|Insert -- before paths for supporting tools.|Why avoid rebuilding a command string?|Reparsing can change argument boundaries and literal characters.|-|-
+How do you retain checker stderr separately?|Redirect the checker's error stream into a dedicated file.|How do you support shells lacking pipefail?|Stage checker output and inspect each command separately.|-|-
+How do you locate stale workspaces?|Record owner, run ID and lifecycle status.|Why protect scratch path variables?|Overwriting them could misdirect cleanup.|-|-
+How do you locate unreadable paths?|Record line numbers against failed opens.|Why redirect input into the loop directly?|Pipeline subshells may lose accumulated state.|-|-
+How do you detect missing kit paths?|Preflight the selected directory and required files.|How do you avoid inherited environment drift?|Supply a minimal documented environment to each job.|-|-
+How do you distinguish skipped blocks?|Track a separate skipped counter with reasons.|How do parallel workers safely aggregate counts?|Merge independent status records in one parent.|-|-
+How do you preserve spaced option values?|Use quoted expansions when forwarding OPTARG values.|Why distinguish missing arguments from unknown flags?|Each needs a different corrective diagnostic.|-|-
+How do you time individual jobs?|Measure start and finish within each child.|How do you guarantee deterministic report order?|Collect by input index instead of completion time.|-|-
+How do you preserve percent signs?|Use fixed printf formats with separate arguments.|How should multiline values be handled?|Reject them under a single-line output contract.|-|-
+How do you exclude symbolic links?|Reject entries satisfying the -L test.|How do you isolate changed shell options?|Enable options in a dedicated subshell.|-|-
+How do you skip cached reports?|Prune cache directories before matching files.|How do you process millions of matches?|Stream NUL records through bounded batches.|-|-
+How do you exclude mounted subtrees?|Restrict traversal with -xdev for other filesystems.|How do you detect growing artifacts?|Recheck metadata or inventory immutable completed files.|-|-
+How do you find shared names?|Use comm -12 with sorted inputs.|What if corner aliases differ across tools?|Validate canonical mappings before comparison.|-|-
+How do you inspect available inodes?|Use GNU df --output=iavail for the destination.|What if space disappears during execution?|Check writes and flag incomplete artifacts.|-|-
+How do you report candidate modification times?|GNU stat -c %Y -- "$file" prints modification time in epoch seconds. For files modified in the same second, keep the higher-resolution comparison against the stamp.|Why avoid a current-time cutoff alone?|Concurrent edits could escape the chosen review window.|-|-
+How do you list differing byte positions?|Use cmp -l and preserve status.|Should identical sizes bypass content comparison?|No. Equal lengths allow differing bytes.|-|-
+How do you list all links regardless of destination?|Use find -P ./kits -type l -print0 with the intended search root. Physical traversal lists the links themselves, including dangling ones, and does not descend through linked directories.|Which account should validate accessibility?|Run under the intended consumer identity.|-|-
+How do you permit five seconds of waiting?|Replace -n with -w 5.|Why control inherited lock descriptors?|Background descendants could prolong ownership unexpectedly.|-|-
+How do you convert KiB to MiB?|Divide the reported number by 1024.|Why record timestamps for each sample?|Irregular intervals distort time-weighted usage estimates.|-|-
+How do you shorten tests of the supervisor?|Inject fractional-second budgets in controlled fixtures.|Why check reports even after zero status?|Completion does not establish the verification verdict.|-|-
+How do you reject leading zeroes?|Start the digit sequence with [1-9].|How do you extract rule IDs from multiple grammars?|Dispatch by declared report format first.|-|-
+How do you reject markers outside bounds?|Compare both parsed values with allowed limits.|When should location rounding occur?|After preserving precise original coordinates for comparison.|-|-
+How do you reject empty diagnostics?|Require a non-whitespace message character.|Why anchor severity to record start?|Quoted messages may contain unrelated severity labels.|-|-
+How do you reject descending declarations?|Check left is at most right.|Why preserve raw bound spellings?|Normalization might obscure naming discrepancies.|-|-
+How do you emit the final name only?|Retain the last capture during iteration.|What if quoted names contain spaces?|Use a quoting-aware tokenizer before validation.|-|-
+How do you accept repeated separators?|Replace literal separator with one-or-more spaces.|Can textual agreement certify connectivity?|No. Check extracted connections independently.|-|-
+How do you reject positive signs?|Use an optional minus sign alone.|How can you compare currents reproducibly?|Define conversion units and decimal precision centrally.|-|-
+How do you preserve literal metacharacters?|Escape input before constructing expressions.|Why validate segment grammar separately?|Malformed doubled separators can masquerade as descendants.|-|-
+How do you preserve timestamps inside messages?|Anchor matching at the beginning.|Why avoid generic digit removal?|Device values and IDs contain significant digits.|-|-
+How do you count matches without retaining positions?|Sum one per iterator match.|What if patterns change between batches?|Rebuild overlap buffers using the new pattern length.|-|-
+How do you retain instance identities?|Store inst~>name alongside master details.|Why separate direct from recursive counts?|Nested usage can multiply occurrences.|-|-
+How do you handle absent layer entries?|Return zero without dereferencing nil.|How do nested shapes affect direct counts?|Traverse child masters separately for hierarchical totals.|-|-
+How do you handle terminals lacking figures?|Report unavailable geometry explicitly.|How do you handle deeper placements?|Compose transforms in inner-to-outer order.|-|-
+How do you report unknown terminals?|Subtract required names from observed names.|Why avoid equating pins with bindings?|Physical figures and logical connectivity differ.|-|-
+How do you list common ports?|Intersect both validated name sets.|How do you prevent duplicate work on reused views?|Cache by resolved immutable view identity.|-|-
+How do you keep diagnostics attributable?|Carry parent paths with pending entries.|Why use an explicit worklist?|Avoid recursive depth limitations on deep hierarchies.|-|-
+How do you handle zero-area rectangles?|Flag degeneracy and add zero area.|Why retain units alongside numeric totals?|Different coordinate scales change area quadratically.|-|-
+How do you handle empty selection?|Return an explicit empty result without mutation.|Why avoid modifying selected figures?|Inspection must preserve the original design.|-|-
+How do you handle nil open results?|Check before accessing any database attributes.|How do you guarantee cleanup on extraction exceptions?|Use protected cleanup paths for owned handles.|-|-
+How do you distinguish identical boxes from different placements?|Retain occurrence paths with each box.|When can transformed boxes overestimate actual geometry?|Nonrectangular shapes leave uncovered space inside boxes.|-|-
+How do you handle unknown commit IDs?|Verify trusted revisions before reporting changes.|Why keep filenames as byte records?|Newlines and unusual encodings can break text parsing.|-|-
+How do you restrict results to one folder?|Pass a directory pathspec after -- to git ls-files. For example, git ls-files -z -- kits/ restricts the tracked set before filtering for the .rpt suffix.|What if unresolved index entries remain?|Block release and require resolved index state.|-|-
+How do you capture changes to one deck?|Use git diff --cached -- path/to/deck for the staged patch. Run git diff -- path/to/deck separately to capture later edits still in the working tree.|How do new repositories compare before first commit?|Use git diff --cached without specifying HEAD.|-|-
+How do you avoid treating command errors as clean?|Check return status before examining emptiness.|-|-|-|-
+How do you expose the observed common ancestor?|Run git merge-base on the validated pair.|-|-|-|-
+How do you restore the original checkout?|Run git bisect reset in the isolated workspace.|-|-|-|-
+How do you interpret a matching negation rule?|Treat re-inclusion separately from positive exclusions.|-|-|-|-
+How do you inspect one historical text file?|Use git show with a trusted revision:path argument.|-|-|-|-
+Which commits are excluded by OLD..NEW?|Exclude commits reachable from OLD.|-|-|-|-
+How do you handle zero matching versions?|Report no eligible release instead of falling back silently.|-|-|-|-
+How do you classify missing verdicts?|Return invalid report after successful execution.|-|-|-|-
+How do you identify mismatches quickly?|Log observed and expected IDs together.|-|-|-|-
+How do you preserve original format provenance?|Include input version alongside normalized output.|-|-|-|-
+How do you detect opposite-direction extras?|Compute both positive count differences.|-|-|-|-
+How do you count jobs per corner?|Group validated launches by their corner field.|-|-|-|-
+How do you avoid overwriting previous logs?|Use exclusive files in per-attempt directories.|-|-|-|-
+How do you avoid redundant dependency reads?|Memoize parsed direct dependencies by immutable file identity.|-|-|-|-
+How do you catch invalid layer numbers?|Validate integer bounds against the format contract.|-|-|-|-
+How do you test delays deterministically?|Inject a fake clock and seeded randomness.|-|-|-|-
+How do you expose missing resistor matches?|Report both sides' unmatched identifiers separately.|-|-|-|-
+How do you reject a crashed negative test?|Require completed verification before comparing expected errors.|-|-|-|-
+How do you count unstable tests by suite?|Group flagged distinct cases under their suite.|-|-|-|-
+How do you report absolute delay too?|Subtract baseline milliseconds from candidate milliseconds.|-|-|-|-

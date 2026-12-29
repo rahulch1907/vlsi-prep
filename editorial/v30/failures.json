@@ -1,0 +1,976 @@
+[
+  {
+    "area": "LVS",
+    "title": "A mirrored slice drops two pins",
+    "brief": "A flat comparison passes. In hierarchical mode U1 has its controls reversed and both slices lose their separate sense nets. Port binding is positional. Global names override local scope.",
+    "files": [
+      [
+        "golden.cir",
+        "CELL SLICE (D EN RST S)\nU0 SLICE (D0 ENABLE RESET S0)\nU1 SLICE (D1 ENABLE RESET S1)\nS0 and S1 are independent\nOnly VDD and VSS are global"
+      ],
+      [
+        "binding.log",
+        "U0 orientation R0\nU0 order D EN RST S\nU1 orientation MY\nU1 cached order D RST EN S\nU1 physical EN pad traces to ENABLE\nU1 physical RST pad traces to RESET"
+      ],
+      [
+        "hierarchy.cfg",
+        "port binding = position\nscope cache = orientation\npreserve leaf labels = yes\nglobal aliases = VDD VSS S\nU0.S and U1.S resolve to root S"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "U1 uses a stale mirrored pin order",
+        "clue": [
+          1,
+          4
+        ],
+        "fix": "Regenerate the MY binding in the declared logical port order.",
+        "after": "U1.EN binds ENABLE and U1.RST binds RESET.",
+        "why": "Position two must represent EN on both instances. The MY cache reverses positions two and three even though the pad traces are correct."
+      },
+      {
+        "cause": "The leaf sense name was promoted to global scope",
+        "clue": [
+          2,
+          4
+        ],
+        "fix": "Remove S from global aliases and retain each instance path.",
+        "after": "U0.S resolves to S0 and U1.S to S1.",
+        "why": "The global entry forces both local sense names onto root S before the parent nets can remain distinct."
+      }
+    ],
+    "decoys": [
+      [
+        "A metal swap at the U1 pads",
+        "The physical traces reach their intended controls and flat comparison passes."
+      ],
+      [
+        "The two sense pins are intentionally common",
+        "The golden contract explicitly separates S0 and S1."
+      ]
+    ],
+    "close": [
+      "Rebuild bindings, compare flat and hierarchical terminals and seed a sense short.",
+      "Accept the passing flat result alone.",
+      "Check the two instance counts after a cache rebuild."
+    ],
+    "proof": "The hierarchical result must preserve control identity and separate sense nets. A deliberate S0–S1 bridge must fail in both modes.",
+    "ask": "How would you catch the next orientation-specific regression?",
+    "answer": "Instantiate a labeled slice in every legal orientation. Compare each terminal map to the same logical reference and invalidate cached views when the interface changes."
+  },
+  {
+    "area": "LVS",
+    "title": "Four fingers and a missing body tie",
+    "brief": "A comparator reports one wrong total width plus a body mismatch. This fixture merges devices only when all four terminal nets, length and model match. Width is given per finger.",
+    "files": [
+      [
+        "reference.sp",
+        "M1 OUT IN VSS SUB N W=2u L=60n NF=4\nM2 Q B VSS SUB N W=1u L=60n NF=1\nmerge width = W × NF\nSUB is separate from VSS"
+      ],
+      [
+        "extraction.trace",
+        "M1 body SUB, all four gates IN\nM1 measured gate widths [2 2 2 2] um\nM1 exported W=8u NF=4 mode=per_finger\nM2 measured W=1u NF=1\nM2 model N length 60 nm"
+      ],
+      [
+        "tap.walk",
+        "M2 substrate island B17\nB17 tap diffusion present\nB17 tap contact count 0, requires one\nM2 body B17, target SUB\nSUB metal crosses the tap"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "The exporter multiplies the merged width twice",
+        "clue": [
+          1,
+          3
+        ],
+        "fix": "Export W=2u with NF=4 under the per-finger convention.",
+        "after": "M1 effective width = 8 µm.",
+        "why": "The four measured widths sum to 8 µm. The current record asks the comparator to multiply that total by four again."
+      },
+      {
+        "cause": "M2 has an uncontacted substrate tap",
+        "clue": [
+          2,
+          3
+        ],
+        "fix": "Place the missing tap contact to SUB with legal enclosure.",
+        "after": "B17 joins SUB at the M2 tap.",
+        "why": "SUB crosses the diffusion but the required contact is absent. Matching the W and NF fields cannot repair the body path."
+      }
+    ],
+    "decoys": [
+      [
+        "One of the M1 fingers is missing",
+        "Four widths and four gates were measured."
+      ],
+      [
+        "The bulk should be aliased to VSS",
+        "The design requires a separate SUB net. That alias would hide a wiring error."
+      ]
+    ],
+    "close": [
+      "Check raw and merged widths, trace both bodies and rerun extraction, DRC and LVS.",
+      "Compare the number of merged devices.",
+      "Permit a fourfold width tolerance and suppress body comparisons."
+    ],
+    "proof": "Verify M1 totals 8 µm, M2 totals 1 µm and both bulks reach SUB without a VSS short. A missing tap or doubled multiplier should still be detected.",
+    "ask": "Could a one-finger regression expose the export bug?",
+    "answer": "No. Multiplication by one leaves the width unchanged. Include unequal widths and at least one multi-finger device."
+  },
+  {
+    "area": "LVS",
+    "title": "Two readers disagree on the same stream",
+    "brief": "Two flows read the same exported cell. Flow A loses a signal connection and flow B merges two unrelated bias nets. Treat the handoff manifest as authoritative.",
+    "files": [
+      [
+        "handoff.map",
+        "cell = PREAMP, stream = r73\nV12 cut purpose = 41/2\n41/0 is an annotation\nBIAS_P and BIAS_N are independent\nBoth flows use source r73"
+      ],
+      [
+        "flow-A.log",
+        "read stream r73, top PREAMP\nraw cuts on 41/2 at OUT = 3\nOUT landing overlap = 3 valid sites\nV12 selector reads 41/0 only\nrecognized OUT cuts = 0"
+      ],
+      [
+        "flow-B.log",
+        "read stream r73, top PREAMP\nV12 reads 41/2, OUT continuous\ngeometric path BIAS_P to BIAS_N = none\nname policy strips _P and _N before joining\nBIAS_P and BIAS_N resolve to BIAS"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "Flow A selects the annotation purpose for V12",
+        "clue": [
+          1,
+          4
+        ],
+        "fix": "Select 41/2 for connectivity and exclude 41/0.",
+        "after": "A recognizes three OUT cuts.",
+        "why": "All three legal vias are in the stream, but the reader looks exclusively at the annotation purpose."
+      },
+      {
+        "cause": "Flow B collapses both bias suffixes",
+        "clue": [
+          2,
+          4
+        ],
+        "fix": "Preserve the suffixes during name-based joins.",
+        "after": "B retains BIAS_P and BIAS_N separately.",
+        "why": "The alias policy removes the only distinction between the names. The geometry trace rules out a conducting bridge."
+      }
+    ],
+    "decoys": [
+      [
+        "The exporter omitted all OUT vias",
+        "Flow A reports three raw cuts on 41/2."
+      ],
+      [
+        "The two readers loaded different top cells",
+        "Both logs identify PREAMP in stream r73."
+      ]
+    ],
+    "close": [
+      "Compare terminal partitions against the manifest in both flows, then test missing-cut and bias-short controls.",
+      "Compare only the total extracted net counts between flows.",
+      "Use flow A for bias nets and flow B for OUT."
+    ],
+    "proof": "Require OUT continuity and two distinct biases in each result. One split and one merge can cancel in an aggregate net count.",
+    "ask": "What would you archive for a tool migration?",
+    "answer": "Freeze the stream, source, layer maps and naming configuration. Store normalized terminal groups and expected failures for each negative control."
+  },
+  {
+    "area": "LVS",
+    "title": "The spare-cell ECO hides a third defect",
+    "brief": "The release requires physical comparison of the spare cell. A clean summary conflicts with an independent audit of the final geometry and source. Isolate each discrepancy, including omissions from the comparison itself.",
+    "files": [
+      [
+        "eco_contract.txt",
+        "release E8 has two spares per tile\nMKEEP requires model P_HVT\nMKEEP gate must connect to PARK\nspare internals must be compared\nE8 uses only SPARE revision 8"
+      ],
+      [
+        "comparison.log",
+        "top CHIP revision E8\nresolved include SPARE revision 7\nSPARE model policy = exact\nSPARE comparison = ports only\nsummary MATCH"
+      ],
+      [
+        "independent.audit",
+        "tile count = 1, SPARE count = 2\nU0 model P_HVT, gate PARK\nU1 model P_HVT, gate FLOAT_3\nU1 gate link cut absent at PARK landing\nPARK trunk reaches both landings"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "The include resolver picked the previous spare revision",
+        "clue": [
+          1,
+          2
+        ],
+        "fix": "Pin the SPARE include to revision 8 and log its resolved identity.",
+        "after": "Resolved source SPARE revision 8.",
+        "why": "The top revision does not guarantee the leaf include revision. The resolved file violates the E8 manifest."
+      },
+      {
+        "cause": "Port-only comparison masks internal differences",
+        "clue": [
+          1,
+          4
+        ],
+        "fix": "Enable internal device and terminal comparison for SPARE.",
+        "after": "The comparator inspects both MKEEP gates.",
+        "why": "A ports-only match cannot verify internal gates or model assignments."
+      },
+      {
+        "cause": "The U1 gate has no cut to the parking trunk",
+        "clue": [
+          2,
+          4
+        ],
+        "fix": "Add the gate link cut at the U1 PARK landing.",
+        "after": "U1 gate traces to PARK.",
+        "why": "The trunk reaches the landing, but no cut joins the gate. This defect is visible in the independent audit even with internals skipped."
+      }
+    ],
+    "decoys": [
+      [
+        "An incorrect threshold model is responsible",
+        "Both audited devices are P_HVT."
+      ],
+      [
+        "U1 was omitted during placement",
+        "Both physical instances are present in the tile audit."
+      ]
+    ],
+    "close": [
+      "Prove E8 leaf resolution, compare internals, verify both gates and rerun with a seeded U1 open.",
+      "Release after an E8 top-level MATCH.",
+      "Verify only the post-ECO placement count and threshold markers."
+    ],
+    "proof": "Each spare must be checked against the right source, and each gate must reach PARK. Removing the U1 cut again must force a mismatch.",
+    "ask": "Why keep the independent audit once the leaf comparison passes?",
+    "answer": "It confirms which instances actually entered the run. A new exclusion can produce a passing comparison while silently removing coverage."
+  },
+  {
+    "area": "DRC",
+    "title": "A clean tile fails at the seam",
+    "brief": "Both leaf cells passed in isolation. Two markers appear only after abutment. Coordinates below are already transformed into the parent frame. Spacing uses edge-to-edge distance and the density limit includes overlapping shapes only once.",
+    "files": [
+      [
+        "seam.rules",
+        "M3 spacing >= 32 nm for different nets\nmaximum local M3 density = 70%\nwindow = 1000 × 1000 nm\nmeasure after abutment\nno waiver at cell boundaries"
+      ],
+      [
+        "boundary.geom",
+        "left M3 A spans x=820..984\nright M3 B spans x=1012..1170\ncommon parallel length = 82 nm\nA to B distance at seam = 28 nm\nA and B are different signals"
+      ],
+      [
+        "window.rpt",
+        "seam window W7\nsignal area = 550000 nm²\ndummy fill area = 180000 nm²\noverlap = 0 nm²\nW7 union = 730000 nm²\nfill does not touch A or B"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "Two independent routes violate cross-instance spacing",
+        "clue": [
+          1,
+          4
+        ],
+        "fix": "Move the B edge at least 4 nm away from A within W7, preserving route area.",
+        "after": "Seam gap reaches 32 nm.",
+        "why": "Both routes project over the same interval along the seam. Their 28 nm separation is 4 nm short."
+      },
+      {
+        "cause": "The parent window contains too much dummy fill",
+        "clue": [
+          2,
+          5
+        ],
+        "fix": "Remove at least 30,000 nm² of eligible fill from W7 and check adjacent windows.",
+        "after": "W7 union at the limit = 700,000 nm².",
+        "why": "The measured union is 73% of a square micrometre. Signal alone is below the limit."
+      }
+    ],
+    "decoys": [
+      [
+        "A mirrored coordinate transform still needs applying",
+        "The report is already in parent coordinates."
+      ],
+      [
+        "Density double-counts fill overlapping signals",
+        "The report says zero overlap and gives the union directly."
+      ]
+    ],
+    "close": [
+      "Recheck all permitted abutments and every affected sliding window after both edits.",
+      "Pass both tiles separately again.",
+      "Recompute total chip density and ignore seam windows."
+    ],
+    "proof": "Require at least 32 nm across the seam and no window over 70%. A clean leaf or global average cannot establish either local condition.",
+    "ask": "Why include the neighboring mirror orientation?",
+    "answer": "Mirroring changes which edges face each other and where the fill falls. A clean pair in one orientation does not bound another."
+  },
+  {
+    "area": "DRC",
+    "title": "A limit test changes during export",
+    "brief": "A via ladder passes in the editor. The final stream fails two different checks at two sites. Endpoints are in nanometres. The approved mapping preserves both geometry and the designated via class.",
+    "files": [
+      [
+        "constraints.txt",
+        "V1 must stay 12 nm inside M1\nV1_A pair gap >= 22 nm\nV1_B pair gap >= 30 nm\nall ladder cuts are class A\nexport grid = 1 nm"
+      ],
+      [
+        "landing.diff",
+        "site P, fixed pad interval [100,200]\neditor cut interval [112,176]\nfinal cut interval [110,175]\nexport snap override = 5 nm nearest\nfinal left enclosure = 10 nm"
+      ],
+      [
+        "pair.diff",
+        "site Q, two cuts, gap 25 nm before and after\neditor both cuts = V1_A\nexport map V1_A -> V1_B\nfinal class B, applicable gap 30 nm\nboth enclosures at Q >= 15 nm"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "A coarse grid moves the cut edge at P",
+        "clue": [
+          1,
+          4
+        ],
+        "fix": "Remove the 5 nm override and re-export the integer coordinates on the approved grid.",
+        "after": "P cut left edge = 112 nm, enclosure = 12 nm.",
+        "why": "Nearest-five rounding moves 112 to 110 with the pad fixed at 100. The new enclosure falls below 12."
+      },
+      {
+        "cause": "The export map reclassifies the A cuts as B",
+        "clue": [
+          2,
+          3
+        ],
+        "fix": "Restore the designated A purpose and retain the physical gap.",
+        "after": "Q class A, 25 nm exceeds 22 nm.",
+        "why": "The gap itself is unchanged. A class substitution applies the wrong minimum at Q."
+      }
+    ],
+    "decoys": [
+      [
+        "The P pad shrank during serialization",
+        "The pad interval is unchanged. The cut edge moved."
+      ],
+      [
+        "Q needs a physically larger gap under the approved class",
+        "The class A rule accepts 25 nm."
+      ]
+    ],
+    "close": [
+      "Diff geometry and purposes, rerun final-stream DRC and test one below, at and above both A and B limits.",
+      "Increase all gaps to 30 nm and leave the export settings unchanged.",
+      "Accept the editor markers as the final result."
+    ],
+    "proof": "Confirm P retains its 12 nm enclosure and Q is class A. The tests must also show that genuinely class B gaps below 30 nm still fail.",
+    "ask": "Would an XOR of the combined cut layers reveal both errors?",
+    "answer": "It can show the moved cut at P, but merging purposes hides the class change at Q. Diff each purpose separately."
+  },
+  {
+    "area": "DRC",
+    "title": "Zero markers on a boundary regression",
+    "brief": "A new checker emits no results on two known tests. Both have positive parallel run length. In this fixture spacing switches to a larger minimum exactly at the wide-wire threshold. Identify the selection errors before altering any limits.",
+    "files": [
+      [
+        "spec.txt",
+        "wire width < 80 nm uses gap >= 20 nm\nwire width >= 80 nm uses gap >= 32 nm\nignore only polygons tagged FILL\ncells may contain signal and fill together\nmeasure different nets only"
+      ],
+      [
+        "case_W.log",
+        "W has two different nets, no fill\nnet A width 80 nm, net B width 42 nm\ngap = 26 nm\nwide selector uses width > 80 nm\nselected rule = narrow, no marker"
+      ],
+      [
+        "case_M.log",
+        "M contains a fill square and two signals\ntwo 42 nm signals on different nets\nsignal gap = 17 nm, far from fill\nfilter drops entire cells containing FILL\nremaining signal polygons = 0"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "The wide-wire branch excludes equality",
+        "clue": [
+          1,
+          4
+        ],
+        "fix": "Include 80 nm in the wide branch and exclude it from the narrow branch.",
+        "after": "W reports a 26 nm gap against 32 nm.",
+        "why": "The 80 nm edge is in the wide class. The current strict comparator puts W in the narrow class."
+      },
+      {
+        "cause": "The fill exemption removes unrelated signals",
+        "clue": [
+          2,
+          4
+        ],
+        "fix": "Filter only tagged fill polygons and pass the other polygons to spacing.",
+        "after": "M reports the 17 nm signal gap.",
+        "why": "A single fill polygon suppresses the entire test cell, including the violating pair."
+      }
+    ],
+    "decoys": [
+      [
+        "The W gap is 6 nm above its legal minimum",
+        "That assumes the narrow class. Width 80 nm invokes the 32 nm threshold."
+      ],
+      [
+        "M is an allowed signal-to-fill pair",
+        "The close pair is explicitly two different signal nets."
+      ]
+    ],
+    "close": [
+      "Sweep widths 79, 80 and 81 nm plus signal-only, mixed and fill-only cells, comparing expected marker locations.",
+      "Confirm that exactly two markers appear anywhere in the regression.",
+      "Test only a 90 nm wide violation in a cell without fill."
+    ],
+    "proof": "Both signals must be checked even with fill present. At a 26 nm gap, width 79 passes while 80 and 81 fail. Fill-only controls must stay clear.",
+    "ask": "Why compare locations if the number of markers is right?",
+    "answer": "Two duplicate markers on W could mask a missed marker on M. Match each marker to its expected cell and edge pair."
+  },
+  {
+    "area": "DRC",
+    "title": "A partial rerun misleads the release gate",
+    "brief": "An incremental run reports a small set of clean changes. An independent full pass finds an edge violation nearby. The release contract requires an intact marker archive as well as correct geometry checks.",
+    "files": [
+      [
+        "delta.policy",
+        "edit box ends at x=1000 nm\ncontext must extend by 60 nm\ncheck unrelated M5 gaps below 60 nm\nall raw markers must be archived\nrelease is blocked by any raw marker"
+      ],
+      [
+        "incremental.trace",
+        "changed edge x=1000, old edge x=970\nneighbor edge x=1046 nm on another net\nparallel span 220 nm\ncontext clip ends at x=1040\nneighbor present in clipped view = no"
+      ],
+      [
+        "archive.log",
+        "raw markers outside edited box = 5\narchive cap = 2 records\npersisted raw IDs 01,02\nexport exit code 0\nrelease predicate = export exit code equals 0"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "The incremental clip excludes a violating neighbor",
+        "clue": [
+          1,
+          4
+        ],
+        "fix": "Extend the context through x=1060 or farther and recompute affected pairs.",
+        "after": "The neighbor at 1046 enters the run, gap 46 nm.",
+        "why": "The required context ends at 1060. Clipping at 1040 removes the outside edge even though it is within 60 nm of the edit."
+      },
+      {
+        "cause": "The archive truncates raw markers",
+        "clue": [
+          2,
+          2
+        ],
+        "fix": "Remove the two-record cap or page through every raw record and reconcile IDs.",
+        "after": "All five previously observed outside markers are retained.",
+        "why": "The archive limit is below the raw count and the export confirms only two IDs."
+      },
+      {
+        "cause": "The release gate mistakes export success for geometry clearance",
+        "clue": [
+          2,
+          5
+        ],
+        "fix": "Require complete reporting and zero raw markers before release.",
+        "after": "The known nonzero raw count blocks release.",
+        "why": "A successful write cannot certify the marker count. The gate ignores known geometry errors."
+      }
+    ],
+    "decoys": [
+      [
+        "The new M5 gap is legal because the old gap was legal",
+        "The old gap was 76 nm. The changed edge leaves only 46 nm."
+      ],
+      [
+        "A failed exporter explains the missing records",
+        "The export completed successfully under its configured cap."
+      ]
+    ],
+    "close": [
+      "Match incremental and full marker identities, reconcile archive counts and exercise clean, dirty and truncated release inputs.",
+      "Check only whether the full-run export exits normally.",
+      "Expand the clip and compare the first two stored marker IDs."
+    ],
+    "proof": "The release must remain blocked on the current design. Require complete archive parity and prove that either a real violation or incomplete output prevents release.",
+    "ask": "Why might enlarging the halo make the archive issue look worse?",
+    "answer": "Additional pairs enter the checker while the archive capacity stays fixed. Compare raw and written counts before interpreting a capped display."
+  },
+  {
+    "area": "ERC",
+    "title": "A powered-down domain drives the live bus",
+    "brief": "Logic simulation passes with all supplies on. In SLEEP, domain PD switches off while AO must observe a defined zero on DATA. The fixture also forbids any conducting path from AO into an off rail.",
+    "files": [
+      [
+        "sleep.intent",
+        "PD supply = 0 V\nAO supply = 1.0 V\nDATA isolation clamps low when ISO = 1\nclamp supply must be AO\nkeep-alive PAD must not inject PD"
+      ],
+      [
+        "isolation.trace",
+        "instance ISO7 on DATA\nsupply = AO, ground = VSS\ncontrol source = AO sequencer\nSLEEP value ISO7.ISO = 0\nDATA observed X"
+      ],
+      [
+        "pad.trace",
+        "PAD driven from AO, 1.0 V\nD12 anode PAD, cathode PD\nmodel conducts at forward bias >= 0.6 V\nSLEEP D12 conducts PAD to PD\nD12 is outside the DATA path"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "The sequencer deasserts the DATA clamp in SLEEP",
+        "clue": [
+          1,
+          4
+        ],
+        "fix": "Assert ISO7.ISO before switching PD off and hold it until PD recovers.",
+        "after": "DATA clamps to zero throughout SLEEP.",
+        "why": "The isolation supply is alive, but a zero control explicitly disables this active-high clamp."
+      },
+      {
+        "cause": "The pad network back-powers the off rail",
+        "clue": [
+          2,
+          4
+        ],
+        "fix": "Use the designated power-off-tolerant pad network without a forward path to PD, then verify pad protection.",
+        "after": "No conducting PAD-to-PD path remains in SLEEP.",
+        "why": "One volt from anode to cathode exceeds the model threshold. The DATA clamp does not intercept the pad path."
+      }
+    ],
+    "decoys": [
+      [
+        "ISO7 loses power when PD switches off",
+        "The supply trace places ISO7 on AO."
+      ],
+      [
+        "The clamp drives a logic one when enabled",
+        "The intent specifies a low clamp. The observed X occurs while it is disabled."
+      ]
+    ],
+    "close": [
+      "Sweep entry, hold and exit states for DATA, off-rail injection and pad protection.",
+      "Check DATA after both domains have powered back up.",
+      "Verify stable SLEEP logic values without checking current paths."
+    ],
+    "proof": "DATA must remain defined and the pad must preserve protection without feeding PD. Check sequencing while rails change as well as the steady state.",
+    "ask": "Which symptom can a digital simulation miss?",
+    "answer": "A valid logic zero says nothing about an independent analog injection path. Trace the conduction model and inspect current into the off supply."
+  },
+  {
+    "area": "ERC",
+    "title": "A level shifter meets the output spec",
+    "brief": "The receiving pin has a legal logic swing. Device stress and well-bias checks run independently in this fixture. Evaluate both assigned limits without assuming equal voltage division.",
+    "files": [
+      [
+        "limits.txt",
+        "receiver swing 0..1.8 V\nM8 maximum absolute VGS = 1.0 V\nM9 isolated well must tie to VHI\nVHI = 1.8 V\nVLO = 0.8 V"
+      ],
+      [
+        "startup.volts",
+        "time 0 ns, M8 VGS = 0 V\ntime 3 ns, M8 gate 1.8 V, source 0.4 V\ntime 8 ns, M8 VGS = 0.8 V\nOUT min 0 V, max 1.8 V\nM8 has no shared well with M9"
+      ],
+      [
+        "well.walk",
+        "M9 island NW9 isolated\ntap count 2\ntap net at both contacts = VLO\nresistance to VLO = 0.8 ohm\npath to VHI absent"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "M8 exceeds its gate stress limit during startup",
+        "clue": [
+          1,
+          2
+        ],
+        "fix": "Use a qualified gate clamp or revise the startup drive to keep absolute VGS within 1.0 V.",
+        "after": "Peak M8 absolute VGS is at most 1.0 V.",
+        "why": "At 3 ns the gate-to-source differential is 1.4 V even though the receiver output stays legal."
+      },
+      {
+        "cause": "Both taps of NW9 terminate on the wrong rail",
+        "clue": [
+          2,
+          3
+        ],
+        "fix": "Move the NW9 well ties from VLO to VHI without bridging supplies.",
+        "after": "NW9 resolves only to VHI.",
+        "why": "Both contacts exist, but they bias the isolated well from the low rail."
+      }
+    ],
+    "decoys": [
+      [
+        "The receiver swings above 1.8 V",
+        "The measured maximum is exactly the allowed endpoint."
+      ],
+      [
+        "The M9 island has no physical taps",
+        "Two taps are present and conduct to VLO."
+      ]
+    ],
+    "close": [
+      "Check terminal stress over the entire ramp and steady states, then verify the extracted NW9 rail and supply separation.",
+      "Verify the output swing and the number of taps.",
+      "Check M8 only at 8 ns and continuity to either supply."
+    ],
+    "proof": "One sample at the end of startup misses the peak. A low tap resistance must be measured to the intended rail, with no unintended connection to the other rail.",
+    "ask": "Would an equal-split model for a stack settle the issue?",
+    "answer": "No. The actual gate and source samples already violate the device limit. Examine each device during the transition."
+  },
+  {
+    "area": "ERC",
+    "title": "A redundant rail that carries unequal current",
+    "brief": "Two supply straps feed independent branches. Each cut in a bank shares that bank’s current equally. The return has a separate DC drop limit. Use the measured branch currents and the stated linear return model.",
+    "files": [
+      [
+        "budget.txt",
+        "branch load total = 24 mA\nper live cut maximum = 4 mA\nreturn drop maximum = 30 mV\nall 24 mA pass through the return\nbranch currents fixed by independent loads"
+      ],
+      [
+        "cut_banks.rpt",
+        "bank A has four drawn cuts\nbank A carries 15 mA through three live cuts\nfourth A cut misses its upper landing\nbank B carries 9 mA through three live cuts\nno current bypass in either load"
+      ],
+      [
+        "return.rpt",
+        "return metal width = 1.0 um\nreturn sheet contribution = 1.3 ohm\ncontact contribution = 0.2 ohm\nextracted return resistance = 1.5 ohm\nreference ground = 0 V"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "The live A cuts exceed their current limit",
+        "clue": [
+          1,
+          2
+        ],
+        "fix": "Repair the fourth A landing and verify current sharing in all four cuts.",
+        "after": "A carries 3.75 mA per live cut.",
+        "why": "Fifteen milliamps divided among three live cuts gives 5 mA per cut. The fourth drawn cut contributes no current."
+      },
+      {
+        "cause": "The common return is too resistive",
+        "clue": [
+          2,
+          4
+        ],
+        "fix": "Reduce total return resistance to at most 1.25 ohm, including contacts.",
+        "after": "Return drop is at most 30 mV at 24 mA.",
+        "why": "Multiplying 24 mA by 1.5 ohm gives 36 mV. The bank repair does not reduce the specified load."
+      }
+    ],
+    "decoys": [
+      [
+        "Bank B also needs another cut",
+        "Nine milliamps over three live cuts is 3 mA per cut."
+      ],
+      [
+        "The six live cuts can be pooled for a 4 mA average",
+        "The loads are independent. Bank B’s spare capacity cannot carry bank A’s current."
+      ]
+    ],
+    "close": [
+      "Re-extract both banks and return, then check per-cut currents and the loaded ground drop together.",
+      "Approve if total drawn cut capacity exceeds 24 mA.",
+      "Use the average across the two banks and check unloaded ground voltage."
+    ],
+    "proof": "Require every live cut to carry at most 4 mA and the return to drop no more than 30 mV at full load. Verify the fourth A cut is electrically active.",
+    "ask": "What if the newly connected cut has much larger series resistance?",
+    "answer": "Use the extracted branch resistances to solve individual currents. A cut count alone no longer establishes equal sharing."
+  },
+  {
+    "area": "ERC",
+    "title": "A quiet bus with two intermittent failures",
+    "brief": "During handover exactly one output driver must be enabled. During PARK both drivers must be disabled and a weak keeper must hold the bus. High enables turn drivers on. A keeper on a dead supply cannot hold a value.",
+    "files": [
+      [
+        "handover.csv",
+        "time_ns,enA,enB,mode\n4.0,1,0,TRANSFER\n4.5,1,1,TRANSFER\n5.0,0,1,TRANSFER\n9.0,0,0,PARK\n10.0,0,0,PARK"
+      ],
+      [
+        "retention.log",
+        "keeper K on BUS, control asserted in PARK\nPARK supply AO = 1.0 V\nPARK supply SW = 0 V\nK power pin resolves to SW\nPARK BUS drifts after 9.2 ns"
+      ],
+      [
+        "driver.log",
+        "A data at 4.5 ns = 1\nB data at 4.5 ns = 0\ndriver strengths equal\nboth outputs connect to BUS directly"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "The handover briefly enables opposing drivers",
+        "clue": [
+          0,
+          3
+        ],
+        "fix": "Use an interlocked selection that preserves the one-driver invariant in TRANSFER.",
+        "after": "At 4.5 ns exactly one driver is active.",
+        "why": "Both enable bits are high while data values disagree. The neighboring samples obscure the overlap."
+      },
+      {
+        "cause": "The keeper is supplied from the switched rail",
+        "clue": [
+          1,
+          4
+        ],
+        "fix": "Power K from the compatible always-on rail and verify its retention and override behavior.",
+        "after": "K remains powered at 1.0 V in PARK.",
+        "why": "The keeper control is asserted, but its resolved supply is at zero in PARK."
+      }
+    ],
+    "decoys": [
+      [
+        "PARK wrongly disables both drivers",
+        "PARK explicitly requires both disabled and relies on the keeper."
+      ],
+      [
+        "A and B always drive the same value",
+        "The 4.5 ns samples show opposite data values."
+      ]
+    ],
+    "close": [
+      "Sweep handover skew with opposing data and verify PARK hold, keeper power and subsequent takeover.",
+      "Check the first and last transfer samples and the keeper enable bit.",
+      "Set both drivers to the same value and confirm no visible glitch."
+    ],
+    "proof": "Check driver exclusivity throughout TRANSFER. The keeper must retain either value in PARK and yield when a valid driver takes over.",
+    "ask": "How could the bus waveform alone hide a fault?",
+    "answer": "If the drivers agree, their overlap may look like a steady value. Inspect simultaneous enables independently of the bus logic level."
+  },
+  {
+    "area": "Extraction",
+    "title": "The same RC total hides a different circuit",
+    "brief": "The detailed and reduced views print the same total capacitance. The release model requires explicit coupling at or above the specified threshold and keeps observation pins as distinct network nodes.",
+    "files": [
+      [
+        "raw.pex",
+        "R1 IN TAP 2 ohm\nR2 TAP OUT 3 ohm\nC1 TAP AGG 6 fF\nC2 OUT VSS 4 fF\ntotal listed capacitance = 10 fF"
+      ],
+      [
+        "reduction.spec",
+        "TAP is an observation pin\nprotected pins = IN TAP OUT AGG\nretain coupling >= 5 fF\nAGG is a switching aggressor\nunprotected internal nodes may be collapsed"
+      ],
+      [
+        "reduce.trace",
+        "raw C1 = 6 fF, AGG recognized\ncoupling cutoff = 8 fF, C1 grounded\nprotected pin list loaded = IN OUT AGG\nseries elimination removed TAP\nC1 reassigned to OUT, total = 10 fF"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "The reduction cutoff grounds coupling that must remain explicit",
+        "clue": [
+          2,
+          2
+        ],
+        "fix": "Set the cutoff to 5 fF and retain equality with the explicit couplings.",
+        "after": "C1 remains coupled to AGG.",
+        "why": "Six femtofarads exceeds the contract threshold but falls below the configured cutoff. Grounding it erases aggressor dependence."
+      },
+      {
+        "cause": "The reduction setup omitted TAP from the protected pins",
+        "clue": [
+          2,
+          3
+        ],
+        "fix": "Pin TAP in the reduction constraints and preserve its two incident resistors.",
+        "after": "TAP is protected and observable between R1 and R2.",
+        "why": "The loaded list omits a required observation point. End-to-end resistance alone cannot establish an internal node."
+      }
+    ],
+    "decoys": [
+      [
+        "The raw extractor omitted the 6 fF coupling",
+        "The raw network contains C1 and the reduction trace recognizes AGG."
+      ],
+      [
+        "The capacitance total changed during reduction",
+        "Both views list 10 fF. The endpoint relationships changed."
+      ]
+    ],
+    "close": [
+      "Check the protected topology and C1 endpoints, then compare TAP response with AGG quiet and switching.",
+      "Compare only the 5 ohm end-to-end resistance and 10 fF total.",
+      "Match only the grounded output capacitance with AGG held low."
+    ],
+    "proof": "Require IN–TAP–OUT with the original segment values and C1 between TAP and AGG. A toggling aggressor exercises behavior that a grounded substitute cannot reproduce.",
+    "ask": "Which boundary cases belong in the reduction regression?",
+    "answer": "Use couplings just below, at and above 5 fF. Include protected and unprotected versions of an otherwise reducible node."
+  },
+  {
+    "area": "Extraction",
+    "title": "Two corners quietly share one table",
+    "brief": "A hot-corner line and via chain disagree with independent calibration. The line has ten squares excluding contacts. The via chain uses ten identical series cuts, with landing resistance already removed.",
+    "files": [
+      [
+        "hot.reference",
+        "corner = HOT\nline sheet = 0.18 ohm per square\nvia resistance = 0.30 ohm per cut\ncold sheet = 0.12 ohm per square\nvia input table units = milliohm"
+      ],
+      [
+        "line.trace",
+        "requested sheet table HOT\ncache key = layer only\nsheet table returned COLD, sheet = 0.12\nmeasured squares = 10\nline R = 1.20 ohm"
+      ],
+      [
+        "via.trace",
+        "cut count = 10, series\nHOT via table entry = 300 milliohm\nimport scale to ohm = 1\nstored per cut = 300 ohm\nchain resistance = 3000 ohm"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "The sheet cache reuses the cold entry at HOT",
+        "clue": [
+          1,
+          3
+        ],
+        "fix": "Key the sheet cache by corner and layer, then reload the calibrated HOT table.",
+        "after": "HOT line resistance = 1.80 ohm.",
+        "why": "Ten squares times 0.12 reproduces the cold result. The requested corner was lost on the cache hit."
+      },
+      {
+        "cause": "The via importer treats milliohms as ohms",
+        "clue": [
+          2,
+          3
+        ],
+        "fix": "Apply a factor of 0.001 once at import and keep downstream values in ohms.",
+        "after": "Ten series cuts total 3.00 ohm.",
+        "why": "The HOT entry is correct in its source units. A unity multiplier inflates every cut by a factor of one thousand."
+      }
+    ],
+    "decoys": [
+      [
+        "The line is actually shorter than the calibration coupon",
+        "The measured count is ten squares as specified."
+      ],
+      [
+        "The ten vias were combined in parallel",
+        "The trace shows ten series cuts and a sum of ten times the stored value."
+      ]
+    ],
+    "close": [
+      "Run cold then hot and hot then cold, verify separate sheet results and check both single-cut and ten-cut scaling.",
+      "Clear the cache once and rerun only the cold line.",
+      "Tune one common multiplier until the combined resistance matches."
+    ],
+    "proof": "A correct HOT run gives 1.80 ohm for the line and 3.00 ohm for the chain regardless of cache order. Independently verify 0.30 ohm for one HOT cut.",
+    "ask": "Why test both corner orders?",
+    "answer": "A layer-only cache returns the first loaded value. Reversing the order changes which corner appears correct and exposes the hidden dependency."
+  },
+  {
+    "area": "Extraction",
+    "title": "A precision resistor matches by accident",
+    "brief": "A coupon reports exactly its nominal 100 ohm value. The PDK contract also specifies the resistor family and effective body. Terminal resistance is excluded in this exercise. Both selections must survive independent dimensional checks.",
+    "files": [
+      [
+        "device.spec",
+        "RPRE requires PREC marker\nPREC sheet = 25 ohm per square\nBASE sheet = 20 ohm per square\ndrawn length = 10 um, width = 2 um\nexclude 1 um under each terminal"
+      ],
+      [
+        "recognition.log",
+        "drawn PREC on 55/8 fully covers body\nmarker selector imports only 55/0\nselected family BASE\nsheet selected = 20 ohm per square"
+      ],
+      [
+        "measure.log",
+        "raw length = 10 um\nterminal intersection lengths = 1 um, 1 um\nbody measurement uses raw length without subtraction\neffective squares = 5\nreported R = 100 ohm"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "The precision marker is read from the wrong purpose",
+        "clue": [
+          1,
+          2
+        ],
+        "fix": "Import the actual 55/8 marker and test positive and absent-marker controls.",
+        "after": "Family PREC uses 25 ohm per square.",
+        "why": "The selector misses the fully covering marker. The fallback BASE value is lower than required."
+      },
+      {
+        "cause": "The measured resistor includes both terminal overlaps",
+        "clue": [
+          2,
+          3
+        ],
+        "fix": "Subtract the two terminal intersections from the drawn length before dividing by width.",
+        "after": "Effective body = 8 µm, effective squares = 4.",
+        "why": "A 10 µm drawing includes 2 µm of terminals. Using raw length creates one extra square."
+      }
+    ],
+    "decoys": [
+      [
+        "The width is too small to obtain four squares",
+        "Eight micrometres of true body at a width of two gives exactly four squares."
+      ],
+      [
+        "The designer omitted PREC",
+        "The recognition trace observes complete PREC coverage on 55/8."
+      ]
+    ],
+    "close": [
+      "Verify family and body independently, then add a 12 µm drawn-length coupon and inspect both resistances.",
+      "Accept the original coupon because its resistance matches.",
+      "Rescale BASE until the original coupon matches without checking terminals."
+    ],
+    "proof": "The wrong product 20 × 5 and the correct product 25 × 4 both give 100 ohm. At 12 µm drawn length the correct result is 125 ohm while the original setup would give 120 ohm.",
+    "ask": "What happens after only the marker fix?",
+    "answer": "The old measurement still supplies five squares. With the correct sheet value, 125 ohm exposes the second fault on the original coupon."
+  },
+  {
+    "area": "Extraction",
+    "title": "A hierarchy boundary duplicates a plate",
+    "brief": "After a hierarchical extraction, a capacitor bank disagrees with the golden two-terminal model. This fixture counts each plate overlap once and computes fringe separately.",
+    "files": [
+      [
+        "bank.contract",
+        "C7 overlap polygon P7 area 8 um²\narea coefficient = 2 fF per um²\nexposed edge E3 length = 4 um\nfringe coefficient = 0.5 fF per um\nshield SH must bind parent VSS\nexpected C7 endpoints SIG and VSS"
+      ],
+      [
+        "stitch.log",
+        "child U7 emits P7, area 8 um²\nparent emits same global polygon P7\naccumulator counts P7 twice, area 16 um²\nU7.SH port maps to floating NET_42\nparent VSS rail present"
+      ],
+      [
+        "edge.log",
+        "E3 outside all adjacent plates\nE3 length measured 4 um\nedge filter drops all child-boundary edges\nfringe retained = 0 fF\narea contribution = 32 fF"
+      ]
+    ],
+    "faults": [
+      {
+        "cause": "Both hierarchy levels claim the same overlap polygon",
+        "clue": [
+          1,
+          3
+        ],
+        "fix": "Assign P7 to one owner using instance-aware global geometry identity.",
+        "after": "Area term = 16 fF for one P7.",
+        "why": "One physical 8 µm² overlap is entered twice. The coefficient is correct for each entry."
+      },
+      {
+        "cause": "The shield pin is mapped to a floating parent node",
+        "clue": [
+          1,
+          4
+        ],
+        "fix": "Restore the U7.SH binding to VSS and verify the extracted terminal path.",
+        "after": "SH resolves to parent VSS.",
+        "why": "The required rail exists. The port map points to another node instead."
+      },
+      {
+        "cause": "The edge filter removes a genuinely exposed boundary",
+        "clue": [
+          2,
+          3
+        ],
+        "fix": "Discard only edges proven internal after stitching and retain exposed E3 once.",
+        "after": "E3 contributes 2 fF of fringe.",
+        "why": "E3 is exposed over 4 µm. Dropping every child boundary ignores its actual neighboring geometry."
+      }
+    ],
+    "decoys": [
+      [
+        "The area coefficient is twice the contracted value",
+        "The computed 32 fF equals the duplicated 16 µm² times the correct coefficient of 2."
+      ],
+      [
+        "E3 is internal to an adjacent plate",
+        "The edge log says E3 lies outside all adjacent plates."
+      ]
+    ],
+    "close": [
+      "Compare flat and hierarchical terms and endpoints, then repeat with an abutting plate and a second distinct instance.",
+      "Compare only total capacitance against 18 fF.",
+      "Suppress all parent contributions and compare instance counts."
+    ],
+    "proof": "Require one 16 fF area term, 2 fF fringe and SIG-to-VSS connectivity. An abutment should change exposure. A separate physical instance must retain its own plate contribution.",
+    "ask": "Why avoid deduplicating solely by polygon name?",
+    "answer": "Two instances can each carry a local P7. Distinguish separate transformed geometry from two records for the same physical overlap."
+  }
+]

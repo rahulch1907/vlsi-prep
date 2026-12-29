@@ -1,0 +1,18 @@
+Physical verification case research. These original examples use illustrative values only. The sources check general methods and distinctions. They do not establish a particular production rule, qualified tool configuration or exact commercial algorithm. Consult the approved process manual, release notes and rule deck for actual signoff. Verification is documentation-based and structural, without proprietary tool execution.
+https://www.klayout.de/doc/manual/drc_runsets.html
+https://www.klayout.de/doc/about/drc_ref_layer.html
+https://www.klayout.de/doc/manual/lvs_device_classes.html
+https://www.klayout.de/doc/manual/lvs_device_extractors.html
+https://www.klayout.de/doc/manual/lvs_compare.html
+https://www.klayout.de/0.27/doc/manual/lvs_connect.html
+https://www.klayout.de/doc/manual/lvs_connect.html
+https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_13_3.html
+https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_14_3_4.html
+https://skywater-pdk.readthedocs.io/en/main/rules/antenna.html
+https://skywater-pdk.readthedocs.io/en/main/rules/periphery.html
+https://openroad.readthedocs.io/en/latest/main/openroad/ant/README.html
+https://openroad.readthedocs.io/en/latest/main/src/rcx/doc/calibration.html
+https://blogs.sw.siemens.com/calibre/2019/10/08/how-to-be-a-hero-in-lvs-debug/
+https://blogs.sw.siemens.com/calibre/2018/01/09/tiny-chips-big-challenges-full-chip-electrical-reliability/
+https://community.cadence.com/cadence_blogs_8/b/di/posts/pegasus-get-your-wings-pegasus-results-viewer--lvs
+https://www.synopsys.com/implementation-and-signoff/physical-verification.html

@@ -1,0 +1,40 @@
+Deck migration interview cases
+
+All examples, measurements, failure symptoms and acceptance criteria are synthetic. Direction labels identify the source and destination of a hypothetical port. They make no claim about vendor defaults, observed defects or production signoff. Consult the applicable foundry rule manual and licensed tool documentation for actual implementation.
+
+Vendor context
+
+Siemens Calibre DRC and LVS rule writing
+https://training.plm.automation.siemens.com/ilt/iltdescription.cfm?pID=239707________EDA__2025.2_1252
+
+Synopsys IC Validator physical verification
+https://www.synopsys.com/content/dam/synopsys/implementation%26signoff/datasheets/ic-validator-ds.pdf
+
+Cadence Physical Verification Language rules
+https://www.cadence.com/en_US/home/training/all-courses/85079.html
+
+Public examples of verification concepts
+
+KLayout DRC geometry, polygon merging, sizing, holes, spacing, enclosure and density windows
+https://www.klayout.de/doc/about/drc_ref_layer.html
+https://www.klayout.de/staging/0.25/doc/manual/drc_runsets.html
+
+KLayout edge orientation, distances and geometric checks
+https://www.klayout.de/drc_function_internals.html
+
+KLayout DRC reporting, waivers, hierarchy and tiling
+https://www.klayout.de/staging/doc-qt5/manual/drc_basic.html
+https://www.klayout.de/doc-qt5/klayout.pdf
+
+KLayout device extraction, bulk terminals, inter-layer connectivity, labels and implicit connections
+https://www.klayout.de/doc/manual/lvs_intro.html
+https://www.klayout.de/doc/manual/lvs_connect.html
+
+KLayout LVS comparison, parameter tolerance, device filtering and pad identity
+https://www.klayout.de/doc/manual/lvs_compare.html
+
+SkyWater SKY130 antenna ratios, conductor area and diode credit
+https://skywater-pdk.readthedocs.io/en/main/rules/antenna.html
+
+Siemens Calibre verification of multiple power domains
+https://blogs.sw.siemens.com/calibre/2022/11/21/struggling-to-verify-the-reliability-of-your-multiple-power-domain-designs/

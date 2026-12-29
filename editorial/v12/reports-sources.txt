@@ -1,0 +1,22 @@
+KLayout, LVS connections and physical net tracing
+https://www.klayout.de/doc/manual/lvs_connect.html
+KLayout, comparison and connectivity
+https://www.klayout.de/doc/manual/lvs_compare.html
+KLayout, circuit and pin structure
+https://www.klayout.de/doc/manual/lvs_overview.html
+KLayout, device extraction
+https://www.klayout.de/0.26/doc/manual/lvs_device_extractors.html
+KLayout, shape operations and hierarchy
+https://www.klayout.de/doc/manual/drc_basic.html
+KLayout, geometric checks
+https://www.klayout.de/doc/about/drc_ref_layer.html
+KLayout, layer and datatype input
+https://klayout.de/doc/about/drc_ref_source.html
+OpenROAD, coupling threshold
+https://openroad.readthedocs.io/en/latest/main/openroad/rcx/README.html
+SkyWater, antenna checks
+https://skywater-pdk.readthedocs.io/en/main/rules/antenna.html
+Texas Instruments, avoiding undefined input levels
+https://www.ti.com/lit/an/scla015b/scla015b.pdf
+
+All snippets, data, names of example layers, marker semantics, dimensions, limits and reporting conventions are original training fixtures. No vendor defaults or proprietary tool syntax are implied.

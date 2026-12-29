@@ -1,0 +1,482 @@
+[
+  {
+    "sub": "PDK architecture",
+    "example": "An inverter placed correctly, but a missing model include stopped simulation before the first bias point.",
+    "limit": "A passing schematic test exercises only the views selected by that test.",
+    "trade": "A minimal kit simplifies diagnosis but can omit dependencies used in production.",
+    "senior": "Assign owners to the interfaces between device symbols, generators, netlisters and models.",
+    "redFlag": "Avoid claiming that successful symbol placement validates the entire kit."
+  },
+  {
+    "sub": "Technology files",
+    "example": "The editor snapped a contact to the wrong grid until the library pointed to the intended technology file.",
+    "limit": "A legal editor grid can still permit locations forbidden by a device rule.",
+    "trade": "A coarser grid avoids some alignment errors but can prevent compact legal placements.",
+    "senior": "Measure the effect on older cells before changing a shared grid setting.",
+    "redFlag": "Avoid treating interactive snapping as proof of manufacturing compliance."
+  },
+  {
+    "sub": "Layer maps",
+    "example": "Two input datatypes mapped to one purpose, so an export lost the distinction between pins and drawing shapes.",
+    "limit": "A many-to-one map cannot uniquely reconstruct both original purposes without extra information.",
+    "trade": "A strict importer catches unmapped layers but can reject otherwise usable reference cells.",
+    "senior": "Check geometry, text and purpose preservation in both directions for every supported interchange format.",
+    "redFlag": "Avoid comparing only the total polygon count after translation."
+  },
+  {
+    "sub": "PCells",
+    "example": "Increasing the finger count generated another gate but left the last drain without a contact.",
+    "limit": "Odd and even finger counts can end on different source or drain terminals.",
+    "trade": "Generating fixed variants speeds review but restricts the choices available to designers.",
+    "senior": "Include terminal connectivity and extracted dimensions in generator acceptance tests.",
+    "redFlag": "Avoid assuming a clean cell preview proves every parameter combination works."
+  },
+  {
+    "sub": "CDF and netlisting",
+    "example": "A symbol displayed the expected pin names, yet a positional subcircuit call reversed its two input nets.",
+    "limit": "Different netlisters can use different terminal ordering information for the same symbol.",
+    "trade": "A wrapper can preserve an old pin order but introduces another interface to maintain.",
+    "senior": "Compare emitted terminal sequences against model declarations across supported simulators.",
+    "redFlag": "Avoid inferring netlist order from the left-to-right arrangement of symbol pins."
+  },
+  {
+    "sub": "Model libraries",
+    "example": "Selecting the intended library section restored the expected reference current without changing the device geometry.",
+    "limit": "A section name can resolve correctly while a nested include still points to an older file.",
+    "trade": "Explicit model paths simplify reproduction but make moving a kit harder.",
+    "senior": "Record resolved includes and section names alongside every reference waveform.",
+    "redFlag": "Avoid identifying a model corner from a directory name alone."
+  },
+  {
+    "sub": "Installation",
+    "example": "A clean account exposed an undeclared startup script that the developer’s personal setup had supplied.",
+    "limit": "A successful interactive launch can hide a missing dependency in a batch environment.",
+    "trade": "A shared launcher reduces user setup but makes one bad change affect many jobs.",
+    "senior": "Test first launch and batch execution from a clean account before release.",
+    "redFlag": "Avoid making personal startup files an undocumented installation requirement."
+  },
+  {
+    "sub": "Qualification",
+    "example": "A deliberately shorted inverter passed the candidate flow, exposing a disabled comparison step.",
+    "limit": "Passing all legal examples gives no evidence that illegal variants trigger the intended check.",
+    "trade": "A compact acceptance suite gives fast feedback but misses infrequent device combinations.",
+    "senior": "Require a traceable acceptance case and an owner for every supported feature.",
+    "redFlag": "Avoid using the number of test jobs as a substitute for documented coverage."
+  },
+  {
+    "sub": "Regression",
+    "example": "A deck update produced the same total violations but moved a marker from a bad cell to a good one.",
+    "limit": "A harmless change in marker ordering can create a large textual diff.",
+    "trade": "Comparing normalized markers reduces noise but can hide differences if coordinates are rounded too aggressively.",
+    "senior": "Approve baseline changes only after tracing each significant delta to an intended change.",
+    "redFlag": "Avoid overwriting the reference output simply because a run changed."
+  },
+  {
+    "sub": "Release and migration",
+    "example": "An old design reopened cleanly, yet regenerating a device under new defaults changed its extracted width.",
+    "limit": "A forward migration can create data that the previous tool cannot reopen.",
+    "trade": "Keeping both kit versions available simplifies rollback but doubles some maintenance work.",
+    "senior": "Rehearse rollback on a copy that includes regenerated cells and dependent libraries.",
+    "redFlag": "Avoid testing migration only on designs created with the new kit."
+  },
+  {
+    "sub": "DRC",
+    "example": "A local pinch beside a via failed width even though the line met the nominal width everywhere else.",
+    "limit": "The acceptable gap can depend on how far two edges run in parallel.",
+    "trade": "Rerouting can restore spacing without shrinking metal but may add resistance and delay.",
+    "senior": "Test values immediately below, at and above each documented threshold on the actual database grid.",
+    "redFlag": "Avoid applying a single spacing value to every geometry and context."
+  },
+  {
+    "sub": "LVS",
+    "example": "A missing via split the inverter input from both transistor gates even though the remaining shapes passed geometry checks.",
+    "limit": "Matching device counts can coexist with an open net or swapped terminal connection.",
+    "trade": "Flattening a suspect block exposes internal connectivity but can obscure useful hierarchy boundaries.",
+    "senior": "Preserve the first divergent net and its device terminals before changing comparison options.",
+    "redFlag": "Avoid suppressing unmatched ports just to obtain a clean comparison."
+  },
+  {
+    "sub": "ERC",
+    "example": "A well tap reached the wrong supply domain, so the connectivity audit flagged an invalid body connection.",
+    "limit": "A path that is safe during normal operation can become unsafe during power sequencing.",
+    "trade": "Static domain checks cover many paths quickly but may miss transient stress.",
+    "senior": "Agree on legal supply states and voltage assumptions with the circuit owner before interpreting markers.",
+    "redFlag": "Avoid declaring a domain crossing safe solely because the schematic matches the layout."
+  },
+  {
+    "sub": "PEX",
+    "example": "Two routes had equal length, but the route beside a long neighbor showed greater extracted coupling.",
+    "limit": "A coupling cutoff can hide a small capacitor that matters on a high-impedance node.",
+    "trade": "Reducing the RC network saves simulation time but can distort a sensitive pole.",
+    "senior": "Compare reduced and detailed models against delay or gain targets on representative critical nets.",
+    "redFlag": "Avoid comparing capacitance totals without checking how each report accounts for coupling."
+  },
+  {
+    "sub": "Antenna",
+    "example": "Moving part of a long gate route to a later metal layer cleared the failing fabrication-stage ratio.",
+    "limit": "A connection completed late in fabrication may offer no discharge path during an earlier etch.",
+    "trade": "An approved protection diode can reduce charging risk but adds junction capacitance and leakage.",
+    "senior": "Verify each repair against the process-specific stage rules and the affected signal budget.",
+    "redFlag": "Avoid using final net length alone to predict antenna compliance."
+  },
+  {
+    "sub": "Density and DFM",
+    "example": "A sparse window beside a macro failed local density even though the chip average passed.",
+    "limit": "Clipped windows near a boundary can follow a different area convention from interior windows.",
+    "trade": "Adding fill can restore coverage but increase coupling on nearby sensitive nodes.",
+    "senior": "Coordinate fill exclusions with extraction and rerun affected electrical checks after insertion.",
+    "redFlag": "Avoid assuming that a global percentage represents every local window."
+  },
+  {
+    "sub": "Rule decks",
+    "example": "A derived layer excluded every gate after a mask subtraction was reversed, leaving the error report empty.",
+    "limit": "An empty intermediate layer can make a downstream check pass without examining a single shape.",
+    "trade": "Explicit intermediate layers ease inspection but can increase memory use on large layouts.",
+    "senior": "Keep a minimal failing layout for each Boolean operation that previously regressed.",
+    "redFlag": "Avoid interpreting an empty result as a pass before confirming the rule actually ran."
+  },
+  {
+    "sub": "Device extraction",
+    "example": "A missing recognition marker made a specialty transistor extract as the ordinary device flavor.",
+    "limit": "Two devices can share a channel shape yet require different model identities.",
+    "trade": "A broad recognition rule catches more candidates but can misclassify neighboring device families.",
+    "senior": "Test ambiguous overlaps and check terminal order, model identity and effective geometry separately.",
+    "redFlag": "Avoid correcting device names in the final report while leaving recognition logic unchanged."
+  },
+  {
+    "sub": "Hierarchical verification",
+    "example": "Two clean child cells created a spacing error when placed side by side in the parent.",
+    "limit": "An internal net becomes meaningful at the parent when it crosses an instance boundary.",
+    "trade": "Selective flattening reveals boundary interactions but makes repeated instances more expensive to inspect.",
+    "senior": "Track failing instance paths alongside local cell coordinates so reviewers can reproduce the exact placement.",
+    "redFlag": "Avoid assuming that a passing leaf cell guarantees a clean assembly."
+  },
+  {
+    "sub": "Calibre Pegasus and ICV",
+    "example": "A reported discrepancy disappeared once both runs used the same hierarchy policy and source netlist.",
+    "limit": "Different engines may group several geometric markers into one reported result.",
+    "trade": "A common reporting format eases triage but can discard tool-specific diagnostic detail.",
+    "senior": "Align deck intent and compare reduced examples before escalating an engine discrepancy.",
+    "redFlag": "Avoid ranking verification engines by raw error totals from unmatched configurations."
+  },
+  {
+    "sub": "MOS operation",
+    "example": "Raising an NMOS source while holding its gate and body fixed reduced the available gate overdrive.",
+    "limit": "The ideal square-law model can give poor current estimates near threshold.",
+    "trade": "An analytical model explains trends quickly but a calibrated device model better captures bias dependence.",
+    "senior": "Specify terminal voltages and the operating region before attributing a current shift to geometry.",
+    "redFlag": "Avoid using gate voltage alone to decide whether a transistor conducts."
+  },
+  {
+    "sub": "Short-channel effects",
+    "example": "At a fixed low drain current, the shorter transistor needed less gate bias when drain voltage increased.",
+    "limit": "An apparent threshold shift can also reflect a changed extraction criterion or temperature.",
+    "trade": "A longer channel can reduce drain influence but increases area at fixed width.",
+    "senior": "Separate drain-induced threshold shifts from output conductance by comparing transfer curves at controlled drain biases.",
+    "redFlag": "Avoid attributing every rise in saturation current to channel-length modulation alone."
+  },
+  {
+    "sub": "Capacitance",
+    "example": "Doubling the load on a node doubled its charging time under the same constant current and voltage swing.",
+    "limit": "A junction capacitor changes with bias, so one small-signal value can misrepresent a large swing.",
+    "trade": "A lumped load speeds estimation but loses information about distributed delay and coupling.",
+    "senior": "Validate the delay model at realistic input slopes and switching patterns.",
+    "redFlag": "Avoid treating all gate charge as one fixed capacitor to ground."
+  },
+  {
+    "sub": "Junctions and passives",
+    "example": "Two diffusion islands had equal area, but the longer perimeter increased the modeled sidewall capacitance.",
+    "limit": "A narrow strip can have a substantial perimeter contribution even when its area is small.",
+    "trade": "A compact shape cuts perimeter but can leave less room for distributed contacts.",
+    "senior": "Check extraction conventions for shared boundaries before reconciling hand calculations with measured values.",
+    "redFlag": "Avoid scaling junction capacitance by area alone when sidewalls matter."
+  },
+  {
+    "sub": "Small signal",
+    "example": "A 2 mV gate perturbation changed drain current by 4 µA, giving an estimated local transconductance of 2 mS.",
+    "limit": "A large input swing can move the device outside the region used for linearization.",
+    "trade": "A small-signal sweep is fast but a transient run reveals clipping and slew limits.",
+    "senior": "Check the operating point and load before comparing simulated gain with a hand estimate.",
+    "redFlag": "Avoid confusing intrinsic transistor gain with the gain of a loaded stage."
+  },
+  {
+    "sub": "Noise and mismatch",
+    "example": "A paired-device simulation showed a fixed input offset in each sample and varying offset across mismatch samples.",
+    "limit": "A narrow noise bandwidth can conceal a contribution that dominates over the actual signal band.",
+    "trade": "Increasing device area often reduces local mismatch but can raise input capacitance.",
+    "senior": "Budget random offset and time-varying noise separately using a stated bandwidth and statistical target.",
+    "redFlag": "Avoid treating a typical noise spectrum as a prediction of device-to-device offset."
+  },
+  {
+    "sub": "Corners and temperature",
+    "example": "The slowest measured transition moved to another corner when the testbench supply was reduced.",
+    "limit": "A temperature increase can alter both mobility and threshold, making delay trends bias dependent.",
+    "trade": "A small corner screen is faster but can miss the limiting condition for another metric.",
+    "senior": "Record the limiting condition separately for delay, leakage and gain before pruning the sweep.",
+    "redFlag": "Avoid assuming a single corner is worst for every specification."
+  },
+  {
+    "sub": "SPICE model validation",
+    "example": "A model matched nominal current but missed the measured slope near the intended bias point.",
+    "limit": "A fit inside the characterized geometry range offers limited evidence for extrapolation.",
+    "trade": "Fitting more parameters may improve training curves while degrading predictions on unseen devices.",
+    "senior": "Reserve independent devices and bias points for validation and report residuals by region.",
+    "redFlag": "Avoid accepting a model solely because one plotted curve looks close."
+  },
+  {
+    "sub": "Matching",
+    "example": "Equal transistor dimensions still produced unequal effective biases because one source route had extra resistance.",
+    "limit": "A symmetric array cannot remove random local variation between nominally identical devices.",
+    "trade": "Larger unit devices can improve statistical matching but increase area and parasitic loading.",
+    "senior": "Allocate the mismatch budget across device variation, bias imbalance and extracted interconnect.",
+    "redFlag": "Avoid checking only drawn dimensions when evaluating a matched pair."
+  },
+  {
+    "sub": "Common centroid and orientation",
+    "example": "An ABBA row gave two equal-unit groups the same mean position and canceled a linear gradient along the row.",
+    "limit": "Equal centroids alone cannot cancel a quadratic spatial gradient.",
+    "trade": "A two-dimensional array improves placement flexibility but can complicate symmetric routing.",
+    "senior": "Check weighted centroids, orientation, edge surroundings and extracted routes before signing off the array.",
+    "redFlag": "Avoid assuming that alternating units automatically produces equal centroids."
+  },
+  {
+    "sub": "Shielding",
+    "example": "A grounded guard trace reduced coupling from a clock line but increased the victim’s capacitance to ground.",
+    "limit": "A shield tied through a long resistive path can move with the aggressor.",
+    "trade": "Extra spacing avoids shield loading but consumes routing area.",
+    "senior": "Check victim noise and settling time with realistic shield return impedance.",
+    "redFlag": "Avoid treating an unconnected metal strip as an ideal grounded shield."
+  },
+  {
+    "sub": "Layout parasitics",
+    "example": "Equal-length input routes showed different resistance because one branch used an extra via stack.",
+    "limit": "Equal total capacitance can mask unequal coupling to a switching neighbor.",
+    "trade": "Wider metal can reduce series resistance while increasing capacitance to nearby conductors.",
+    "senior": "Rank parasitic changes by circuit sensitivity before requesting a layout revision.",
+    "redFlag": "Avoid assuming equal route length implies matched electrical behavior."
+  },
+  {
+    "sub": "Floorplanning",
+    "example": "Moving a bias generator nearer its loads shortened a long reference route and reduced its extracted resistance.",
+    "limit": "The shortest path can cross a noisy clock corridor or a sensitive isolation boundary.",
+    "trade": "Clustering matched circuits simplifies routing but can concentrate heat.",
+    "senior": "Reserve supply access and isolation space before fixing the placement of sensitive blocks.",
+    "redFlag": "Avoid optimizing area without checking where long return currents will flow."
+  },
+  {
+    "sub": "Substrate and isolation",
+    "example": "A guard ring connected to a noisy return coupled supply disturbances into a nearby analog region in simulation.",
+    "limit": "A continuous drawn ring can still have a high-impedance return through sparse contacts.",
+    "trade": "More substrate contacts can lower collection resistance but consume area near the device.",
+    "senior": "Trace current from the disturbance source through the substrate and the return network before choosing isolation.",
+    "redFlag": "Avoid claiming that any guard ring eliminates substrate coupling."
+  },
+  {
+    "sub": "Electromigration",
+    "example": "Widening a metal trunk fixed its current-density violation but left the transition via overloaded.",
+    "limit": "Parallel vias can share current unevenly when the feed enters from one edge.",
+    "trade": "Adding a second feed reduces local congestion in the current path but consumes additional tracks.",
+    "senior": "Check temperature, duty cycle and the applicable current metric for every limiting segment.",
+    "redFlag": "Avoid dividing current equally among all cuts without checking the actual distribution."
+  },
+  {
+    "sub": "IR drop",
+    "example": "A 20 mA load through a 0.5 Ω supply path lost 10 mV before the return-path drop.",
+    "limit": "Static analysis can miss a short droop during simultaneous switching.",
+    "trade": "A wider strap reduces resistive loss but occupies routes needed for signals.",
+    "senior": "Inspect both supply and return voltages at the load under the same activity assumptions.",
+    "redFlag": "Avoid using voltage at the pad as the voltage available to every cell."
+  },
+  {
+    "sub": "Reliability",
+    "example": "A power-down sequence left an input driven while its local rail collapsed, exposing a gate-stress interval.",
+    "limit": "A brief excursion and a sustained bias can have different permitted limits.",
+    "trade": "A clamp can limit an excursion but adds leakage and capacitance.",
+    "senior": "Tie each stress check to the allowed operating states, exposure duration and applicable device limits.",
+    "redFlag": "Avoid treating a clean nominal simulation as lifetime qualification."
+  },
+  {
+    "sub": "Python",
+    "example": "A CSV reader preserved a quoted comma in a waiver note and kept the following column aligned.",
+    "limit": "A quoted record can span lines, so splitting the file into independent line fragments can corrupt fields.",
+    "trade": "Streaming records limits memory but makes repeated global sorting harder.",
+    "senior": "Specify the accepted dialect and reject malformed rows with enough context for a reproducible test.",
+    "redFlag": "Avoid splitting arbitrary CSV records on every comma."
+  },
+  {
+    "sub": "Tcl",
+    "example": "Appending a cell name with spaces using lappend preserved it as one list element.",
+    "limit": "An empty list and a list containing one empty string produce different iteration counts.",
+    "trade": "List construction preserves argument boundaries but requires deliberate expansion when a command expects separate arguments.",
+    "senior": "Test paths containing whitespace and literal brackets before deploying a batch wrapper.",
+    "redFlag": "Avoid building executable command text by concatenating unquoted input."
+  },
+  {
+    "sub": "Perl",
+    "example": "A hash keyed only by cell name merged two corners, so adding the corner restored both results.",
+    "limit": "A valid count of zero evaluates as false in a Perl conditional.",
+    "trade": "A nested hash avoids ambiguous composite keys but requires explicit traversal when printing summaries.",
+    "senior": "Define a deterministic output order so repeated runs produce comparable reports.",
+    "redFlag": "Avoid using truthiness alone to decide whether a numeric field exists."
+  },
+  {
+    "sub": "Shell",
+    "example": "A failing producer piped into a successful logger appeared successful until Bash pipeline failure handling was enabled.",
+    "limit": "An early reader exit can cause the upstream writer to receive a broken pipe.",
+    "trade": "Separate log files preserve each command’s status but need additional cleanup.",
+    "senior": "Define which stage owns the final status and test normal termination as well as partial output.",
+    "redFlag": "Avoid assuming that a successful final pipeline command proves all earlier stages passed."
+  },
+  {
+    "sub": "Linux",
+    "example": "Publishing a complete temporary report by renaming it on the same filesystem prevented readers from seeing partial text.",
+    "limit": "A rename across mounted filesystems can fail even when both directories are writable.",
+    "trade": "Copying to the destination first supports separate mounts but needs temporary storage and an extra write.",
+    "senior": "Distinguish atomic visibility from durability after a crash when specifying report publication.",
+    "redFlag": "Avoid writing directly into a report that other jobs are actively reading."
+  },
+  {
+    "sub": "Regex",
+    "example": "A whole-field match for FAIL rejected a line whose status was FAILOVER.",
+    "limit": "A pattern written for one line ending may leave an unexpected carriage return in the captured field.",
+    "trade": "Tokenizing structured fields is easier to audit but less flexible for irregular free text.",
+    "senior": "Maintain positive and near-miss examples for every supported report dialect.",
+    "redFlag": "Avoid accepting a result because a status word appears anywhere in a comment."
+  },
+  {
+    "sub": "SKILL",
+    "example": "A script inspecting the selected cell view found a different instance count after the active editor window changed.",
+    "limit": "A batch job may have no current graphical window or selected object.",
+    "trade": "Passing an explicit cell view requires more setup but makes the routine easier to test outside the editor.",
+    "senior": "Separate read-only inspection from edits and validate the target library, cell and view before writing.",
+    "redFlag": "Avoid assuming that a selection from an earlier window still identifies the intended objects."
+  },
+  {
+    "sub": "Git",
+    "example": "A repeatable failing fixture let a bisect run narrow a parser regression to one change.",
+    "limit": "Skipping several neighboring untestable revisions can leave multiple possible first failures.",
+    "trade": "A manual review can explain intent but scales poorly across a long commit history.",
+    "senior": "Pin fixtures and dependencies before using a revision search to assign a regression.",
+    "redFlag": "Avoid recording a missing build prerequisite as a functional test failure."
+  },
+  {
+    "sub": "EDA integration",
+    "example": "A wrapper detected an incomplete verification run when the expected final summary was absent despite a zero exit status.",
+    "limit": "A stale report from a previous run can satisfy a simple file-existence check.",
+    "trade": "A structured result interface reduces parsing ambiguity but may require version-specific adapters.",
+    "senior": "Keep execution failure, reported design violations and successful completion as separate outcomes.",
+    "redFlag": "Avoid treating the absence of error text in a partial log as a clean result."
+  },
+  {
+    "sub": "Regression",
+    "example": "Reconciling scheduled jobs against reports exposed two missing corners that a pass-rate summary had ignored.",
+    "limit": "A retry can create duplicate reports for the same logical test and inflate totals.",
+    "trade": "Rerunning only failed jobs saves compute but can conceal intermittent passes elsewhere.",
+    "senior": "Track planned coverage, completed coverage and disputed results separately when assessing release risk.",
+    "redFlag": "Avoid computing the entire suite’s pass rate from completed jobs alone."
+  },
+  {
+    "sub": "Internship stories",
+    "example": "A candidate described writing a report parser, then identified the mentor who reviewed it and approved its use.",
+    "limit": "A prototype tested on samples does not establish deployment on production jobs.",
+    "trade": "A narrow example gives room for technical depth but may need a sentence explaining its wider purpose.",
+    "senior": "State who used the result and what evidence would be needed before broader adoption.",
+    "redFlag": "Avoid describing a team’s entire deliverable as an individual internship achievement."
+  },
+  {
+    "sub": "Communication",
+    "example": "A concise update named the failing corner, its release impact and the decision needed, so the reviewer could assign a rerun.",
+    "limit": "A correct technical explanation can still leave the audience unsure who acts next.",
+    "trade": "A short status message speeds triage but needs a linked reproduction for deeper investigation.",
+    "senior": "Separate confirmed impact from suspected cause and name when the next update will arrive.",
+    "redFlag": "Avoid burying a time-sensitive decision beneath a chronological account of every debug attempt."
+  },
+  {
+    "sub": "Learning from errors",
+    "example": "A mislabeled baseline caused a false alarm, and a new revision check caught the same mistake during replay.",
+    "limit": "Correcting a single report leaves the original failure mode possible on the next run.",
+    "trade": "A manual review is quick to introduce but relies on every reviewer noticing the same issue.",
+    "senior": "Name the preventive change and the test that showed it would catch a recurrence.",
+    "redFlag": "Avoid ending a mistake story with a promise to be more careful."
+  },
+  {
+    "sub": "Project ownership",
+    "example": "A candidate owned the comparison logic, handed ambiguous results to the deck owner and followed each decision through retest.",
+    "limit": "Owning a workstream does not grant authority to accept unresolved release risk.",
+    "trade": "Taking a smaller deliverable can improve accountability but requires an explicit handoff at its boundaries.",
+    "senior": "Define completion in terms of a verified outcome, a named reviewer and a usable handoff.",
+    "redFlag": "Avoid claiming responsibility without identifying a decision you personally made."
+  },
+  {
+    "sub": "Teamwork",
+    "example": "Two teams agreed on a shared sample and discovered that one parser counted instances while the other counted cells.",
+    "limit": "Identical column names can conceal incompatible units or counting conventions.",
+    "trade": "A shared interface reduces repeated translation but needs an owner when formats change.",
+    "senior": "Agree on a small acceptance example before teams build independent implementations.",
+    "redFlag": "Avoid portraying a handoff as complete before the receiving team checks the output."
+  },
+  {
+    "sub": "Hiring",
+    "example": "A panel scored the same debugging exercise independently and uncovered disagreement about what evidence counted as a verified fix.",
+    "limit": "One unfamiliar tool name can hide a candidate’s transferable reasoning skills.",
+    "trade": "A standardized exercise improves comparability but leaves less room to explore unusual experience.",
+    "senior": "Define observable scoring criteria and collect independent judgments before discussing candidates.",
+    "redFlag": "Avoid treating confidence or tool vocabulary as proof of engineering ability."
+  },
+  {
+    "sub": "Mentoring",
+    "example": "A reviewer demonstrated one mismatch trace, then had the intern independently diagnose a second case and explain the result.",
+    "limit": "Repeating a demonstrated fix can conceal gaps in diagnosis when the inputs change.",
+    "trade": "Providing the answer resolves an urgent case quickly but gives less evidence of independent reasoning.",
+    "senior": "Reduce supervision only after observing how the learner handles an unfamiliar failure and when they escalate.",
+    "redFlag": "Avoid measuring mentoring success solely by how many sessions took place."
+  },
+  {
+    "sub": "Conflict",
+    "example": "Two engineers disagreed over a waiver until a reduced test exposed a real boundary defect and both withdrew the request.",
+    "limit": "A disagreement about acceptable risk can persist after everyone agrees on the technical facts.",
+    "trade": "An independent review can resolve deadlock but adds coordination time.",
+    "senior": "Record the disputed assumption, the evidence that would change the decision and who owns residual risk.",
+    "redFlag": "Avoid presenting escalation as a way to win a personal argument."
+  },
+  {
+    "sub": "Prioritization",
+    "example": "A team postponed a dashboard feature to investigate a missing verification check affecting every pending release job.",
+    "limit": "A low-frequency issue can deserve immediate attention when it silently invalidates results.",
+    "trade": "Reserving time for interruptions protects urgent work but lowers planned throughput.",
+    "senior": "Explain which commitment moves, which risk falls and when the queue will be reconsidered.",
+    "redFlag": "Avoid claiming every request was handled first without explaining a trade-off."
+  },
+  {
+    "sub": "Release risk",
+    "example": "A missing mandatory corner blocked approval until a rerun supplied the required evidence.",
+    "limit": "A late passing rerun cannot explain an earlier unexplained failure by itself.",
+    "trade": "A limited rollout narrows exposure but requires a clear rollback trigger and active monitoring.",
+    "senior": "Identify the acceptance authority, outstanding evidence and fallback plan before making a release recommendation.",
+    "redFlag": "Avoid reporting a release as clean while mandatory results remain unknown."
+  },
+  {
+    "sub": "Stakeholders",
+    "example": "A release lead translated missing regression results into affected customers and dates, enabling a decision to defer one feature.",
+    "limit": "An internal completion date may exclude the downstream team’s integration and validation work.",
+    "trade": "A shared summary aligns decisions but may need a separate technical appendix for reviewers.",
+    "senior": "Give each stakeholder the decision, impact and deadline relevant to their responsibility.",
+    "redFlag": "Avoid announcing a revised delivery date before checking dependent teams’ constraints."
+  },
+  {
+    "sub": "Capacity",
+    "example": "Staggering license-heavy jobs reduced queue time while leaving individual tool runtimes unchanged.",
+    "limit": "Adding compute workers cannot relieve a bottleneck caused by a fixed license pool.",
+    "trade": "Short jobs first can improve median turnaround but indefinitely delay large signoff runs.",
+    "senior": "Measure queue time, execution time and resource utilization separately before requesting more capacity.",
+    "redFlag": "Avoid promising twice the throughput from twice the machines without checking shared limits."
+  },
+  {
+    "sub": "Quality",
+    "example": "A small set of deliberately broken layouts exposed a silent rule omission that thousands of passing examples had missed.",
+    "limit": "Historical defect counts can fall because reporting coverage shrank.",
+    "trade": "Adding targeted negative cases improves detection but increases maintenance when expected behavior changes.",
+    "senior": "Connect quality metrics to escaped defects, coverage gaps and corrective actions with owners.",
+    "redFlag": "Avoid using a high pass percentage as the only measure of release quality."
+  }
+]

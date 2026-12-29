@@ -1,0 +1,16 @@
+https://www.klayout.de/0.25/doc/about/drc_ref_layer.html
+https://klayout.de/doc-qt5/about/drc_ref_global.html
+https://klayout.de/doc/manual/lvs_compare.html
+https://klayout.de/doc-qt5/about/lvs_ref_netter.html
+https://www.klayout.de/doc/manual/drc_basic.html
+https://gf180mcu-pdk.readthedocs.io/en/latest/analog/model_parameters/HV/HV_2_4.html
+https://gf180mcu-pdk.readthedocs.io/en/latest/analog/model_parameters/HV/HV_2_2.html
+https://gf180mcu-pdk.readthedocs.io/en/latest/IPs/IO/gf180mcu_fd_io/corners.html
+https://gf180mcu-pdk.readthedocs.io/en/latest/analog/spice/elec_specs/elec_specs_5_1.html
+https://openroad.readthedocs.io/en/latest/main/openroad/rcx/README.html
+https://openroad.readthedocs.io/en/latest/main/src/rcx/doc/calibration.html
+https://openlane2.readthedocs.io/en/dev/usage/about_pdks.html
+https://openlane2.readthedocs.io/en/dev/reference/api/steps/
+https://openlane2.readthedocs.io/en/dev/reference/step_config_vars.html
+https://ngspice.sourceforge.io/docs/ngspice-46-manual.pdf#page=57
+https://skywater-pdk.readthedocs.io/en/main/versioning.html

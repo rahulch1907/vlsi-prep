@@ -1,0 +1,10 @@
+https://www.synopsys.com/videos/drc-seven.html
+https://www.synopsys.com/videos/ic-validator-functions-five.html
+https://www.synopsys.com/implementation-and-signoff/resources/videos/ic-validator-functions-four.html
+https://www.synopsys.com/implementation-and-signoff/resources/videos/ic-validator-functions.html
+https://www.synopsys.com/glossary/what-is-layout-versus-schematic-checking.html
+https://www.synopsys.com/blogs/chip-design/advanced-node-physical-verification-ic-validator.html
+https://www.synopsys.com/content/dam/synopsys/implementation%26signoff/datasheets/ic-validator-ds.pdf
+https://www.synopsys.com/content/dam/synopsys/implementation%26signoff/white-papers/ic-validator-fusion-wp.pdf
+https://www.synopsys.com/content/dam/synopsys/implementation%26signoff/white-papers/icv_signoff_metalfill_wp.pdf
+https://www.synopsys.com/content/dam/synopsys/implementation%26signoff/white-papers/drc_layout_wp.pdf

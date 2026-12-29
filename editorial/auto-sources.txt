@@ -1,0 +1,50 @@
+Automation interview tasks
+Synthetic fixtures, illustrative algorithms and author-defined adapter contracts. SKILL examples are read-only outlines. Confirm database attributes and supported views in the installed Cadence reference before use. No EDA tool execution or company data. Spot-checked Tcl exact search, stable two-key sorting, filtering, and Perl trailing-field behavior with local interpreters.
+
+Python, regex and process handling
+https://docs.python.org/3/library/re.html
+https://docs.python.org/3/library/collections.html
+https://docs.python.org/3/library/graphlib.html
+https://docs.python.org/3/library/heapq.html
+https://docs.python.org/3/library/subprocess.html
+https://docs.python.org/3/library/csv.html
+
+Tcl 8.6 and Perl
+https://www.tcl-lang.org/man/tcl8.6/TclCmd/dict.htm
+https://www.tcl-lang.org/man/tcl8.6/TclCmd/lmap.htm
+https://www.tcl-lang.org/man/tcl8.6/TclCmd/lsort.htm
+https://www.tcl-lang.org/man/tcl8.6/TclCmd/try.htm
+https://www.tcl-lang.org/man/tcl8.6/TclCmd/lsearch.htm
+https://www.tcl-lang.org/man/tcl8.6/TclCmd/lassign.htm
+https://perldoc.perl.org/perlfunc
+https://perldoc.perl.org/functions/split
+
+Bash and GNU/Linux utilities
+https://www.gnu.org/software/bash/manual/bash.pdf
+https://man7.org/linux/man-pages/man1/find.1.html
+https://man7.org/linux/man-pages/man1/sort.1.html
+https://man7.org/linux/man-pages/man1/comm.1.html
+https://man7.org/linux/man-pages/man1/df.1.html
+https://man7.org/linux/man-pages/man1/stat.1.html
+https://man7.org/linux/man-pages/man1/cmp.1.html
+https://man7.org/linux/man-pages/man1/flock.1.html
+https://man7.org/linux/man-pages/man1/ps.1.html
+https://man7.org/linux/man-pages/man1/timeout.1.html
+
+SKILL database and geometry examples from Cadence Community
+https://community.cadence.com/cadence_technology_forums/f/custom-ic-skill/30383/reading-pcell-properties-parameters-using-skill
+https://community.cadence.com/cadence_technology_forums/f/custom-ic-skill/29648/instantiate-a-device-with-terminal-names-skill/1335080
+https://community.cadence.com/cadence_technology_forums/f/custom-ic-skill/40374/how-to-find-the-coordinates-of-an-instance-s-pin
+https://community.cadence.com/cadence_technology_forums/f/custom-ic-skill/23844/how-to-get-coordinates-of-layers
+https://community.cadence.com/cadence_technology_forums/f/custom-ic-skill/17204/skill-data-structures
+
+Git command contracts
+https://git-scm.com/docs/git-diff
+https://git-scm.com/docs/git-ls-files
+https://git-scm.com/docs/git-status
+https://git-scm.com/docs/git-log
+https://git-scm.com/docs/git-bisect
+https://git-scm.com/docs/git-check-ignore
+https://git-scm.com/docs/git-merge-base
+https://git-scm.com/docs/git-ls-tree
+https://git-scm.com/docs/git-for-each-ref

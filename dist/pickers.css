@@ -1,0 +1,42 @@
+.select-field{font-weight:400;justify-content:space-between;min-height:46px;gap:12px;padding:10px 14px;background:var(--card-high);border:1px solid var(--border);border-radius:var(--round-control);font-size:.94rem;text-align:left;flex-shrink:1;min-width:0;max-width:100%}
+.select-field span{white-space:normal;line-height:1.35;overflow-wrap:anywhere;overflow:hidden}
+.select-field>svg{color:var(--sub);transition:rotate .3s cubic-bezier(.18,1.55,.4,1)}
+.select-field[aria-expanded=true],.select-field:hover{border-color:var(--accent-text);background:var(--inner)}
+.select-field[aria-expanded=true]>svg{rotate:180deg;color:var(--accent-text)}
+.filters .select-field,.desk-field .select-field,.desk-picker .select-field,.mock-intro+label .select-field,#setSelector .select-field,.panel-setup .select-field{width:100%}
+.claim-row .select-field,.set-browser .filters>.select-field{flex:1 1 170px}
+.choice-menu{position:fixed;inset:auto;margin:0;padding:7px;border-radius:22px;background:var(--inner);border:1px solid var(--border);color:var(--text);overflow:hidden;z-index:55;box-shadow:0 18px 50px #0006;isolation:isolate}
+.choice-menu:popover-open,.choice-menu[popover]:not(:is(:defined)){display:flex;flex-direction:column}
+.glass .choice-menu{background:color-mix(in srgb,var(--inner) 87%,transparent);backdrop-filter:blur(30px) saturate(140%)}
+.pick-scroll{position:relative;overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;outline:0}
+.pick-line{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:15px;min-height:44px;cursor:pointer;font-size:.935rem;line-height:1.36;text-align:left;transition:background .15s ease-out}
+.pick-line>span:not(.tile){min-width:0;overflow-wrap:anywhere}
+.pick-line>svg{margin-left:auto}
+.pick-line[aria-selected=true]{background:var(--soft);color:var(--accent-text);font-weight:600}
+.pick-line .tile{border-radius:10px;width:28px;height:28px;transition:transform .25s cubic-bezier(.16,1.8,.38,1)}
+.pick-line.pick-active{background:color-mix(in srgb,var(--accent) 23%,var(--inner))}
+:root:not([data-motion=Minimal]) .pick-line.pick-active .tile{transform:scale(1.09) rotate(-4deg)}
+.pick-search{display:flex;flex-direction:row;align-items:center;gap:9px;padding:1px 12px;margin:3px 3px 8px;border-radius:15px;background:var(--pill);color:var(--sub);border:1px solid var(--line)}
+.pick-search input{flex:1;outline:0;border:none;background:transparent;color:var(--text);min-height:40px;padding:7px 0}
+.pick-search small{margin:0}.no-match{padding:21px 12px;text-align:center}
+.choice-menu[role=dialog]{overflow-y:auto;padding:13px}
+.date-head,.date-days{display:grid;align-items:center;justify-items:center;gap:3px;grid-template-columns:1fr 5fr 1fr}
+.date-head button,.date-days button{min-height:34px;width:100%;border-radius:12px}
+.date-head button:first-child svg{rotate:180deg}
+.date-days{grid-template-columns:repeat(7,minmax(0,1fr));margin:12px 0 8px}
+.date-days span{color:var(--muted);font-size:.88rem}
+.date-head button:disabled,.date-days button:disabled{opacity:.36}
+.date-days [aria-pressed=true]{background:var(--button);color:var(--ink)}
+.date-head button:enabled:hover,.date-days button[aria-pressed=false]:enabled:hover{background:var(--soft);color:var(--accent-text)}
+:where(.desk-card,.filters) .select-field{min-height:46px}
+#page label.cue input[type=checkbox]{appearance:none;border:1px solid var(--muted);background:var(--pill);border-radius:7px;padding:0;display:grid;place-items:center}
+#page label.cue input:checked{background:var(--button);border-color:var(--button)}
+#page label.cue input:checked:after{content:"";width:8px;height:4px;transform:translateY(-1px) rotate(-45deg);border-left:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+body *{scrollbar-width:thin;scrollbar-color:var(--hover) transparent}
+@media(max-width:700px){.bank-filters .select-field{padding-inline:10px;gap:6px;font-size:.88rem}.pick-search input{font-size:1rem}.pick-line{min-height:48px}}
+@supports not selector(:popover-open){.choice-menu{display:flex;flex-direction:column}}
+
+.bank-filters .select-field,.lib-filters .select-field{font-size:.9rem;gap:7px;padding:8px 11px}
+.select-field svg{flex-shrink:0}
+@media(min-width:1341px){.bank-filters{grid-template-columns:minmax(212px,1.45fr) minmax(200px,1.13fr) minmax(170px,1fr) repeat(2,minmax(124px,.77fr))}}
+@media(max-width:700px){.bank-filters .select-field,.lib-filters .select-field{font-size:.865rem;padding:8px 10px}}

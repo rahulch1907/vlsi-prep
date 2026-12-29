@@ -1,0 +1,582 @@
+[
+  {
+    "title": "INV passes DRC but fails LVS",
+    "sub": "LVS",
+    "brief": "After a pin move, the inverter still passes geometry checks. Trace the signal from the input pin to both transistor gates.",
+    "files": [
+      {
+        "name": "source.sp",
+        "text": ".subckt INV IN OUT VDD VSS\nMP OUT IN VDD VDD PMOS W=2u L=0.2u\nMN OUT IN VSS VSS NMOS W=1u L=0.2u\n.ends INV"
+      },
+      {
+        "name": "extracted.sp",
+        "text": ".subckt INV IN OUT VDD VSS\nMP OUT G_FLOAT VDD VDD PMOS W=2u L=0.2u\nMN OUT G_FLOAT VSS VSS NMOS W=1u L=0.2u\n.ends INV"
+      },
+      {
+        "name": "compare.rpt",
+        "text": "INV   FAIL   2 of 2 devices recognized\nIN    source loads  MP.G MN.G\nIN    layout loads  none\nG_FLOAT  no port    MP.G MN.G\nOUT, VDD, VSS match"
+      },
+      {
+        "name": "trace.txt",
+        "text": "Coordinates in µm, streamed geometry\nM1 IN × M2 gate spur at (4.00, 2.00)\nOnly crossing. Required stack M1 VIA1 M2\nVIA1 cuts at crossing       0\nM2 to both gate contacts    continuous"
+      }
+    ],
+    "question": "What first breaks the path from IN to the shared gate?",
+    "choices": [
+      "The PMOS and NMOS gates connect to separate islands.",
+      "The input route crosses the gate spur without a VIA1 cut.",
+      "The input and output labels are interchanged.",
+      "The extractor read the PMOS with the wrong width."
+    ],
+    "correct": 1,
+    "why": [
+      "Both second terminals read G_FLOAT. The two gates still share an island.",
+      "The M1 pin has no loads. Both gates remain together on the other side of the empty crossing.",
+      "OUT still reaches both drains. A label exchange cannot create the extra island shown here.",
+      "Both PMOS widths read 2 µm. A property mismatch would not explain the missing gate loads."
+    ],
+    "fix": "Place a legal VIA1 at the intended crossing. Extend the landing metal if needed for enclosure and check nearby spacing.",
+    "proof": "Stream the edit and rerun DRC and LVS. Probe IN for MP.G and MN.G, confirm G_FLOAT is gone and verify OUT and supplies still match.",
+    "trap": "Adding another IN label can mask a break if the flow joins nets by name.",
+    "follow": [
+      [
+        "Why did DRC pass?",
+        "Both isolated shapes can satisfy their geometry rules. A missing connection can still violate schematic intent."
+      ],
+      [
+        "What if the editor shows a via?",
+        "Compare the streamed cut with a known good VIA1. Check stream mapping and the extraction layer pair before editing the design."
+      ],
+      [
+        "How would you test an automated triage script?",
+        "Give it this split and a corrected run. Require one grouped IN open affecting two gates in the first report and none in the second."
+      ]
+    ]
+  },
+  {
+    "title": "Two bias outputs become one",
+    "sub": "LVS",
+    "brief": "A fill update changed no device counts. The comparator reports a short between two reference outputs.",
+    "files": [
+      {
+        "name": "bias.rpt",
+        "text": "Expected   VBP → MP1.G MP2.G\nExpected   VBN → MN1.G MN2.G\nExtracted  N8  → MP1.G MP2.G MN1.G MN2.G\nPorts VBP and VBN both touch N8\nLabel stitching disabled"
+      },
+      {
+        "name": "overlay.txt",
+        "text": "M3 rectangles (x1,y1) to (x2,y2) in µm\nVBP  (1.0,2.0) to (3.0,2.4)\nVBN  (3.6,2.0) to (5.5,2.4)\nF17  (2.9,2.1) to (3.7,2.3)\nAll three streamed as M3 drawing.\nOnly F17 is new. No vias in this window."
+      }
+    ],
+    "question": "Which edit explains the merged output nets?",
+    "choices": [
+      "A via cut connects M3 to a lower signal.",
+      "The comparator joined two identical port strings.",
+      "The new fill polygon bridges the two M3 shapes.",
+      "A missing bulk contact joins the NMOS and PMOS gates."
+    ],
+    "correct": 2,
+    "why": [
+      "There are no cuts in the changed window.",
+      "The labels differ and stitching is off.",
+      "F17 overlaps each conductor by 0.1 µm in x and lies inside both y ranges. The three same-layer shapes form one conductor.",
+      "A missing bulk tie changes a body connection. It does not bridge the two M3 branches."
+    ],
+    "fix": "Regenerate this fill with the required signal clearance and correct layer purpose. Preserve the local density target.",
+    "proof": "Probe the two M3 islands separately. Compare a run with only F17 removed, then check LVS, spacing and density on the final fill.",
+    "trap": "Deleting all fill can hide the failure while invalidating the density and parasitic checks.",
+    "follow": [
+      [
+        "Could two names alone prove a short?",
+        "No. Check the extraction policy and probe a physical conducting path. Here the overlap provides that path."
+      ],
+      [
+        "What is the smallest reproducer?",
+        "Keep the three M3 rectangles with separate net probes and the same layer map. Move only F17 to a legal gap and check for two components."
+      ],
+      [
+        "Who needs to know about this?",
+        "Show the fill owner the coordinates and layer purpose. Ask the extraction owner to confirm how this fill class is handled before changing the shared flow."
+      ]
+    ]
+  },
+  {
+    "title": "Four fingers, one mismatch",
+    "sub": "LVS",
+    "brief": "A source device is compared against four layout fingers. This run compares total channel width after parallel reduction.",
+    "files": [
+      {
+        "name": "source.sp",
+        "text": "* W is per instance, M is multiplicity\nM0 OUT BIAS VSS VSS N W=1.2u L=0.2u M=4"
+      },
+      {
+        "name": "layout.sp",
+        "text": "M1 OUT BIAS VSS VSS N W=1.2u L=0.2u\nM2 OUT BIAS VSS VSS N W=1.2u L=0.2u\nM3 OUT BIAS VSS VSS N W=1.2u L=0.2u\nM4 OUT BIAS VSS VSS N W=0.8u L=0.2u"
+      },
+      {
+        "name": "properties.rpt",
+        "text": "Model and terminals match\nSource total W    4.800 µm\nLayout total W    4.400 µm\nAllowed |ΔW|      0.005 µm\nSource and layout L    0.200 µm"
+      }
+    ],
+    "question": "Which claim matches both the raw devices and the normalized comparison?",
+    "choices": [
+      "M4 is 0.4 µm narrower than the required finger width.",
+      "The reference width was multiplied by four twice.",
+      "All four layout fingers have different lengths.",
+      "The count difference itself proves three extra transistors."
+    ],
+    "correct": 0,
+    "why": [
+      "Three widths of 1.2 plus one of 0.8 total 4.4 µm. The 0.4 µm deficit exceeds the allowed difference.",
+      "Double multiplication would give 19.2 µm. The report has the intended 4.8 µm.",
+      "Every listed length is 0.2 µm.",
+      "The terminals and model allow reduction here. Compare the reduced properties before calling devices extra."
+    ],
+    "fix": "Cross-probe M4. Check its drawn width and recognizing layers. Correct the finger geometry if it was drawn short, or isolate the extraction error if the drawing is correct.",
+    "proof": "Inspect unreduced M4 at 1.2 µm, verify the reduced width is 4.8 µm and repeat comparison at the original tolerance.",
+    "trap": "Increasing the tolerance to absorb 0.4 µm could hide a real drive-strength error.",
+    "follow": [
+      [
+        "What if M4 has another gate net?",
+        "Resolve connectivity first. That finger no longer belongs in this parallel group."
+      ],
+      [
+        "What if a PCell exports total width?",
+        "Read its netlisting convention. Confirm how finger count and multiplicity are applied by comparing single- and four-finger test cells."
+      ],
+      [
+        "Can equal total width guarantee equal delay?",
+        "No. Contact resistance and diffusion capacitance can differ. Compare extracted timing under the same load and bias."
+      ]
+    ]
+  },
+  {
+    "title": "A route passes the ruler check",
+    "sub": "DRC",
+    "brief": "A designer measures 90 nm clearance along two parallel M2 tracks and objects to a spacing marker.",
+    "files": [
+      {
+        "name": "training.rules",
+        "text": "M2 unrelated nets, adjacent parallel edges\nShared projection < 600 nm    gap ≥ 80 nm\nShared projection ≥ 600 nm    gap ≥ 110 nm\nBoth tracks use the same width class."
+      },
+      {
+        "name": "edges.rpt",
+        "text": "All coordinates in nm\nA right edge   x=200  y=100..1000\nB left edge    x=290  y=350..1250\nMarker         y=350..1000\nNet A CLK      Net B RESET"
+      }
+    ],
+    "question": "Which measurement determines the applicable spacing?",
+    "choices": [
+      "Use 900 nm for both the gap and the projection.",
+      "Use the full 900 nm edge length and the 80 nm minimum.",
+      "Use the 250 nm offset between the start points as the gap.",
+      "Use the 650 nm common projection and the 110 nm minimum."
+    ],
+    "correct": 3,
+    "why": [
+      "The 900 nm track edge is neither the perpendicular gap nor the common projection.",
+      "Only the overlapping y interval counts. Even the proposed 900 nm would select the larger minimum.",
+      "The gap is perpendicular to the edges, so it is the difference between the x coordinates.",
+      "The common span is 1000 − 350 = 650 nm. The gap is 90 nm, short of 110 nm by 20 nm."
+    ],
+    "fix": "Increase the perpendicular gap to at least 110 nm on the allowed grid, or shorten the shared projection below 600 nm while maintaining all other clearances.",
+    "proof": "Keep the gap at 90 nm and test projections of 599, 600 and 601 nm on a 1 nm grid. Expect pass, fail, fail. At 110 nm all three should pass this check.",
+    "trap": "Measuring only the space ignores the change of rule branch.",
+    "follow": [
+      [
+        "Would extending A below y=100 change this result?",
+        "No. The overlapping interval still starts at 350 nm."
+      ],
+      [
+        "Why test exactly 600 nm?",
+        "That separates a strict greater-than implementation from the specified inclusive threshold."
+      ],
+      [
+        "What should the routing owner recheck?",
+        "Inspect any new corners for spacing and minimum step issues. Check coupling and timing for the moved route."
+      ]
+    ]
+  },
+  {
+    "title": "The cut sits inside metal",
+    "sub": "DRC",
+    "brief": "A VIA1 appears fully covered. A review screenshot shows ample metal on three sides of the cut.",
+    "files": [
+      {
+        "name": "via.rules",
+        "text": "VIA1 must be enclosed on all four sides\nMinimum M1 extension   30 nm\nMinimum M2 extension   25 nm\nNo directional exception in this fixture."
+      },
+      {
+        "name": "boxes.txt",
+        "text": "Rectangle   left bottom right top   (nm)\nVIA1         100    100   180  180\nM1            60     60   220  205\nM2            70     70   210  210\nLVS path confirmed through VIA1"
+      }
+    ],
+    "question": "Which detail accounts for the marker?",
+    "choices": [
+      "The M2 bottom extension misses by 5 nm.",
+      "The M1 top extension misses by 5 nm.",
+      "The total metal area is too small for LVS.",
+      "The M1 right edge is flush with the cut."
+    ],
+    "correct": 1,
+    "why": [
+      "The M2 bottom extension is 30 nm, above the 25 nm minimum.",
+      "The top margin is 205 − 180 = 25 nm. M1 needs 30 nm at that edge.",
+      "The specified test measures each edge, and LVS already found a connection.",
+      "The M1 right edge extends 40 nm beyond the cut."
+    ],
+    "fix": "Extend the M1 top to y=210 nm or more on the legal grid. Confirm space to the next track before committing.",
+    "proof": "Measure all eight extensions after the edit. At M1 top y=209, 210 and 211 nm expect fail, pass, pass for this enclosure rule. Recheck neighboring spacing.",
+    "trap": "A via can conduct in the extracted topology while missing its manufacturing margin.",
+    "follow": [
+      [
+        "Could moving only the cut fix it?",
+        "In this example a 5 nm downward move leaves M1 bottom at 35 nm and M2 bottom at 25 nm. Verify cut spacing and grid first."
+      ],
+      [
+        "What if the rule allowed opposite sides?",
+        "Read the exact required pair. M1 already has 40 nm on both horizontal sides, so a left-right alternative could change the result."
+      ],
+      [
+        "How would you present the issue?",
+        "Show the offending edge coordinates, the 5 nm deficit and a corrected measurement. Keep the connectivity and enclosure results separate."
+      ]
+    ]
+  },
+  {
+    "title": "Standby exposes a floating enable",
+    "sub": "ERC",
+    "brief": "The approved source and layout agree. A state-aware electrical check flags EN_R in standby only.",
+    "files": [
+      {
+        "name": "loads.rpt",
+        "text": "EN_R → U_RET.EN  (CMOS input, always powered)\nOnly source   U_BUF.Y  (tri-state)\nNo pull, keeper, clamp or external port\nRequired standby value    0"
+      },
+      {
+        "name": "power.tbl",
+        "text": "State     U_RET supply  U_BUF supply  U_BUF.Y\nRUN       on            on            driven\nSTANDBY   on            on            high-Z\nRule: every powered input needs a defined\nlogic level in each required steady state."
+      }
+    ],
+    "question": "Which standby condition explains the violation?",
+    "choices": [
+      "U_BUF releases EN_R while U_RET still needs a valid low.",
+      "Both blocks drive EN_R low at once.",
+      "The input disappears because U_RET loses power.",
+      "A mismatch between the source and layout creates an open."
+    ],
+    "correct": 0,
+    "why": [
+      "The only driver goes high impedance. Nothing else guarantees the required zero.",
+      "U_RET.EN is an input and U_BUF.Y is high impedance in standby.",
+      "The state table explicitly keeps U_RET on.",
+      "The same risk exists in the reference design. A topology match can coexist with an electrical rule violation."
+    ],
+    "fix": "Review the power intent with the designer. Use an approved always-powered clamp or controlled driver that holds EN_R low during standby and releases it safely for RUN.",
+    "proof": "Check both states and the transitions. Confirm a valid zero in standby, normal drive in RUN, no conflicting drivers at handoff and a clean updated LVS comparison.",
+    "trap": "A keeper can retain a previous high value, which would fail the standby requirement.",
+    "follow": [
+      [
+        "Would a permanent tie to ground work?",
+        "It could contend with an asserted RUN driver. The fix must preserve both modes."
+      ],
+      [
+        "Why ask for the switching sequence?",
+        "A gap between disabling the buffer and enabling the clamp could briefly leave EN_R floating. Opposite drives could also overlap."
+      ],
+      [
+        "What would you preserve in the test suite?",
+        "Keep a last-RUN-high case followed by standby and wake. Check EN_R with the real control sequence and approved validity thresholds."
+      ]
+    ]
+  },
+  {
+    "title": "The quiet aggressor",
+    "sub": "PEX",
+    "brief": "Two extractions of the same routed clock show the same incident capacitance sum on CLK. The second export predicts less switching noise from DATA.",
+    "files": [
+      {
+        "name": "manifest.txt",
+        "text": "Geometry, corner and RC table identical\nA   ground couplings below 0.05 fF\nB   ground couplings below 0.20 fF\nThis fixture adds a removed coupling to\nground at each endpoint, with factor 1."
+      },
+      {
+        "name": "clk.caps",
+        "text": "Incident capacitances on CLK (fF)\nEndpoint       A        B\nGround       1.30     1.42\nDATA         0.12       —\nRESET        0.30     0.30\nSum          1.72     1.72"
+      }
+    ],
+    "question": "Which difference directly explains the loss of explicit DATA coupling?",
+    "choices": [
+      "A larger ground capacitance proves the metal got wider.",
+      "The corner changed between the runs.",
+      "Run B grounds the 0.12 fF interaction with DATA.",
+      "Run B removes every coupling on CLK."
+    ],
+    "correct": 2,
+    "why": [
+      "The same geometry was used. This export can change the ground term without a layout edit.",
+      "The manifest fixes the corner and RC table.",
+      "0.12 fF lies between the cutoffs. Run B adds that value to the ground term while dropping the two-node connection.",
+      "RESET is still present at 0.30 fF."
+    ],
+    "fix": "Use the approved noise-analysis settings. Run a controlled comparison with explicit DATA coupling retained and the rest of the extraction unchanged.",
+    "proof": "Restore the 0.05 fF cutoff. Check for CLK–DATA at 0.12 fF and CLK ground at 1.30 fF. Repeat identical aggressor transitions and compare the victim waveform.",
+    "trap": "A matching scalar capacitance sum does not establish identical response to a switching neighbor.",
+    "follow": [
+      [
+        "What if DATA never switches?",
+        "An ideal quiet DATA node held at a fixed potential behaves like AC ground for this capacitance. The dynamic comparison is more revealing when DATA toggles."
+      ],
+      [
+        "How do you avoid double counting?",
+        "For a pairwise total, canonicalize each physical capacitor by its endpoints and instance identity. Check how the export distributes couplings across net sections."
+      ],
+      [
+        "Which result belongs in a release report?",
+        "Document the extraction settings, use the qualified analysis view and include the maximum observed waveform difference under controlled inputs."
+      ]
+    ]
+  },
+  {
+    "title": "A diode is present at final LVS",
+    "sub": "Antenna",
+    "brief": "A small gate fails the M1 antenna check. The route owner points to an antenna diode on the final net.",
+    "files": [
+      {
+        "name": "etch.rule",
+        "text": "Fixture rule at the M1 etch step\nUnprotected limit = 100\nRatio = exposed M1 sidewall / gate area\nSidewall = perimeter × film thickness\nDiode credit requires a path at this step."
+      },
+      {
+        "name": "route.txt",
+        "text": "Gate G3          area 0.08 µm²\nM1 on G3          perimeter 48 µm\nM1 film           thickness 0.20 µm\nG3 → diode D7     only through later M2\nNo other path to a protection device."
+      }
+    ],
+    "question": "Which assessment fits the specified manufacturing step?",
+    "choices": [
+      "The ratio is 60 because only half the perimeter matters.",
+      "The ratio is 9.6 because gate area drops out.",
+      "The final connection to D7 protects all earlier steps.",
+      "The ratio is 120 with no qualifying diode connection."
+    ],
+    "correct": 3,
+    "why": [
+      "The given formula uses the whole stated exposed perimeter.",
+      "9.6 µm² is the numerator. The ratio still requires division by 0.08 µm².",
+      "The only route to D7 needs a layer not yet present.",
+      "48 × 0.20 / 0.08 = 120. The later M2 path cannot provide M1-stage credit."
+    ],
+    "fix": "Consider shortening the M1 branch with an earlier hop to an upper layer or placing an approved diode reachable at the affected stage. Verify the relevant process rule before taking credit.",
+    "proof": "For an unprotected branch, 40 µm of exposed perimeter gives exactly 100. Check at and below the limit, rerun later-stage antenna checks, then check timing, DRC and LVS.",
+    "trap": "Final connectivity alone says nothing about when that path was formed.",
+    "follow": [
+      [
+        "What is the smallest perimeter reduction under this rule?",
+        "Reduce 48 µm to 40 µm, a change of 8 µm. Leave margin for grid and route changes."
+      ],
+      [
+        "Can a layer hop shift the failure?",
+        "Yes. The upper layer may have its own area or accumulated exposure rule. Inspect all relevant stages."
+      ],
+      [
+        "What cost could a diode introduce?",
+        "Check the extra junction capacitance, leakage, area and routing. Use a device the process recognizes for this purpose."
+      ]
+    ]
+  },
+  {
+    "title": "A single low-threshold device changes type",
+    "sub": "Device extraction",
+    "brief": "A four-transistor block keeps its terminal connections after a layout cleanup. Only M3 changes model class.",
+    "files": [
+      {
+        "name": "recognition.txt",
+        "text": "Training deck, NMOS devices only\nChannel = POLY intersection ACTIVE\nN_LVT   if LVT_ID fully covers channel\nN_STD   if LVT_ID has no overlap\nPartial cover is a separate error."
+      },
+      {
+        "name": "channel.rpt",
+        "text": "Device   source   extracted   LVT_ID cover\nM1       N_LVT    N_LVT       100%\nM2       N_LVT    N_LVT       100%\nM3       N_LVT    N_STD         0%\nM4       N_STD    N_STD         0%\nM3 width, length and all terminals match."
+      },
+      {
+        "name": "change.txt",
+        "text": "M3 channel x = 1600..1800 nm\nOld LVT_ID right boundary = 1900 nm\nNew LVT_ID right boundary = 1500 nm\nLVT_ID extends from x=0 over full row height."
+      }
+    ],
+    "question": "What changed the classification of M3?",
+    "choices": [
+      "An open gate removed the M3 transistor.",
+      "The edited marker boundary excludes the M3 channel.",
+      "The deck ignored the entire LVT_ID layer.",
+      "A width tolerance reclassified the model."
+    ],
+    "correct": 1,
+    "why": [
+      "M3 still extracts with all terminals matched.",
+      "The old region covered the channel. The new right edge sits 100 nm before the channel begins, selecting the standard device class.",
+      "The same run recognizes full coverage for M1 and M2.",
+      "Model selection follows the supplied marker rule. Width did not change."
+    ],
+    "fix": "Confirm the intended flavor with the circuit owner. Restore legal LVT_ID coverage around M3 without capturing M4. Respect the real marker enclosure and spacing rules.",
+    "proof": "Inspect the derived channel regions. Require M1–M3 low-threshold, M4 standard, no partial coverage errors, and a clean device-class comparison.",
+    "trap": "Aliasing the two model classes would silence a meaningful difference.",
+    "follow": [
+      [
+        "How would you separate a bad export from a bad drawing?",
+        "Overlay the editor marker and streamed marker on the same channel. Compare their coordinates before changing the deck."
+      ],
+      [
+        "How would you test partial coverage?",
+        "Move the boundary to x=1700 nm in a test cell. Expect the stipulated partial-cover error rather than either valid flavor."
+      ],
+      [
+        "Why care if W and L match?",
+        "A different threshold option may alter drive strength and leakage. Use the intended model for circuit verification."
+      ]
+    ]
+  },
+  {
+    "title": "The missing negative test",
+    "sub": "Rule decks",
+    "brief": "A deck update removes a known M4 width violation. The same run still reports a narrow M3 control line.",
+    "files": [
+      {
+        "name": "purpose.map",
+        "text": "Stream layer and datatype\nM4 drawing   74/0    2 polygons\nM4 pins      74/5    0 polygons\nM3 drawing   73/0    1 polygon"
+      },
+      {
+        "name": "check.pseudo",
+        "text": "Previous  wire4 = shapes(74,0)\nCurrent   wire4 = shapes(74,5)\nBoth      flag width(wire4) < 120 nm\nNo exclusions. Rule enabled."
+      },
+      {
+        "name": "fixture.rpt",
+        "text": "M4 drawing widths  110 nm, 120 nm\nM4 flags           prior 1   current 0\nM3 control flags   prior 1   current 1"
+      }
+    ],
+    "question": "Which isolation test most directly establishes the regression?",
+    "choices": [
+      "Inspect wire4 population and restore only its drawing datatype in a test copy.",
+      "Increase the width threshold while leaving wire4 unchanged.",
+      "Replace the M3 control with a wider line.",
+      "Merge every datatype on layer 74 as the permanent fix."
+    ],
+    "correct": 0,
+    "why": [
+      "Current wire4 is empty. With 74/0 it should contain two polygons and flag only the 110 nm line.",
+      "An empty layer stays empty at any threshold.",
+      "The M3 control does not determine which shapes the M4 expression consumes.",
+      "Including pins or other purposes can create false errors and obscure the broken input selection."
+    ],
+    "fix": "Correct the drawing selection in a reviewed test branch. Audit other checks using the same alias and add a population assertion for this nonempty fixture.",
+    "proof": "Run three isolated drawing lines at 119, 120 and 121 nm. Expect only 119 nm to fail. Add a narrow pin-only control that must stay unflagged by this drawing rule.",
+    "trap": "A zero-marker report needs an input coverage check before it can support a pass.",
+    "follow": [
+      [
+        "Why keep the M3 control?",
+        "It shows that a separate check ran. It cannot establish that the M4 layer was populated."
+      ],
+      [
+        "What if 120 nm fails after the fix?",
+        "Check the comparison operator, database units and snapped width. Use coordinates that exactly represent the boundary."
+      ],
+      [
+        "Should every empty M4 block become an error?",
+        "No. Scope the population assertion to a fixture that deliberately includes M4. Other valid designs may omit that layer."
+      ]
+    ]
+  },
+  {
+    "title": "The second instance fails at top level",
+    "sub": "Hierarchical verification",
+    "brief": "Cell SENSE matches in isolation. Of two instances, only X2 fails the top-level comparison after an integration edit.",
+    "files": [
+      {
+        "name": "interface.sp",
+        "text": ".subckt SENSE SIG EN Y VDD VSS\n* SIG and EN are functionally distinct\n.ends SENSE\n* Golden parent\nX1 D1 RUN Q1 VDD VSS SENSE\nX2 D2 RUN Q2 VDD VSS SENSE"
+      },
+      {
+        "name": "layout.nets",
+        "text": "Physical probes at transformed child pins\nInstance    SIG   EN   Y    VDD   VSS\nX1          D1    RUN  Q1   VDD   VSS\nX2          RUN   D2   Q2   VDD   VSS\nLeaf contents identical. No pin swaps allowed."
+      },
+      {
+        "name": "eco.txt",
+        "text": "X1 unchanged\nX2 placement mirrored\nTwo parent routes reattached at X2\nNet labels agree with physical probes."
+      }
+    ],
+    "question": "Where should the first correction be investigated?",
+    "choices": [
+      "Rename SIG and EN in the shared child master.",
+      "Permit swapping SIG and EN in every comparison.",
+      "Trace the two reattached parent routes at the transformed X2 pins.",
+      "Remove X2 from the reference netlist and compare X1 only."
+    ],
+    "correct": 2,
+    "why": [
+      "Changing the shared pin meanings would also change the matching X1 instance.",
+      "The two pins have different functions and are explicitly nonpermutable.",
+      "X2 receives RUN at SIG and D2 at EN, the reverse of the golden call. That isolates the mismatch to this boundary.",
+      "Excluding the failing instance removes coverage of the broken connection."
+    ],
+    "fix": "Verify the transformed pin positions and reconnect the parent so D2 reaches X2.SIG and RUN reaches X2.EN. Keep the child interface and X1 intact.",
+    "proof": "Probe both instances and confirm RUN fans out to both EN pins. Repeat top-level LVS and routing DRC with full hierarchy enabled.",
+    "trap": "A standalone leaf pass cannot validate how the parent connects that leaf.",
+    "follow": [
+      [
+        "Does mirroring alone change the logical pin order?",
+        "No. It changes the pin locations. The evidence here is the physical attachment after routing."
+      ],
+      [
+        "What if both instances failed the same way?",
+        "Check the shared interface definition, positional call order and pin mapping against the golden source before editing parent routes."
+      ],
+      [
+        "How would you guard against recurrence?",
+        "Keep a two-instance fixture with distinct input nets and a mirrored placement. Require an intentionally reversed pair to fail."
+      ]
+    ]
+  },
+  {
+    "title": "One tool reports two violations",
+    "sub": "Calibre Pegasus and ICV",
+    "brief": "A synthetic correlation run uses three tool wrappers. The review team wants to reject a deck based on the marker totals.",
+    "files": [
+      {
+        "name": "run.matrix",
+        "text": "Same input, top and numeric M2 gap rule\nTool       Count    Wrapper output unit\nCalibre      2      distinct cell markers\nPegasus      6      occurrences at top\nICV          6      occurrences at top\nThese are exercise settings, not defaults."
+      },
+      {
+        "name": "instances.csv",
+        "text": "path,cell,transform,origin_nm\nTOP/A,BIT,R0,0:0\nTOP/B,BIT,R0,500:0\nTOP/C,BIT,R0,1000:0"
+      },
+      {
+        "name": "marker_export.txt",
+        "text": "Rule GAP2. All y = 80 nm. Marker x in nm\nCalibre   BIT local       40  120\nPegasus   TOP absolute    40  120  540  620  1040  1120\nICV       TOP absolute    40  120  540  620  1040  1120\nEach marker spans the same local edge pair\nafter translation. No other BIT instances."
+      }
+    ],
+    "question": "What conclusion does this evidence support?",
+    "choices": [
+      "Calibre misses four unique spacing violations.",
+      "ICV and Pegasus must be correct because they agree.",
+      "All three rule decks are equivalent for every layout.",
+      "The three reports describe the same six occurrences for this fixture."
+    ],
+    "correct": 3,
+    "why": [
+      "The two local markers repeat in all three placements and account for every top-level coordinate.",
+      "Agreement between two exports cannot replace a check against the actual rule and geometry.",
+      "This is one case with translations only. It does not test other rules or layouts.",
+      "Translate 40 and 120 by 0, 500 and 1000 nm. The resulting rule, positions and edge pairs agree for all six occurrences."
+    ],
+    "fix": "Normalize marker units, rule IDs, instance transforms and report scope before comparing results. Keep raw exports and the mapping from every occurrence to its local marker.",
+    "proof": "Compare both set differences on normalized occurrence keys. Expect both empty. Remove one occurrence from a test export and require exactly one unmatched key.",
+    "trap": "Dividing total counts by the instance count can hide offsetting false positives and false negatives.",
+    "follow": [
+      [
+        "What changes for mirrored placements?",
+        "Apply the full instance transform to the marker geometry, then canonicalize the edge order before matching. A translation alone is insufficient."
+      ],
+      [
+        "What if the counts agree but one location differs?",
+        "Inspect both unmatched markers, input layer mapping, rule options, exclusions and database units. Build a small geometric reproducer."
+      ],
+      [
+        "What do you tell a release manager?",
+        "The count delta is explained for GAP2 on this fixture. Attach the normalized comparison and keep broader deck qualification open until the remaining tests pass."
+      ]
+    ]
+  }
+]

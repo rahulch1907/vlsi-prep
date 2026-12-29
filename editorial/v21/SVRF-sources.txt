@@ -1,0 +1,12 @@
+https://github.com/mflowgen/freepdk-45nm/blob/master/calibre-drc-block.rule
+https://eda.ncsu.edu/freepdk/freepdk45/
+https://blogs.sw.siemens.com/calibre/2015/05/26/balancing-on-the-color-density-tightrope/
+https://blogs.sw.siemens.com/calibre/2017/12/12/does-this-color-look-good-on-me/
+https://blogs.sw.siemens.com/calibre/2024/02/08/why-pid-issues-matter-to-ic-chip-designers-and-how-to-combat-them/
+https://blogs.sw.siemens.com/calibre/2022/03/14/drc-voltage-text-annotations-manually-placed-texts-can-be-wrong/
+https://blogs.sw.siemens.com/calibre/2024/04/23/balancing-performance-vs-debuggability-in-lvs-circuit-verification/
+https://blogs.sw.siemens.com/calibre/2024/10/21/enhanced-short-isolation-process-for-faster-circuit-verification/
+https://blogs.sw.siemens.com/calibre/2017/12/04/want-improved-design-optimization-try-integrating-pattern-matching-with-dfm-properties/
+https://blogs.sw.siemens.com/calibre/2016/12/14/how-to-include-additional-rule-files-in-calibre-interactive/
+https://blogs.sw.siemens.com/calibre/2017/12/27/waiver-headaches-we-have-a-cure-for-that/
+https://blogs.sw.siemens.com/calibre/2024/08/22/faster-design-verification-with-calibre-nmlvs-recon-compare/

@@ -1,0 +1,9 @@
+.packs75,.picks75{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.packs75 .pv-launch{min-width:0;margin:0;height:100%;text-align:left;align-items:flex-start}
+.area75 h3{margin:0 0 9px}
+.picks75 .btn{display:flex;justify-content:space-between;gap:8px;min-height:46px;height:auto;padding:11px 14px;text-align:left;white-space:normal}
+.picks75 small{color:var(--sub);flex-shrink:0;font-variant-numeric:tabular-nums}
+.interview60 .pad75{width:100%;height:auto;aspect-ratio:20/9;display:block;margin:12px 0;color:var(--text);border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden}
+.draw75 .pad75{touch-action:none;cursor:crosshair;user-select:none}
+.pad75 path{stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:620px){.packs75,.picks75{grid-template-columns:minmax(0,1fr)}.pad75 path{stroke-width:4}}

@@ -1,0 +1,18 @@
+PDK architecture and distribution
+https://opencircuitdesign.com/open_pdks/reference.html — tool configuration, process variants and reference libraries
+https://opencircuitdesign.com/open_pdks/install.html — optional components, build inputs, version references and paths
+https://skywater-pdk.readthedocs.io/en/main/contents/file_types.html — distinct roles of design, simulation and checking assets
+https://openroad.readthedocs.io/en/latest/main/openroad/README.html — abstract pins and obstructions
+Technology and mapping
+https://www.klayout.de/staging/doc/programming/database_api.html — layout units, identifiers, hierarchy and PCell variants
+https://www.klayout.de/doc-qt5/klayout.pdf#page=209 — layer specifications, datatype and wildcards
+https://skywater-pdk.readthedocs.io/en/main/rules/layers.html — process-specific drawing, pin and label mappings
+Parameters and simulation
+https://www.klayout.de/staging/doc-qt5/klayout.pdf#page=2873 — parameter normalization, display and generation
+https://community.cadence.com/cadence_technology_forums/f/custom-ic-design/28504/netlist-procedure — simulator-specific netlist settings including terminal order
+https://community.cadence.com/cadence_technology_forums/f/custom-ic-skill/41812/how-to-create-dynamically-cdf-item-field-by-calback — cell versus instance component data
+https://ngspice.sourceforge.io/docs/ngspice-43-manual.pdf#page=56 — simulator include and selected library section semantics
+https://gf180mcu-pdk.readthedocs.io/en/latest/analog/model_parameters/LV/LV_9_1.html — statistical variation
+Test coverage
+https://github.com/IHP-GmbH/IHP-Open-PDK/issues/925 — example of golden comparisons, continuous integration and test inventories
+These are original illustrative scenarios. Their observations and numbers are hypothetical. Check current approved documentation for production use.

@@ -1,0 +1,38 @@
+.coach-split.firm-board{align-items:stretch;margin:18px 0 12px;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr)}
+.firm-board>.desk-card{display:flex;flex-direction:column;min-width:0}
+.firm-board .desk-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px 12px}
+.firm-board .desk-top>h2{min-width:0}
+.firm-filters,.firm-fields{display:grid;gap:11px;margin:17px 0 0;grid-template-columns:minmax(0,1fr)}
+.firm-filters .field-search input{width:100%;font-size:.91rem}
+.firm-filters .select-field,.firm-fields .select-field{width:100%}
+.firm-board .select-field{font-size:.92rem}
+.firm-board .desk-field{display:flex;flex-direction:column;gap:6px;margin:0}
+.firm-fields label{min-width:0}
+.firm-result{margin:12px 1px 10px;min-height:26px}
+.firm-left #firmGrid{display:flex;flex:1 1 auto;flex-direction:column;min-height:0}
+.profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;align-content:start;gap:9px;flex:1 0 0;min-height:355px;max-height:510px;padding:2px 5px 5px 2px;margin:0 -7px -5px -2px}
+.profile-grid .coach-firm{overflow-wrap:anywhere;padding:12px 13px;min-height:71px;border-radius:16px;line-height:1.28}
+.profile-grid .coach-firm:focus-visible{outline-offset:-2px}
+.profile-grid .coach-firm b{display:block;font-size:.96rem}
+.profile-grid .coach-firm small{display:block;font-size:.82rem}
+.firm-tags,.firm-meter small{font-size:.86rem;color:var(--sub)}
+.firm-tags{margin-top:4px}
+.firm-meter{font-size:.9rem;margin:16px 0 17px}
+.firm-meter progress{margin:9px 0 0;width:100%;height:6px;display:block}
+.firm-case{padding:14px 16px 15px;background:var(--card-high);border-radius:17px;border:1px solid var(--line)}
+.firm-case .desk-caption{color:var(--accent-text);font-size:.82rem;font-weight:600}
+.firm-case h3{margin:4px 0;font-size:1.03rem}
+.firm-case p{font-size:.935rem;line-height:1.55;margin:3px 0 0}
+.firm-board .firm-actions{margin-top:auto;padding:19px 0 0}
+.firm-actions .primary{flex:1 1 auto}
+.firm-actions button{min-height:42px}
+.firm-board .firm-explore{border-top:1px solid var(--line);padding-top:13px;margin-top:17px;gap:6px}
+.firm-explore .coach-source{font-size:.85rem}
+.firm-note{margin:0 1px 19px;max-width:95ch}
+#firmWarning{color:var(--danger)}
+#firmSetup{scroll-margin-top:88px}
+@media(max-width:1100px){.profile-grid .coach-firm{padding:11px}.firm-board .desk-top{gap:6px}}
+@media(max-width:900px){.coach-split.firm-board{grid-template-columns:minmax(0,1fr)}.firm-left .profile-grid{height:251px;min-height:0;max-height:251px;flex:auto}.firm-filters{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+@media(max-width:580px){.firm-filters{grid-template-columns:minmax(0,1fr)}.firm-board>.desk-card{padding:17px}.profile-grid .coach-firm b{font-size:.89rem}.profile-grid .coach-firm small{font-size:.78rem}.profile-grid{gap:7px}.firm-board .desk-top>h2{font-size:1.12rem}.firm-case p{font-size:.91rem}.firm-actions button{flex:1 1 auto}}
+
+.firm-prompt{display:block;font-size:.92rem;line-height:1.47;margin-top:9px}

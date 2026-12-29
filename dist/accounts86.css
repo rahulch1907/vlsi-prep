@@ -1,0 +1,37 @@
+#opening86{display:none}
+html[data-opening] body>:not(#opening86){visibility:hidden!important;pointer-events:none!important}
+html[data-opening] #opening86{display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;position:fixed;inset:0;background:var(--bg);z-index:5000}
+#opening86 b{font-size:1.2rem}
+#opening86 span,.who86 div>span{font-size:.9rem;color:var(--sub)}
+#sidebar .profile{justify-content:flex-start}
+#sidebar .profile div{min-width:0;flex:1}
+#sidebar .profile :is(b,div span){max-width:100%;text-overflow:ellipsis;overflow:hidden;text-align:left}
+.collapsed #sidebar .profile{justify-content:center}
+.accountbar86,.who86,.accountbox86{display:flex;align-items:center;gap:12px;min-width:0}
+.accountbar86{border:1px solid var(--border);background:var(--card);padding:13px 17px;border-radius:20px;margin:0 0 16px;justify-content:space-between;flex-wrap:wrap}
+.who86>div{display:grid;gap:1px;min-width:0;overflow-wrap:anywhere}
+.accountbar86 .who86{flex:1 1 320px}
+.who86 strong{font-size:.96rem}
+.accountbar86 .actions,.accountbox86 .actions{margin:0;gap:8px}
+.accountbar86 a,.personal85 a.btn{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;text-align:center;white-space:normal}
+.accountbox86{flex-wrap:wrap;justify-content:space-between}
+.accountbox86 h3{overflow-wrap:anywhere}
+#shareUrl86{min-height:44px}
+@media(max-width:600px){
+ .accountbar86{padding:14px;gap:11px}
+ .accountbar86 .actions{width:100%}
+ .accountbar86 .btn{flex:auto}
+ .accountbar86 .btn.small{padding-inline:11px}
+ .who86{gap:10px}
+ .who86 div>span{font-size:.875rem}
+}
+button.btn.google88{
+ display:inline-flex;align-items:center;justify-content:center;gap:10px;
+ border:1px solid #747775;background:#fff;color:#1f1f1f;padding:10px 12px;
+ border-radius:999px;min-height:44px;min-width:max-content;line-height:20px;
+ font-family:"Google Sans",Roboto,Arial,sans-serif;font-weight:500;font-size:14px;
+ box-shadow:none;letter-spacing:.1px
+}
+button.btn.google88:hover{background:#f5f7fa;color:#1f1f1f;border-color:#747775}
+button.btn.google88[aria-busy]{cursor:progress}
+button.btn.google88 img{width:20px;height:20px;object-fit:contain;flex:none}

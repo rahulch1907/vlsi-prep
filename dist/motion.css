@@ -1,0 +1,101 @@
+/* Press and release are independent of the transient hover spring.
+   linear() gives the release a second, smaller settling movement. */
+:root {
+  --spring: cubic-bezier(.19,1.55,.32,1);
+  --settle: cubic-bezier(.2,1.12,.33,1);
+  --bounce-time: 460ms;
+  --pressed: .944;
+}
+@supports (animation-timing-function: linear(0,1)) {
+  :root {
+    --spring: linear(0,.074 3%,.24 6%,.59 11%,.87 16%,1.075 21%,1.168 26%,1.18 30%,1.145 35%,1.054 43%,.989 51%,.969 58%,.982 66%,1.004 80%,1);
+    --settle: linear(0,.1 4%,.30 8%,.73 17%,.92 23%,1.02 29%,1.052 35%,1.04 42%,1.002 56%,.994 67%,1);
+  }
+}
+[data-motion=Balanced],:root.eco {
+  --spring: cubic-bezier(.22,1.32,.35,1);
+  --settle: cubic-bezier(.22,1.03,.35,1);
+  --bounce-time: 340ms;
+  --pressed: .975;
+}
+:root.eco { --bounce-time: 245ms; }
+button,.custom,summary {
+  transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s,
+    translate var(--bounce-time) var(--settle),scale var(--bounce-time) var(--spring);
+}
+:is(button,.custom,summary):active:not(:disabled) {
+  scale:var(--pressed);
+  transition-duration:.13s,.13s,.13s,.13s,.13s,85ms;
+  transition-timing-function:ease-out;
+}
+:is(.topic,.nav-link,.switch,.choice,.hit,.search) { --pressed:.978; }
+:is(.row-link,.flash,summary,.note .bare) { --pressed:.99; }
+[data-motion=Expressive]:not(.eco) :is(.ib,.swatch) { --pressed:.88; }
+:is(.row-link,.hit,summary) { transform-origin:left center; }
+:is(.topic,.flash) .tile,.track::before {
+  transition-timing-function:var(--spring);
+  transition-duration:var(--bounce-time);
+}
+.track::before { transition-property:transform,scale; }
+.switch:active:not(:disabled) .track::before { scale:1.18 .9;transition-duration:95ms; }
+.switch[aria-checked=true]:active .track::before { transform-origin:right; }
+.switch[aria-checked=false]:active .track::before { transform-origin:left; }
+.setting h3 span,.meter b { display:inline-block; }
+
+/* Selected background moves independently of the text and its hit area. */
+:is(.modes,.segment,.format [role=group]) {
+  position:relative;isolation:isolate;touch-action:pan-y pinch-zoom;
+  -webkit-user-select:none;user-select:none;
+}
+:is(.modes,.segment,.format [role=group]) button.candidate[aria-pressed=false] {
+  background:var(--soft);color:var(--accent-text);
+  box-shadow:inset 0 0 0 1px var(--accent-text);
+}
+.glider { position:absolute;pointer-events:none;transform-origin:0 50%;z-index:-1; }
+:is(.modes,.segment,.format [role=group]) [aria-pressed=true] {
+  transition-property:color,translate,scale;
+  transition-duration:.16s,var(--bounce-time),var(--bounce-time);
+  transition-timing-function:ease,var(--settle),var(--spring);
+}
+:is(.modes,.segment,.format [role=group]) > .glider ~ button[aria-pressed=true] {
+  background:transparent;box-shadow:none;
+}
+#liquid { transition:transform var(--bounce-time) var(--spring),opacity .16s; }
+#sidebar { transition:width var(--bounce-time) var(--settle),transform var(--bounce-time) var(--settle); }
+.workspace { transition:margin-left var(--bounce-time) var(--settle); }
+#toast { transition:opacity .16s,transform .18s,scale .18s;scale:.92;transform-origin:0 50%; }
+#toast.show { scale:1;transition:opacity .14s,transform var(--bounce-time) var(--spring),scale var(--bounce-time) var(--spring); }
+@media (max-width:900px) {
+  #sidebar { transition:transform .23s ease-in,visibility 0s .23s; }
+  body.open #sidebar { transition:transform var(--bounce-time) var(--settle),visibility 0s; }
+}
+@keyframes springFlip {
+  from { transform:perspective(900px) rotateY(var(--angle)) scale(.957);opacity:.54; }
+  48% { transform:perspective(900px) rotateY(calc(var(--angle)*-.13)) scale(1.014);opacity:1; }
+  75% { transform:perspective(900px) rotateY(calc(var(--angle)*.035)) scale(.998); }
+  to { transform:perspective(900px) rotateY(0) scale(1); }
+}
+.flash { --angle:36deg;animation:springFlip var(--bounce-time) ease-out; }
+.flash.back { --angle:-36deg; }
+:is([data-motion=Balanced],.eco) .flash { --angle:13deg; }
+
+/* Native dialogs close immediately for focus and keyboard purposes.
+   Browsers with discrete transitions can render a short exit as well. */
+@supports (transition-behavior:allow-discrete) {
+  dialog:not([open]) {
+    pointer-events:none;
+    opacity:0;scale:.958;
+    transition:opacity .13s,scale .14s ease-in,overlay .14s allow-discrete,display .14s allow-discrete;
+  }
+  dialog:not([open])::backdrop {
+    opacity:0;pointer-events:none;
+    transition:opacity .14s,overlay .14s allow-discrete,display .14s allow-discrete;
+  }
+}
+[data-motion=Minimal] :is(button,summary,.custom,.switch .track):active:not(:disabled),
+[data-motion=Minimal] .switch:active .track::before,
+[data-motion=Minimal] #toast { scale:none; }
+[data-motion=Minimal] dialog::backdrop { transition:none!important; }
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after,dialog::backdrop { transition:none!important;animation:none!important; }
+}

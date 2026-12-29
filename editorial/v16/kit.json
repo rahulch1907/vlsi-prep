@@ -1,0 +1,2900 @@
+[
+  {
+    "title": "Whose via is it?",
+    "sub": "PDK architecture",
+    "brief": "A project loses its custom via after every kit refresh.",
+    "files": [
+      {
+        "name": "ownership.txt",
+        "text": "base = vendor, replaced on update\noverlay = project, loaded last"
+      },
+      {
+        "name": "audit.log",
+        "text": "via VX added to base\noverlay empty\nrefresh replaced base"
+      }
+    ],
+    "question": "What broke persistence?",
+    "choices": [
+      "Overlay precedence",
+      "Via naming",
+      "Editing the vendor base",
+      "Missing refresh"
+    ],
+    "correct": 2,
+    "why": [
+      "The overlay contains nothing.",
+      "VX worked before refresh.",
+      "The update replaces that tree.",
+      "The replacement completed."
+    ],
+    "fix": "Move VX into the supported project overlay.",
+    "proof": "Refresh a disposable copy twice and resolve VX each time.",
+    "trap": "A writable directory can still be disposable.",
+    "follow": [
+      [
+        "What else to test?",
+        "Resolve a standard via too."
+      ],
+      [
+        "How to detect collisions?",
+        "Compare exported names."
+      ],
+      [
+        "What to archive?",
+        "Both versions and load order."
+      ]
+    ]
+  },
+  {
+    "title": "A pad in the core library",
+    "sub": "PDK architecture",
+    "brief": "The core package must build without the optional pad kit.",
+    "files": [
+      {
+        "name": "policy.txt",
+        "text": "pads may import core\ncore must stand alone"
+      },
+      {
+        "name": "imports.log",
+        "text": "core/inv -> core/util\ncore/util -> pads/clamp\nclamp unavailable"
+      }
+    ],
+    "question": "Which dependency breaks isolation?",
+    "choices": [
+      "Utility imports clamp",
+      "Inverter imports utility",
+      "Pads import core",
+      "Clamp is optional"
+    ],
+    "correct": 0,
+    "why": [
+      "A shared core path requires pads.",
+      "Both belong to core.",
+      "That direction is permitted.",
+      "Optional delivery is intentional."
+    ],
+    "fix": "Move the clamp adapter into pads.",
+    "proof": "Build core alone, then exercise the adapter with pads installed.",
+    "trap": "A complete workstation can hide undeclared dependencies.",
+    "follow": [
+      [
+        "Best clean test?",
+        "Start with core only."
+      ],
+      [
+        "What graph check helps?",
+        "Reject core edges into pads."
+      ],
+      [
+        "Delete the clamp?",
+        "Keep it for pad users."
+      ]
+    ]
+  },
+  {
+    "title": "The wrong stack passes review",
+    "sub": "PDK architecture",
+    "brief": "Two blocks share device models but require different routing stacks.",
+    "files": [
+      {
+        "name": "contract.txt",
+        "text": "sensor uses stack S4\nradio uses stack S6\nboth use model M"
+      },
+      {
+        "name": "session.log",
+        "text": "sensor tech S4, model M\nradio tech S4, model M\nbinding scope GLOBAL"
+      }
+    ],
+    "question": "Which setting needs narrower scope?",
+    "choices": [
+      "Model selection",
+      "Sensor layer count",
+      "Model naming",
+      "Technology binding"
+    ],
+    "correct": 3,
+    "why": [
+      "M is valid for both.",
+      "S4 matches its contract.",
+      "Distinct names cannot select routing layers.",
+      "Radio inherited the sensor stack."
+    ],
+    "fix": "Bind each block to its specified technology.",
+    "proof": "Open in both orders and verify independent layer inventories.",
+    "trap": "A matching model ID says little about routing options.",
+    "follow": [
+      [
+        "What if binding must be global?",
+        "Use isolated sessions."
+      ],
+      [
+        "Which boundary to test?",
+        "An S6-only route."
+      ],
+      [
+        "What to record?",
+        "Resolved stack per block."
+      ]
+    ]
+  },
+  {
+    "title": "A grid that permits illegal edges",
+    "sub": "Technology files",
+    "brief": "A new editor setup snaps cleanly but produces off-grid polygons.",
+    "files": [
+      {
+        "name": "process.txt",
+        "text": "edge coordinates must be multiples of 5 nm\nreference origin 0 nm"
+      },
+      {
+        "name": "editor.log",
+        "text": "database unit 1 nm\nsnap 2 nm, origin 0\nedges 12, 20 nm"
+      }
+    ],
+    "question": "Why does snapping fail to protect the design?",
+    "choices": [
+      "Database too coarse",
+      "Snap admits invalid coordinates",
+      "Origin shifted",
+      "Both edges illegal"
+    ],
+    "correct": 1,
+    "why": [
+      "1 nm represents every legal point.",
+      "12 is reachable but violates the rule.",
+      "The origin is zero.",
+      "20 is divisible by five."
+    ],
+    "fix": "Use a 5 nm snap and review existing off-grid edges.",
+    "proof": "Draw several shapes and check every vertex against the manufacturing grid.",
+    "trap": "Changing snap leaves old geometry intact.",
+    "follow": [
+      [
+        "Which edge passes?",
+        "20 nm."
+      ],
+      [
+        "Would 10 nm work?",
+        "Yes, with fewer legal choices."
+      ],
+      [
+        "Why review edits?",
+        "Moving edges can change spacing."
+      ]
+    ]
+  },
+  {
+    "title": "A via offered on the wrong pair",
+    "sub": "Technology files",
+    "brief": "The editor proposes V23 while connecting M1 and M2.",
+    "files": [
+      {
+        "name": "catalog.txt",
+        "text": "V12 M1-M2\nV23 M2-M3"
+      },
+      {
+        "name": "tech.dump",
+        "text": "selector reads endpoints\nV12 disabled\nV23 lower M1 upper M2"
+      }
+    ],
+    "question": "What explains the wrong suggestion?",
+    "choices": [
+      "V23 has incorrect endpoints",
+      "V12 disabled alone",
+      "M3 visibility",
+      "Catalog ambiguity"
+    ],
+    "correct": 0,
+    "why": [
+      "The selector sees an M1-M2 match.",
+      "That removes V12 without adding V23.",
+      "Selection reads endpoint metadata.",
+      "The two pairs differ."
+    ],
+    "fix": "Restore both catalog entries and enable V12.",
+    "proof": "Query both pairs and extract connectivity on test stacks.",
+    "trap": "A plausible via name cannot establish connectivity.",
+    "follow": [
+      [
+        "Negative query?",
+        "M1 directly to M3."
+      ],
+      [
+        "Why extract?",
+        "Check conductive layers independently."
+      ],
+      [
+        "What about old cells?",
+        "Audit placed via geometry."
+      ]
+    ]
+  },
+  {
+    "title": "Spacing depends on the active class",
+    "sub": "Technology files",
+    "brief": "A precision wire gets a smaller automatic clearance than promised.",
+    "files": [
+      {
+        "name": "classes.txt",
+        "text": "default gap 80 nm\nquiet gap 140 nm\nsense net requires quiet"
+      },
+      {
+        "name": "router.log",
+        "text": "available default, quiet\nsense class unset -> default\ngap 80 nm"
+      }
+    ],
+    "question": "Where is the first mismatch?",
+    "choices": [
+      "Missing class definition",
+      "Wrong default value",
+      "Missing net assignment",
+      "Gap rounding"
+    ],
+    "correct": 2,
+    "why": [
+      "Quiet appears in the inventory.",
+      "80 matches the default.",
+      "The fallback selects 80 nm.",
+      "The selected value is exact."
+    ],
+    "fix": "Assign sense to quiet before routing.",
+    "proof": "Reroute beside a neighbor and measure at least 140 nm.",
+    "trap": "Loading a constraint does not apply it to a net.",
+    "follow": [
+      [
+        "Control net?",
+        "Keep an ordinary net on default."
+      ],
+      [
+        "What to log?",
+        "Effective class after import."
+      ],
+      [
+        "Change every gap?",
+        "Only the sense net requires it."
+      ]
+    ]
+  },
+  {
+    "title": "The seal never leaves the writer",
+    "sub": "Layer maps",
+    "brief": "A receiver reports zero seal shapes in a test die.",
+    "files": [
+      {
+        "name": "source.csv",
+        "text": "seal,6\nmetal,28"
+      },
+      {
+        "name": "export.log",
+        "text": "seal -> 71/4, excluded by filter\nmetal -> 40/0, wrote 28"
+      }
+    ],
+    "question": "Where should recovery begin?",
+    "choices": [
+      "Reader mapping",
+      "Writer filter",
+      "Source generation",
+      "Metal datatype"
+    ],
+    "correct": 1,
+    "why": [
+      "No seal reaches the reader.",
+      "It explicitly excludes all seals.",
+      "Six shapes exist.",
+      "Metal exported independently."
+    ],
+    "fix": "Allow the required seal pair in the export profile.",
+    "proof": "Inspect raw 71/4 coordinates and compare all six seals.",
+    "trap": "An assigned stream number can still be filtered.",
+    "follow": [
+      [
+        "What to preserve?",
+        "The original layout."
+      ],
+      [
+        "Which control helps?",
+        "A deliberately excluded scratch layer."
+      ],
+      [
+        "Why inspect raw data?",
+        "Separate export from import."
+      ]
+    ]
+  },
+  {
+    "title": "Labels on the wrong channel",
+    "sub": "Layer maps",
+    "brief": "Pad polygons survive exchange but names vanish from port extraction.",
+    "files": [
+      {
+        "name": "contract.txt",
+        "text": "pad polygon 51/0\nport text layer 51 texttype 7"
+      },
+      {
+        "name": "stream.dump",
+        "text": "BOUNDARY 51/0 x8\nTEXT 51/0 x8\nreader accepts TEXT 51/7"
+      }
+    ],
+    "question": "Which mapping needs correction?",
+    "choices": [
+      "Polygon datatype",
+      "Label creation",
+      "Layer number",
+      "Port text type"
+    ],
+    "correct": 3,
+    "why": [
+      "The polygons match the contract.",
+      "Eight text objects exist.",
+      "Both objects already use 51.",
+      "The eight strings use type zero."
+    ],
+    "fix": "Emit port strings on texttype 7.",
+    "proof": "Check eight names and their attachment to the intended pads.",
+    "trap": "Text and boundaries can require distinct mappings.",
+    "follow": [
+      [
+        "Would changing polygon type help?",
+        "It would break pad recognition."
+      ],
+      [
+        "What else to compare?",
+        "Text origins."
+      ],
+      [
+        "Negative test?",
+        "Ignore ordinary annotation text."
+      ]
+    ]
+  },
+  {
+    "title": "The round trip that swaps masks",
+    "sub": "Layer maps",
+    "brief": "A local export and reimport reproduce the drawing. An independent reader disagrees.",
+    "files": [
+      {
+        "name": "interface.txt",
+        "text": "implant A 12/0\nimplant B 13/0"
+      },
+      {
+        "name": "local.map",
+        "text": "write A 13/0, B 12/0\nread 13/0 A, 12/0 B"
+      }
+    ],
+    "question": "How can both observations hold?",
+    "choices": [
+      "Missing polygons",
+      "Datatype mismatch",
+      "Inverse local errors cancel",
+      "Independent reader needs local names"
+    ],
+    "correct": 2,
+    "why": [
+      "The local map preserves both sets.",
+      "Both types are zero.",
+      "Each reader assignment undoes a wrong write.",
+      "The contract already defines numeric pairs."
+    ],
+    "fix": "Align both directions with the interface specification.",
+    "proof": "Write only A and inspect raw 12/0, then repeat for B on 13/0.",
+    "trap": "Self-consistency can conceal incompatible output.",
+    "follow": [
+      [
+        "Best import test?",
+        "Read independent reference shapes."
+      ],
+      [
+        "Why isolate A?",
+        "Equal counts can hide swaps."
+      ],
+      [
+        "Which files need review?",
+        "Previously exchanged streams."
+      ]
+    ]
+  },
+  {
+    "title": "Double the fingers, double the drive",
+    "sub": "PCells",
+    "brief": "A width-preserving edit doubles the extracted channel width.",
+    "files": [
+      {
+        "name": "inputs.txt",
+        "text": "Wtotal 8 um\nnf 2 -> 4"
+      },
+      {
+        "name": "generator.log",
+        "text": "cached finger width 4 um\nregenerated 4 fingers\nsum 16 um"
+      }
+    ],
+    "question": "Which calculation went stale?",
+    "choices": [
+      "Finger count",
+      "Total input",
+      "Extraction sum",
+      "Width per finger"
+    ],
+    "correct": 3,
+    "why": [
+      "Four were requested.",
+      "It stayed at eight.",
+      "Four times four is sixteen.",
+      "8 divided by four gives 2 um."
+    ],
+    "fix": "Recompute finger width whenever total width or count changes.",
+    "proof": "Compare edited and freshly created four-finger devices against 8 um.",
+    "trap": "An unchanged total can require new derived values.",
+    "follow": [
+      [
+        "What about rounding?",
+        "Check legal width increments."
+      ],
+      [
+        "Which edit order?",
+        "Test both orders."
+      ],
+      [
+        "Electrical check?",
+        "Compare effective widths in both netlists."
+      ]
+    ]
+  },
+  {
+    "title": "A mirrored guard ring loses its tap",
+    "sub": "PCells",
+    "brief": "The ring mirrors correctly but its pin no longer overlaps the tap.",
+    "files": [
+      {
+        "name": "local.geom",
+        "text": "tap x 3..5\npin x 4\nmirror x -> -x"
+      },
+      {
+        "name": "placed.geom",
+        "text": "tap x -5..-3\npin x 4\ny unchanged"
+      }
+    ],
+    "question": "Which object missed the transform?",
+    "choices": [
+      "Pin",
+      "Tap",
+      "Mirror axis",
+      "Vertical coordinate"
+    ],
+    "correct": 0,
+    "why": [
+      "It should land at minus four.",
+      "Its reflected interval is correct.",
+      "The tap follows the stated rule.",
+      "This reflection preserves y."
+    ],
+    "fix": "Transform the pin with the tap geometry.",
+    "proof": "Check pin containment and connectivity in every allowed orientation.",
+    "trap": "A correct outline can hide misplaced terminals.",
+    "follow": [
+      [
+        "Why asymmetric fixtures?",
+        "Centered pins hide reflections."
+      ],
+      [
+        "Check after two mirrors?",
+        "Confirm restoration of all coordinates."
+      ],
+      [
+        "Is containment enough?",
+        "Verify extracted net identity too."
+      ]
+    ]
+  },
+  {
+    "title": "A ring that refuses to turn off",
+    "sub": "PCells",
+    "brief": "Switching an optional guard off leaves geometry in the regenerated cell.",
+    "files": [
+      {
+        "name": "recipe.txt",
+        "text": "guard true adds ring\nguard false emits none"
+      },
+      {
+        "name": "trace.log",
+        "text": "edit true -> false\nappend to existing shapes\nadded rings 0, final rings 1"
+      }
+    ],
+    "question": "What survives the edit?",
+    "choices": [
+      "True input flag",
+      "Previous generated geometry",
+      "New duplicate ring",
+      "Mandatory ring rule"
+    ],
+    "correct": 1,
+    "why": [
+      "The new value is false.",
+      "Appending leaves the old ring intact.",
+      "No new ring was emitted.",
+      "The recipe allows zero."
+    ],
+    "fix": "Rebuild owned shapes from an empty generated view.",
+    "proof": "Compare true-false-true edits to fresh instances at every step.",
+    "trap": "Zero additions do not imply zero remaining shapes.",
+    "follow": [
+      [
+        "What must survive?",
+        "Unrelated user annotations."
+      ],
+      [
+        "Which count matters?",
+        "Final emitted geometry."
+      ],
+      [
+        "How to check stability?",
+        "Regenerate twice unchanged."
+      ]
+    ]
+  },
+  {
+    "title": "A ten-megohm short",
+    "sub": "CDF and netlisting",
+    "brief": "A resistance entered as ten megohms nearly shorts the bias node.",
+    "files": [
+      {
+        "name": "form.log",
+        "text": "value 10000000 ohm\nformatter emits 10M"
+      },
+      {
+        "name": "parser.log",
+        "text": "M means milli, MEG means mega\nR7 parsed 0.01 ohm"
+      }
+    ],
+    "question": "Which interface corrupts the value?",
+    "choices": [
+      "Form input",
+      "Parser inconsistency",
+      "Terminal reversal",
+      "Suffix formatter"
+    ],
+    "correct": 3,
+    "why": [
+      "Ten million is correct.",
+      "Its result follows its table.",
+      "A resistor has the same value reversed.",
+      "M scales ten by 0.001."
+    ],
+    "fix": "Emit 1e7 in this dialect.",
+    "proof": "Round-trip kilo, milli and mega values through the actual parser.",
+    "trap": "Capitalization alone may not distinguish SPICE suffixes.",
+    "follow": [
+      [
+        "Expected ratio?",
+        "A billion to one."
+      ],
+      [
+        "What to compare?",
+        "Parsed values in ohms."
+      ],
+      [
+        "Another valid spelling?",
+        "10MEG here."
+      ]
+    ]
+  },
+  {
+    "title": "Multiplicity appears twice",
+    "sub": "CDF and netlisting",
+    "brief": "A wrapper should instantiate three identical parallel units.",
+    "files": [
+      {
+        "name": "cdf.txt",
+        "text": "copies 3\nexport X1 copies=3 m=3"
+      },
+      {
+        "name": "elab.log",
+        "text": "outer m creates 3 wrappers\neach wrapper creates 3 units\ntotal 9"
+      }
+    ],
+    "question": "Where is the extra factor?",
+    "choices": [
+      "Inner loop alone",
+      "Two expansion levels",
+      "Missing parameter",
+      "Series connection"
+    ],
+    "correct": 1,
+    "why": [
+      "It produces the requested three per wrapper.",
+      "Each independently triples the count.",
+      "Both values arrived.",
+      "Topology does not explain nine instances."
+    ],
+    "fix": "Choose one expansion level and set the other to unity.",
+    "proof": "Inspect expanded counts at one, two and three copies.",
+    "trap": "Unity tests hide duplicate scaling.",
+    "follow": [
+      [
+        "Current check?",
+        "Sum branch currents at fixed bias."
+      ],
+      [
+        "Keep which level?",
+        "Follow the wrapper contract."
+      ],
+      [
+        "Why inspect internals?",
+        "Other elements may scale too."
+      ]
+    ]
+  },
+  {
+    "title": "The default wins in batch",
+    "sub": "CDF and netlisting",
+    "brief": "A saved low-threshold instance exports as standard threshold only in batch.",
+    "files": [
+      {
+        "name": "instance.txt",
+        "text": "flavor=LVT\ndefault=SVT"
+      },
+      {
+        "name": "export.log",
+        "text": "GUI reads flavor -> LVT\nbatch reads flavour -> missing\nfallback SVT"
+      }
+    ],
+    "question": "Why do exports diverge?",
+    "choices": [
+      "Missing stored choice",
+      "Wrong default",
+      "Batch key spelling",
+      "Missing low-threshold model"
+    ],
+    "correct": 2,
+    "why": [
+      "LVT is present.",
+      "SVT is the specified default.",
+      "The extra u triggers fallback.",
+      "The fault precedes model loading."
+    ],
+    "fix": "Use the canonical key in both exporters.",
+    "proof": "Compare generated model tokens for all flavors and omitted input.",
+    "trap": "Silent fallback hides misspelled property names.",
+    "follow": [
+      [
+        "Why test explicit SVT?",
+        "Check valid default selection."
+      ],
+      [
+        "What should unknown values do?",
+        "Report a validation error."
+      ],
+      [
+        "Legacy alias?",
+        "Translate explicitly and test conflicts."
+      ]
+    ]
+  },
+  {
+    "title": "The missing diode section",
+    "sub": "Model libraries",
+    "brief": "The MOS benchmark runs but adding a clamp stops elaboration.",
+    "files": [
+      {
+        "name": "index.txt",
+        "text": "core.lib TT defines N,P\naux.lib TT defines DCL"
+      },
+      {
+        "name": "load.log",
+        "text": "loaded core.lib TT\nD1 requests DCL\nundefined model DCL"
+      }
+    ],
+    "question": "Which dependency is absent?",
+    "choices": [
+      "Auxiliary TT library",
+      "Fast MOS section",
+      "Diode area",
+      "Core TT library"
+    ],
+    "correct": 0,
+    "why": [
+      "It owns the missing definition.",
+      "The benchmark requests TT.",
+      "Area cannot define DCL.",
+      "It already loaded."
+    ],
+    "fix": "Include the matching auxiliary section in the published setup.",
+    "proof": "Elaborate MOS and clamp fixtures together and inspect model origins.",
+    "trap": "One passing transistor cannot certify every device family.",
+    "follow": [
+      [
+        "Negative test?",
+        "Remove aux and require a clear error."
+      ],
+      [
+        "What to pin?",
+        "Both release IDs."
+      ],
+      [
+        "Why avoid all sections?",
+        "Unrelated corners can collide."
+      ]
+    ]
+  },
+  {
+    "title": "The model that changes with load order",
+    "sub": "Model libraries",
+    "brief": "Two libraries supply a model named NR.",
+    "files": [
+      {
+        "name": "registry.log",
+        "text": "base NR = core\naddon NR = sensor\nlast definition wins"
+      },
+      {
+        "name": "runs.csv",
+        "text": "base then addon, core device gets sensor\naddon then base, sensor gets core"
+      }
+    ],
+    "question": "What would fix both bindings?",
+    "choices": [
+      "Load base last",
+      "Distinct model names",
+      "Load addon last",
+      "Average both cards"
+    ],
+    "correct": 1,
+    "why": [
+      "The sensor still gets core.",
+      "Each device can resolve independently.",
+      "The core still gets sensor.",
+      "That creates an unqualified model."
+    ],
+    "fix": "Namespace both definitions and update their callers.",
+    "proof": "Reverse include order and verify both resolved cards remain correct.",
+    "trap": "A global winner cannot satisfy two different consumers.",
+    "follow": [
+      [
+        "What to scan?",
+        "Duplicate exported symbols."
+      ],
+      [
+        "Why check callers?",
+        "Old names may remain."
+      ],
+      [
+        "Minimal fixture?",
+        "One device from each family."
+      ]
+    ]
+  },
+  {
+    "title": "No bin at the seam",
+    "sub": "Model libraries",
+    "brief": "Only a transistor exactly 1 um wide fails model selection.",
+    "files": [
+      {
+        "name": "bins.txt",
+        "text": "narrow 0.4 <= W < 1\nwide 1 < W <= 4\nunits um"
+      },
+      {
+        "name": "sweep.log",
+        "text": "0.999 narrow\n1.000 no match\n1.001 wide"
+      }
+    ],
+    "question": "What explains the isolated miss?",
+    "choices": [
+      "Overlapping bins",
+      "Unsupported entire range",
+      "Wrong width scale",
+      "Both bins exclude equality"
+    ],
+    "correct": 3,
+    "why": [
+      "A double match would require inclusion.",
+      "Both neighbors work.",
+      "Adjacent values resolve as specified.",
+      "Neither accepts exactly one."
+    ],
+    "fix": "Have the model owner assign the seam to exactly one validated bin.",
+    "proof": "Sweep across the seam and check selection plus current continuity against reference.",
+    "trap": "Moving the test width hides a coverage hole.",
+    "follow": [
+      [
+        "Who chooses the side?",
+        "The model owner using characterization."
+      ],
+      [
+        "Other seams?",
+        "Check length boundaries too."
+      ],
+      [
+        "Why inspect current?",
+        "Complete coverage can still leave jumps."
+      ]
+    ]
+  },
+  {
+    "title": "The kit only works from home",
+    "sub": "Installation",
+    "brief": "A launcher succeeds inside the install directory and fails in a project.",
+    "files": [
+      {
+        "name": "config.txt",
+        "text": "model path ./models\nrelative to working directory\ninstalled /kit/models"
+      },
+      {
+        "name": "paths.log",
+        "text": "cwd /kit -> /kit/models OK\ncwd /work -> /work/models absent"
+      }
+    ],
+    "question": "Which assumption fails?",
+    "choices": [
+      "Current directory equals kit root",
+      "Missing installation",
+      "Read permission denied",
+      "Broken model syntax"
+    ],
+    "correct": 0,
+    "why": [
+      "The project changes the lookup base.",
+      "The installed path works.",
+      "The project path is absent.",
+      "No model was opened."
+    ],
+    "fix": "Resolve model paths from the configured installation root.",
+    "proof": "Launch from two unrelated directories and compare resolved filenames.",
+    "trap": "A successful test from the kit directory can hide relative paths.",
+    "follow": [
+      [
+        "Test after relocation?",
+        "Move a copy and reset its root."
+      ],
+      [
+        "What to log?",
+        "Absolute resolved path."
+      ],
+      [
+        "Copy models locally?",
+        "That creates divergent copies."
+      ]
+    ]
+  },
+  {
+    "title": "A fresh shell sees old cells",
+    "sub": "Installation",
+    "brief": "The new kit is present but the default cell still comes from version two.",
+    "files": [
+      {
+        "name": "launcher.txt",
+        "text": "first matching library wins\nsearch /kits/v2 /kits/v3"
+      },
+      {
+        "name": "lookup.log",
+        "text": "requested inverter\nv2 hit\nv3 also contains inverter"
+      }
+    ],
+    "question": "Which action selects version three without disrupting older projects?",
+    "choices": [
+      "Append v3 again",
+      "Rebuild v3 inverter",
+      "Pin the launcher to v3",
+      "Delete v2 globally"
+    ],
+    "correct": 2,
+    "why": [
+      "Version two still wins.",
+      "The lookup stops earlier.",
+      "It removes the earlier match.",
+      "Other projects may require it."
+    ],
+    "fix": "Use a project-specific search path for v3.",
+    "proof": "Start a clean shell and verify resolved masters for several cells.",
+    "trap": "Installed versions and active versions can differ.",
+    "follow": [
+      [
+        "Rollback test?",
+        "Launch the v2 project independently."
+      ],
+      [
+        "Why several cells?",
+        "Partial installs can mix versions."
+      ],
+      [
+        "What to capture?",
+        "Ordered path and resolved origins."
+      ]
+    ]
+  },
+  {
+    "title": "The plug-in loads on one host",
+    "sub": "Installation",
+    "brief": "Two machines share an identical generator binary.",
+    "files": [
+      {
+        "name": "support.txt",
+        "text": "generator requires host ABI 7\nsupported host build H7"
+      },
+      {
+        "name": "startup.log",
+        "text": "A H7 ABI 7 loaded\nB H8 ABI 8 rejected\nbinary found on both"
+      }
+    ],
+    "question": "What blocks machine B?",
+    "choices": [
+      "Missing plug-in",
+      "Bad instance width",
+      "Binary interface mismatch",
+      "Different generator revisions"
+    ],
+    "correct": 2,
+    "why": [
+      "Both hosts find it.",
+      "No generator has run.",
+      "The loader rejects ABI 7 under 8.",
+      "Both use one binary."
+    ],
+    "fix": "Launch the supported host or install a qualified compatible build.",
+    "proof": "Load from a fresh process and generate a reference cell.",
+    "trap": "Finding a binary does not establish compatibility.",
+    "follow": [
+      [
+        "What to inventory?",
+        "Host build and plug-in version."
+      ],
+      [
+        "Why test generation?",
+        "Loading alone misses callback failures."
+      ],
+      [
+        "Retain H8?",
+        "Keep it isolated for compatible projects."
+      ]
+    ]
+  },
+  {
+    "title": "A rule that passes every shape",
+    "sub": "Qualification",
+    "brief": "The minimum-width check reports clean on both sides of the limit.",
+    "files": [
+      {
+        "name": "test.txt",
+        "text": "minimum 100 nm\nbad 90 nm\ngood 110 nm"
+      },
+      {
+        "name": "deck.log",
+        "text": "rule WIDTH disabled\nviolations 0,0"
+      }
+    ],
+    "question": "Which gate failed?",
+    "choices": [
+      "Positive control acceptance",
+      "Negative control detection",
+      "Boundary rounding",
+      "Excess false positives"
+    ],
+    "correct": 1,
+    "why": [
+      "110 nm was accepted.",
+      "The disabled check missed 90 nm.",
+      "Both samples are away from equality.",
+      "No markers appeared."
+    ],
+    "fix": "Enable WIDTH in the qualified run configuration.",
+    "proof": "Require the correct marker at 90 and none at 100 or 110 nm.",
+    "trap": "A clean log can mean the check never ran.",
+    "follow": [
+      [
+        "Why assert rule ID?",
+        "Another check could flag the same shape."
+      ],
+      [
+        "Where to check?",
+        "At the seeded location."
+      ],
+      [
+        "Which setting to archive?",
+        "Resolved enable list."
+      ]
+    ]
+  },
+  {
+    "title": "A benchmark agrees with itself",
+    "sub": "Qualification",
+    "brief": "A candidate extractor must agree with an independently measured capacitor.",
+    "files": [
+      {
+        "name": "plan.txt",
+        "text": "reference lab.csv 42 fF\nallowed absolute error 2 fF"
+      },
+      {
+        "name": "compare.log",
+        "text": "candidate 48 fF\nreference pointer candidate.csv\nreported difference 0"
+      }
+    ],
+    "question": "What should the verdict be?",
+    "choices": [
+      "Pass with zero error",
+      "Pass within rounding",
+      "Average both readings",
+      "Fail by comparison to lab data"
+    ],
+    "correct": 3,
+    "why": [
+      "The comparator reads one result twice.",
+      "Six exceeds two.",
+      "The plan fixes an independent reference.",
+      "Six fF exceeds the allowance."
+    ],
+    "fix": "Bind reference input to the approved lab file.",
+    "proof": "Replay and require a 6 fF discrepancy, then investigate extraction.",
+    "trap": "Different input labels can point to identical data.",
+    "follow": [
+      [
+        "What prevents recurrence?",
+        "Assert reference identity before comparison."
+      ],
+      [
+        "Boundary test?",
+        "44 fF should pass."
+      ],
+      [
+        "Why preserve raw data?",
+        "Allow independent recomputation."
+      ]
+    ]
+  },
+  {
+    "title": "A waiver covers the wrong cell",
+    "sub": "Qualification",
+    "brief": "A release run suppresses two markers under one exception.",
+    "files": [
+      {
+        "name": "waiver.txt",
+        "text": "W9 permits density D4 in logo only\nexpires after R6"
+      },
+      {
+        "name": "audit.log",
+        "text": "R6 D4 logo waived W9\nR6 D4 ADC waived W9\nmatcher uses rule ID only"
+      }
+    ],
+    "question": "Which finding needs review?",
+    "choices": [
+      "ADC density",
+      "Logo density",
+      "Both because of expiry",
+      "Neither because IDs match"
+    ],
+    "correct": 0,
+    "why": [
+      "ADC lies outside W9.",
+      "The exception covers it.",
+      "R6 remains covered.",
+      "The cell restriction still applies."
+    ],
+    "fix": "Match cell, rule and validity window together.",
+    "proof": "Replay R6 and require ADC visible, then reject both waivers in R7.",
+    "trap": "A correct rule name cannot establish exception scope.",
+    "follow": [
+      [
+        "What else can constrain scope?",
+        "Coordinates or hierarchy path."
+      ],
+      [
+        "Who extends a waiver?",
+        "The designated reviewer."
+      ],
+      [
+        "What to archive?",
+        "Suppressed markers with reasons."
+      ]
+    ]
+  },
+  {
+    "title": "Same violations, different order",
+    "sub": "Regression",
+    "brief": "Regression flags a parallel run despite identical geometry.",
+    "files": [
+      {
+        "name": "gold.log",
+        "text": "W1 (3,4)\nS2 (8,9)"
+      },
+      {
+        "name": "new.log",
+        "text": "S2 (8,9)\nW1 (3,4)\ncompare ordered lines = FAIL"
+      }
+    ],
+    "question": "Which comparison preserves useful differences?",
+    "choices": [
+      "Compare only counts",
+      "Drop coordinates",
+      "Remove duplicate rows",
+      "Compare sorted marker multisets"
+    ],
+    "correct": 3,
+    "why": [
+      "Different rules could replace each other.",
+      "Moved errors would vanish.",
+      "Repeated findings would be hidden.",
+      "Order disappears while duplicates remain."
+    ],
+    "fix": "Canonicalize rule and coordinate tuples before comparison.",
+    "proof": "Accept reordered rows and reject a shifted or duplicated marker.",
+    "trap": "Parallel output order need not encode geometry.",
+    "follow": [
+      [
+        "Include hierarchy?",
+        "Yes for repeated cell instances."
+      ],
+      [
+        "What if order matters?",
+        "Keep sequential traces separate."
+      ],
+      [
+        "Why retain raw logs?",
+        "Support debugging of unexpected differences."
+      ]
+    ]
+  },
+  {
+    "title": "A failure exits green",
+    "sub": "Regression",
+    "brief": "The dashboard reports success despite a failed simulation.",
+    "files": [
+      {
+        "name": "steps.log",
+        "text": "simulate exit 2\nformat report exit 0"
+      },
+      {
+        "name": "runner.txt",
+        "text": "job status = last step\ndashboard reads job status only"
+      }
+    ],
+    "question": "What hid the failure?",
+    "choices": [
+      "Formatter overwrote status",
+      "Simulator passed",
+      "Dashboard inverted status",
+      "Report missing"
+    ],
+    "correct": 0,
+    "why": [
+      "The runner returned the last zero.",
+      "It returned two.",
+      "It correctly interpreted zero.",
+      "Formatting completed successfully."
+    ],
+    "fix": "Preserve required step failures while still collecting reports.",
+    "proof": "Force a simulator error and verify a failed job with its report attached.",
+    "trap": "A successful reporting step says nothing about simulation.",
+    "follow": [
+      [
+        "Also test formatter failure?",
+        "Yes if reporting is mandatory."
+      ],
+      [
+        "What to retain?",
+        "Every step status."
+      ],
+      [
+        "What should retry show?",
+        "Both attempts separately."
+      ]
+    ]
+  },
+  {
+    "title": "The tiny leakage escape",
+    "sub": "Regression",
+    "brief": "The comparator accepts a tenfold leakage increase.",
+    "files": [
+      {
+        "name": "spec.txt",
+        "text": "reference 2 pA\nallowed error 10 percent"
+      },
+      {
+        "name": "compare.log",
+        "text": "actual 20 pA\nabsolute fallback 1 nA\npass if either bound holds"
+      }
+    ],
+    "question": "Which setting masks the change?",
+    "choices": [
+      "Tight relative threshold",
+      "Oversized absolute fallback",
+      "Rounded reference",
+      "Incorrect increase direction"
+    ],
+    "correct": 1,
+    "why": [
+      "The relative test would fail.",
+      "18 pA is below 1000 pA.",
+      "Both values are explicit.",
+      "Actual exceeds reference."
+    ],
+    "fix": "Apply the specified relative bound here and define a separate zero-reference policy.",
+    "proof": "Reject 20 pA and accept a 2.1 pA control.",
+    "trap": "A tolerance suitable for drive current can swamp leakage.",
+    "follow": [
+      [
+        "Relative error?",
+        "900 percent."
+      ],
+      [
+        "Why handle zero?",
+        "Relative division is undefined."
+      ],
+      [
+        "Which units to normalize?",
+        "Both currents and absolute bounds."
+      ]
+    ]
+  },
+  {
+    "title": "A renamed parameter resets the pitch",
+    "sub": "Release and migration",
+    "brief": "Converted arrays have the right row count but too little spacing.",
+    "files": [
+      {
+        "name": "schema.txt",
+        "text": "v1 sep_nm -> v2 gap_nm\nv2 default 80"
+      },
+      {
+        "name": "migration.log",
+        "text": "input rows 3 sep_nm 140\ncopied rows 3\nignored sep_nm\ngap_nm 80"
+      }
+    ],
+    "question": "Which migration step is missing?",
+    "choices": [
+      "Row conversion",
+      "Unit conversion",
+      "Property rename",
+      "Default increase"
+    ],
+    "correct": 2,
+    "why": [
+      "Three rows survive.",
+      "Both fields use nm.",
+      "The old value never reaches gap_nm.",
+      "One default cannot preserve arbitrary gaps."
+    ],
+    "fix": "Map explicit sep_nm values to gap_nm before applying defaults.",
+    "proof": "Migrate two distinct gaps and compare measured edge spacings.",
+    "trap": "Valid defaults can silently replace design intent.",
+    "follow": [
+      [
+        "What about missing input?",
+        "Resolve the old effective default."
+      ],
+      [
+        "Both keys present?",
+        "Report conflicts explicitly."
+      ],
+      [
+        "Why rerun migration?",
+        "Check it leaves converted values intact."
+      ]
+    ]
+  },
+  {
+    "title": "Rollback leaves a new database",
+    "sub": "Release and migration",
+    "brief": "An older editor cannot reopen a project after a trial upgrade.",
+    "files": [
+      {
+        "name": "support.txt",
+        "text": "R4 reads format 4\nR5 writes format 5\nbackup format 4 available"
+      },
+      {
+        "name": "history.log",
+        "text": "R5 saved working copy\nlauncher reset R4\nopen rejected format 5"
+      }
+    ],
+    "question": "What does rollback still require?",
+    "choices": [
+      "Repeat launcher reset",
+      "Restore a compatible project copy",
+      "Rename the file",
+      "Disable model loading"
+    ],
+    "correct": 1,
+    "why": [
+      "R4 already runs.",
+      "Changing launchers leaves format five intact.",
+      "Its internal format remains five.",
+      "The reader rejects the database first."
+    ],
+    "fix": "Preserve trial work and reopen a separate verified format-four backup.",
+    "proof": "Check old references and regenerate baseline outputs under R4.",
+    "trap": "Tool rollback and data rollback are separate operations.",
+    "follow": [
+      [
+        "What about trial edits?",
+        "Port them through a supported path."
+      ],
+      [
+        "Preflight check?",
+        "Verify a restorable backup."
+      ],
+      [
+        "Why separate directories?",
+        "Avoid overwriting either copy."
+      ]
+    ]
+  },
+  {
+    "title": "A frozen release drifts overnight",
+    "sub": "Release and migration",
+    "brief": "Replaying a tagged job changes extracted resistance without design edits.",
+    "files": [
+      {
+        "name": "manifest.txt",
+        "text": "release R9\ndesign D3\ndeck /shared/current"
+      },
+      {
+        "name": "resolve.log",
+        "text": "Monday current -> E1\nTuesday current -> E2\nE2 changes sheet resistance"
+      }
+    ],
+    "question": "Which dependency is mutable?",
+    "choices": [
+      "Design identifier",
+      "Release label",
+      "Deck alias",
+      "Run date itself"
+    ],
+    "correct": 2,
+    "why": [
+      "D3 stayed fixed.",
+      "R9 remained unchanged.",
+      "The same path resolved to different revisions.",
+      "The documented dependency changed."
+    ],
+    "fix": "Pin the approved deck revision in the release manifest.",
+    "proof": "Resolve it after the alias moves and reproduce the original fixture resistance.",
+    "trap": "A frozen manifest can contain moving references.",
+    "follow": [
+      [
+        "What else to pin?",
+        "Nested rule includes."
+      ],
+      [
+        "How to qualify E2?",
+        "Run a separate reviewed comparison."
+      ],
+      [
+        "What to retain?",
+        "Resolved dependency inventory."
+      ]
+    ]
+  },
+  {
+    "title": "The source is above ground",
+    "sub": "MOS operation",
+    "brief": "A reviewer calls a long-channel NMOS strongly on using its gate voltage alone.",
+    "files": [
+      {
+        "name": "bias.txt",
+        "text": "G 0.85 V   S 0.60 V\nD 1.00 V   B 0.60 V"
+      },
+      {
+        "name": "model.txt",
+        "text": "threshold 0.40 V\nideal cutoff below threshold"
+      }
+    ],
+    "question": "Which diagnosis fits this model?",
+    "choices": [
+      "Strong inversion",
+      "Zero drain bias",
+      "Reverse body bias",
+      "Below threshold"
+    ],
+    "correct": 3,
+    "why": [
+      "0.85 V is ground referenced.",
+      "VDS is 0.40 V.",
+      "Source and body are tied.",
+      "VGS is only 0.25 V."
+    ],
+    "fix": "Compute all terminal differences before classifying bias.",
+    "proof": "Sweep gate through 1.00 V and check ideal conduction above it.",
+    "trap": "A gate voltage needs a source reference.",
+    "follow": [
+      [
+        "Overdrive now?",
+        "Minus 0.15 V."
+      ],
+      [
+        "Real off current?",
+        "Weak inversion can conduct."
+      ],
+      [
+        "Why hold body tied?",
+        "Keep body bias constant."
+      ]
+    ]
+  },
+  {
+    "title": "A PMOS runs out of headroom",
+    "sub": "MOS operation",
+    "brief": "The PMOS current source droops as output approaches its supply.",
+    "files": [
+      {
+        "name": "bias.txt",
+        "text": "S and B 1.8 V\nG 1.0 V   D 1.6 V"
+      },
+      {
+        "name": "long_channel.txt",
+        "text": "threshold magnitude 0.45 V\nsaturation needs VSD >= VSG - abs(VT)"
+      }
+    ],
+    "question": "Which region applies?",
+    "choices": [
+      "Triode",
+      "Cutoff",
+      "Saturation",
+      "Zero bias"
+    ],
+    "correct": 0,
+    "why": [
+      "VSD of 0.20 is below 0.35 V overdrive.",
+      "VSG exceeds threshold magnitude.",
+      "The device lacks 0.15 V headroom.",
+      "Source and drain differ."
+    ],
+    "fix": "Reduce the maximum output voltage or redesign for smaller overdrive.",
+    "proof": "Sweep drain below 1.45 V and inspect the region transition.",
+    "trap": "Using NMOS voltage signs can reverse the judgment.",
+    "follow": [
+      [
+        "Maximum drain at boundary?",
+        "1.45 V."
+      ],
+      [
+        "What sets VSG?",
+        "1.8 minus 1.0 V."
+      ],
+      [
+        "Why leave margin?",
+        "Threshold and bias vary."
+      ]
+    ]
+  },
+  {
+    "title": "The lifted source loses current",
+    "sub": "MOS operation",
+    "brief": "Two identical bulk NMOS tests hold VGS and VDS constant while shifting the source.",
+    "files": [
+      {
+        "name": "bias.csv",
+        "text": "run,S,B,VGS,VDS\nA,0,0,0.8,0.7\nB,0.3,0,0.8,0.7"
+      },
+      {
+        "name": "op.csv",
+        "text": "A VT 0.40 V\nB VT 0.47 V\nsame temperature"
+      }
+    ],
+    "question": "What changed the overdrive?",
+    "choices": [
+      "Reduced VGS",
+      "Reduced VDS",
+      "Reverse source-body bias",
+      "Heating"
+    ],
+    "correct": 2,
+    "why": [
+      "Both runs hold 0.8 V.",
+      "Both hold 0.7 V.",
+      "VSB rose and threshold increased.",
+      "Temperature is fixed."
+    ],
+    "fix": "Control VSB separately in the comparison bench.",
+    "proof": "Repeat B with an independently biased body at the source potential and compare thresholds.",
+    "trap": "Holding two terminal differences leaves a third free.",
+    "follow": [
+      [
+        "Overdrive in B?",
+        "0.33 V."
+      ],
+      [
+        "Which body arrangement permits this?",
+        "An independently accessible body."
+      ],
+      [
+        "Expected current trend?",
+        "Lower with less overdrive."
+      ]
+    ]
+  },
+  {
+    "title": "The threshold moves with drain bias",
+    "sub": "Short-channel effects",
+    "brief": "A short NMOS shows a horizontal shift at a fixed subthreshold current.",
+    "files": [
+      {
+        "name": "extract.csv",
+        "text": "VDS 0.1 V  VT 0.43 V\nVDS 0.9 V  VT 0.35 V"
+      },
+      {
+        "name": "controls.txt",
+        "text": "same device, temperature and body bias\nDIBL = threshold drop / drain rise"
+      }
+    ],
+    "question": "What DIBL should be reported?",
+    "choices": [
+      "100 mV/V",
+      "80 mV/V",
+      "Minus 100 mV/V",
+      "10 mV/V"
+    ],
+    "correct": 0,
+    "why": [
+      "80 mV divided by 0.8 V gives 100.",
+      "That omits normalization.",
+      "The stated convention uses a positive drop.",
+      "The conversion loses a factor of ten."
+    ],
+    "fix": "Use the same current criterion at both biases and normalize by the actual step.",
+    "proof": "Reproduce both crossings on a finer gate sweep.",
+    "trap": "DIBL sign depends on the declared convention.",
+    "follow": [
+      [
+        "Why subthreshold?",
+        "The barrier strongly controls current there."
+      ],
+      [
+        "Useful control?",
+        "A longer device."
+      ],
+      [
+        "Would one drain bias suffice?",
+        "No slope can be inferred."
+      ]
+    ]
+  },
+  {
+    "title": "A short device defies square law",
+    "sub": "Short-channel effects",
+    "brief": "A teaching model has constant threshold and negligible series resistance. Doubling overdrive nearly doubles saturation current.",
+    "files": [
+      {
+        "name": "sweep.csv",
+        "text": "overdrive V, current uA\n0.2,100\n0.4,205"
+      },
+      {
+        "name": "transport.log",
+        "text": "lateral field doubles\ncarrier speed rises 2 percent\ninversion charge doubles"
+      }
+    ],
+    "question": "Which effect explains the scaling?",
+    "choices": [
+      "Threshold shift",
+      "Series voltage loss",
+      "Ideal square law",
+      "Velocity saturation"
+    ],
+    "correct": 3,
+    "why": [
+      "Threshold is fixed.",
+      "Resistance is negligible.",
+      "It predicts fourfold current.",
+      "Speed barely changes, so charge dominates current."
+    ],
+    "fix": "Use the high-field model for this bias range.",
+    "proof": "Check whether charge times speed tracks the measured current ratio.",
+    "trap": "A saturation-region label alone does not imply a quadratic law.",
+    "follow": [
+      [
+        "Observed ratio?",
+        "2.05."
+      ],
+      [
+        "Charge-speed estimate?",
+        "2.04."
+      ],
+      [
+        "Useful comparison?",
+        "Sweep a longer channel at matched overdrive."
+      ]
+    ]
+  },
+  {
+    "title": "Threshold falls before the drain sweep",
+    "sub": "Short-channel effects",
+    "brief": "A length split shows different thresholds even at one low drain bias.",
+    "files": [
+      {
+        "name": "length.csv",
+        "text": "L nm,VT mV\n500,460\n200,452\n80,390"
+      },
+      {
+        "name": "method.txt",
+        "text": "fixed VDS 50 mV\nsame width, VSB and temperature\nconsistent normalized current criterion"
+      }
+    ],
+    "question": "What can this sweep establish?",
+    "choices": [
+      "A numerical DIBL value",
+      "Threshold roll-off with shortening",
+      "Body-effect coefficient",
+      "Velocity saturation onset"
+    ],
+    "correct": 1,
+    "why": [
+      "Only one drain bias exists.",
+      "Threshold falls 70 mV across lengths.",
+      "VSB never changes.",
+      "No velocity data are supplied."
+    ],
+    "fix": "Report threshold against length separately from drain sensitivity.",
+    "proof": "Repeat each length at a second drain bias to isolate drain dependence.",
+    "trap": "A length sweep and a drain sweep measure different dependencies.",
+    "follow": [
+      [
+        "Which length shifts most?",
+        "The shortest sample."
+      ],
+      [
+        "Why normalize current?",
+        "Geometry changes the current scale."
+      ],
+      [
+        "Can this identify a unique microscopic cause?",
+        "No, further controls are needed."
+      ]
+    ]
+  },
+  {
+    "title": "A small feedback capacitor looks huge",
+    "sub": "Capacitance",
+    "brief": "An inverting stage draws extra AC current at its input.",
+    "files": [
+      {
+        "name": "stage.txt",
+        "text": "Vout / Vin = -4\nbridge capacitor 2 pF"
+      },
+      {
+        "name": "probe.log",
+        "text": "other capacitances removed\nIin = jωC(Vin - Vout)"
+      }
+    ],
+    "question": "What equivalent input capacitance appears?",
+    "choices": [
+      "2 pF",
+      "10 pF",
+      "8 pF",
+      "Minus 6 pF"
+    ],
+    "correct": 1,
+    "why": [
+      "That assumes a fixed output.",
+      "The bridge sees five times Vin.",
+      "It omits the input contribution.",
+      "That treats the gain as positive four."
+    ],
+    "fix": "Include the signed voltage gain in the bridge current calculation.",
+    "proof": "Clamp output AC voltage to zero and recover 2 pF.",
+    "trap": "The physical capacitor stays the same while its terminal swing changes.",
+    "follow": [
+      [
+        "Unity follower result?",
+        "Zero for ideal tracking."
+      ],
+      [
+        "Frequency caveat?",
+        "Gain can vary with frequency."
+      ],
+      [
+        "Name of effect?",
+        "Miller effect."
+      ]
+    ]
+  },
+  {
+    "title": "A charge ratio misses the slope",
+    "sub": "Capacitance",
+    "brief": "The desired capacitance is incremental at 1 V. A script divides total stored charge by voltage.",
+    "files": [
+      {
+        "name": "charge.csv",
+        "text": "V,Q pC\n0.99,2.96\n1.00,3.00\n1.01,3.04"
+      },
+      {
+        "name": "report.txt",
+        "text": "Q/V = 3 pF\ntarget dQ/dV"
+      }
+    ],
+    "question": "Which local estimate fits the target?",
+    "choices": [
+      "3 pF",
+      "8 pF",
+      "0.08 pF",
+      "4 pF"
+    ],
+    "correct": 3,
+    "why": [
+      "That is the reported ratio.",
+      "That divides the full change by a half step.",
+      "That omits the voltage interval.",
+      "0.08 pC over 0.02 V gives four."
+    ],
+    "fix": "Use a centered charge derivative with other terminals fixed.",
+    "proof": "Halve the step and compare against a small-signal measurement.",
+    "trap": "A nonlinear charge curve can have different average and local slopes.",
+    "follow": [
+      [
+        "Why center the step?",
+        "Reduce first-order truncation error."
+      ],
+      [
+        "What about charge offsets?",
+        "Differencing cancels constant offsets."
+      ],
+      [
+        "Failure at tiny steps?",
+        "Numerical noise can dominate."
+      ]
+    ]
+  },
+  {
+    "title": "Two wires switch together",
+    "sub": "Capacitance",
+    "brief": "A delay estimate always adds the full coupling capacitor to ground.",
+    "files": [
+      {
+        "name": "extract.txt",
+        "text": "victim ground 3 fF\ncoupling 5 fF"
+      },
+      {
+        "name": "wave.log",
+        "text": "ideal equal simultaneous rising ramps\ncoupling current proportional to slope difference"
+      }
+    ],
+    "question": "What load applies during these ramps?",
+    "choices": [
+      "3 fF",
+      "8 fF",
+      "13 fF",
+      "0 fF"
+    ],
+    "correct": 0,
+    "why": [
+      "Equal slopes give zero coupling current.",
+      "That fits a quiet neighbor.",
+      "That fits equal but opposite slopes.",
+      "Ground capacitance still charges."
+    ],
+    "fix": "Retain the coupled network or use transition-specific loads.",
+    "proof": "Repeat with quiet and opposite ramps and recover 8 and 13 fF.",
+    "trap": "Switching alignment matters as much as capacitance value.",
+    "follow": [
+      [
+        "What if edges skew?",
+        "Compute the time-dependent difference."
+      ],
+      [
+        "Why keep coupling explicit?",
+        "It preserves aggressor dependence."
+      ],
+      [
+        "Same result for falling together?",
+        "Yes with equal slopes."
+      ]
+    ]
+  },
+  {
+    "title": "The reverse-biased diode shrinks electrically",
+    "sub": "Junctions and passives",
+    "brief": "A junction capacitance decreases as reverse bias rises, despite unchanged area.",
+    "files": [
+      {
+        "name": "junction.txt",
+        "text": "depletion capacitance proportional to area / depletion width\nconstant permittivity"
+      },
+      {
+        "name": "sweep.csv",
+        "text": "reverse V,width um,C fF\n0.2,0.30,60\n1.0,0.45,40"
+      }
+    ],
+    "question": "Which change explains the measurement?",
+    "choices": [
+      "Reduced area",
+      "Narrower depletion region",
+      "Wider depletion region",
+      "Constant capacitance"
+    ],
+    "correct": 2,
+    "why": [
+      "Geometry is fixed.",
+      "The reported width grows.",
+      "Width grows 1.5 times and capacitance falls to two thirds.",
+      "The width term varies."
+    ],
+    "fix": "Include reverse bias in the capacitance lookup.",
+    "proof": "Verify C times depletion width stays near 18 fF um for this fixture.",
+    "trap": "Fixed geometry does not fix depletion width.",
+    "follow": [
+      [
+        "Which capacitance is modeled?",
+        "Depletion capacitance."
+      ],
+      [
+        "Can this cover forward injection?",
+        "Diffusion charge needs separate treatment."
+      ],
+      [
+        "What else to hold?",
+        "Temperature and measurement frequency."
+      ]
+    ]
+  },
+  {
+    "title": "A folded diffusion costs extra",
+    "sub": "Junctions and passives",
+    "brief": "Two reverse-biased junctions have equal bottom area but unequal extracted capacitance.",
+    "files": [
+      {
+        "name": "geometry.txt",
+        "text": "A area 10 um² perimeter 14 um\nB area 10 um² perimeter 22 um"
+      },
+      {
+        "name": "model.txt",
+        "text": "bottom 1 fF/um²\nsidewall 0.5 fF/um\nsame bias"
+      }
+    ],
+    "question": "How much larger is B?",
+    "choices": [
+      "0 fF",
+      "8 fF",
+      "11 fF",
+      "4 fF"
+    ],
+    "correct": 3,
+    "why": [
+      "Equal area cancels only the bottom term.",
+      "Sidewall density is one half.",
+      "That is the whole B sidewall term.",
+      "Eight extra micrometers add four fF."
+    ],
+    "fix": "Include the effective sidewall perimeter in the estimate.",
+    "proof": "Recover totals of 17 and 21 fF.",
+    "trap": "Equal area alone cannot ensure equal junction loading.",
+    "follow": [
+      [
+        "How to reduce B loading?",
+        "Use a more compact legal shape."
+      ],
+      [
+        "Which perimeter matters?",
+        "The one defined by the model."
+      ],
+      [
+        "What bias check?",
+        "Compare at equal reverse voltage."
+      ]
+    ]
+  },
+  {
+    "title": "The resistor has a fixed offset",
+    "sub": "Junctions and passives",
+    "brief": "A resistor sweep matches sheet resistance but every two-terminal reading is high.",
+    "files": [
+      {
+        "name": "film.txt",
+        "text": "sheet 20 ohm/square\ntwo end contacts 3 ohm each"
+      },
+      {
+        "name": "lab.csv",
+        "text": "squares,two-wire ohm\n5,106\n10,206"
+      }
+    ],
+    "question": "Which term accounts for the intercept?",
+    "choices": [
+      "Incorrect sheet resistance",
+      "Two contacts in series",
+      "Parallel leakage",
+      "One end contact"
+    ],
+    "correct": 1,
+    "why": [
+      "The slope is twenty per square.",
+      "Each adds three ohms.",
+      "That would reduce resistance.",
+      "One adds only three."
+    ],
+    "fix": "Include both contact terms in the two-terminal model.",
+    "proof": "Sense directly across the film with Kelvin taps and recover 100 and 200 ohms.",
+    "trap": "A slope fit can miss fixed series resistance.",
+    "follow": [
+      [
+        "Intercept?",
+        "Six ohms."
+      ],
+      [
+        "Where is relative error larger?",
+        "The shorter resistor."
+      ],
+      [
+        "Why vary length?",
+        "Separate slope from intercept."
+      ]
+    ]
+  },
+  {
+    "title": "The gain is half the estimate",
+    "sub": "Small signal",
+    "brief": "A common-source amplifier has an AC-grounded source and no external load.",
+    "files": [
+      {
+        "name": "op.txt",
+        "text": "gm 2 mS\ngds 0.1 mS"
+      },
+      {
+        "name": "stage.txt",
+        "text": "drain resistor 10 kohm to AC ground\nestimate -20\nmeasured -10"
+      }
+    ],
+    "question": "What was omitted?",
+    "choices": [
+      "Source degeneration",
+      "External loading",
+      "Finite output resistance",
+      "Zero transconductance"
+    ],
+    "correct": 2,
+    "why": [
+      "The source is AC grounded.",
+      "No load is attached.",
+      "Another 10 kohm in parallel halves gain.",
+      "The reported gm is positive."
+    ],
+    "fix": "Include gds in total drain conductance.",
+    "proof": "Recover minus ten and check gain after changing the drain resistor.",
+    "trap": "A saturated device can have finite output conductance.",
+    "follow": [
+      [
+        "Output resistance of device?",
+        "10 kohm."
+      ],
+      [
+        "Effective drain resistance?",
+        "5 kohm."
+      ],
+      [
+        "Why negative?",
+        "More drain current lowers output."
+      ]
+    ]
+  },
+  {
+    "title": "The source follows the signal",
+    "sub": "Small signal",
+    "brief": "A stage delivers less incremental drain current than gm times gate voltage.",
+    "files": [
+      {
+        "name": "op.txt",
+        "text": "gm 4 mS\nignore gds and body effect\nsource resistor 250 ohm"
+      },
+      {
+        "name": "probe.txt",
+        "text": "gate 10 mV\nsource 5 mV in phase\ndrain current 20 uA"
+      }
+    ],
+    "question": "Which mechanism explains the reduction?",
+    "choices": [
+      "Source degeneration",
+      "Gate attenuation",
+      "Body effect",
+      "Doubled transconductance"
+    ],
+    "correct": 0,
+    "why": [
+      "Only 5 mV appears across gate and source.",
+      "The gate receives all 10 mV.",
+      "Excluded by assumption.",
+      "That would predict more current."
+    ],
+    "fix": "Use gm divided by one plus gm times source resistance.",
+    "proof": "Bypass the resistor for AC at fixed bias and recover 40 uA.",
+    "trap": "Gate swing can exceed gate-source swing.",
+    "follow": [
+      [
+        "Effective transconductance?",
+        "2 mS."
+      ],
+      [
+        "Feedback sign?",
+        "Negative."
+      ],
+      [
+        "Why preserve bias?",
+        "Changing bias can change gm."
+      ]
+    ]
+  },
+  {
+    "title": "A differential gain off by two",
+    "sub": "Small signal",
+    "brief": "A balanced amplifier has symmetric outputs. The specification uses differential input and output.",
+    "files": [
+      {
+        "name": "phasors.txt",
+        "text": "in+ +1 mV   in- -1 mV\nout+ +20 mV   out- -20 mV"
+      },
+      {
+        "name": "script.txt",
+        "text": "gain = (out+ minus out-) / in+\nreported 40"
+      }
+    ],
+    "question": "Which gain meets the definition?",
+    "choices": [
+      "40 V/V",
+      "10 V/V",
+      "20 V/V",
+      "0 V/V"
+    ],
+    "correct": 2,
+    "why": [
+      "The script uses only one input leg.",
+      "That uses a single output leg.",
+      "40 mV divided by 2 mV gives twenty.",
+      "The difference preserves the opposite swings."
+    ],
+    "fix": "Subtract both input phasors in the denominator.",
+    "proof": "Drive opposite half-millivolt inputs and confirm unchanged normalized gain.",
+    "trap": "A symmetric drive doubles the differential amplitude relative to one leg.",
+    "follow": [
+      [
+        "Input common mode here?",
+        "Zero AC."
+      ],
+      [
+        "What if polarities swap?",
+        "One swapped pair reverses sign."
+      ],
+      [
+        "Why use phasors?",
+        "Magnitudes alone discard phase."
+      ]
+    ]
+  },
+  {
+    "title": "The bandwidth penalty",
+    "sub": "Noise and mismatch",
+    "brief": "A flat noise floor feeds an ideal rectangular passband.",
+    "files": [
+      {
+        "name": "spectrum.txt",
+        "text": "one-sided 5 nV/√Hz\nwhite across passband"
+      },
+      {
+        "name": "filter.txt",
+        "text": "bandwidth 100 -> 400 Hz\nunity gain"
+      }
+    ],
+    "question": "What new RMS noise follows?",
+    "choices": [
+      "100 nV",
+      "200 nV",
+      "50 nV",
+      "2000 nV"
+    ],
+    "correct": 0,
+    "why": [
+      "Five times the square root of 400 is 100.",
+      "RMS grows with square root of bandwidth.",
+      "That was the old bandwidth.",
+      "That integrates amplitude directly."
+    ],
+    "fix": "Integrate noise power density, then take the square root.",
+    "proof": "Recover 50 nV and 100 nV at the two bandwidths.",
+    "trap": "Amplitude density and power density integrate differently.",
+    "follow": [
+      [
+        "Power ratio?",
+        "Four."
+      ],
+      [
+        "Real filter correction?",
+        "Use equivalent noise bandwidth."
+      ],
+      [
+        "What about colored noise?",
+        "Integrate the weighted spectrum."
+      ]
+    ]
+  },
+  {
+    "title": "A quiet pair with large device spread",
+    "sub": "Noise and mismatch",
+    "brief": "A Monte Carlo test shows threshold variation but zero pair mismatch.",
+    "files": [
+      {
+        "name": "setup.txt",
+        "text": "global variation enabled\nlocal variation disabled\nidentical devices"
+      },
+      {
+        "name": "samples.csv",
+        "text": "trial,A mV,B mV\n1,402,402\n2,389,389\n3,417,417"
+      }
+    ],
+    "question": "Why does subtraction cancel the spread?",
+    "choices": [
+      "Too little process variation",
+      "Opposite random shifts",
+      "Averaging device values",
+      "Shared global draw"
+    ],
+    "correct": 3,
+    "why": [
+      "Values change across trials.",
+      "Those increase the difference.",
+      "The metric subtracts them.",
+      "Both devices receive the same shift."
+    ],
+    "fix": "Enable qualified local mismatch and record paired differences.",
+    "proof": "Compare global-only, local-only and combined distributions over many trials.",
+    "trap": "Single-device spread cannot determine pair mismatch without covariance.",
+    "follow": [
+      [
+        "Which statistic matters?",
+        "Standard deviation of A minus B."
+      ],
+      [
+        "Independent equal local sigma?",
+        "Pair sigma is √2 times local sigma."
+      ],
+      [
+        "Enough trials here?",
+        "Three only illustrate cancellation."
+      ]
+    ]
+  },
+  {
+    "title": "Noise referred through the wrong gain",
+    "sub": "Noise and mismatch",
+    "brief": "A filter report quotes input noise at a frequency near its pole.",
+    "files": [
+      {
+        "name": "gain.csv",
+        "text": "DC 20 V/V\n10 kHz magnitude 10 V/V"
+      },
+      {
+        "name": "noise.log",
+        "text": "output at 10 kHz 80 nV/√Hz\nscript divides by DC gain"
+      }
+    ],
+    "question": "Correct input-referred density at 10 kHz?",
+    "choices": [
+      "4 nV/√Hz",
+      "8 nV/√Hz",
+      "800 nV/√Hz",
+      "0.8 nV/√Hz"
+    ],
+    "correct": 1,
+    "why": [
+      "That uses the DC gain.",
+      "Divide eighty by the local magnitude ten.",
+      "That multiplies instead of dividing.",
+      "Squared gain applies to power density."
+    ],
+    "fix": "Refer each spectral point through the corresponding signal gain.",
+    "proof": "Multiply the corrected density by local gain and recover eighty.",
+    "trap": "Frequency-dependent gain changes the reference conversion.",
+    "follow": [
+      [
+        "What if gain vanishes?",
+        "Input referral becomes singular."
+      ],
+      [
+        "Power density divisor?",
+        "Magnitude squared."
+      ],
+      [
+        "Which path matters?",
+        "The intended signal input to output."
+      ]
+    ]
+  },
+  {
+    "title": "A hot test at room temperature",
+    "sub": "Corners and temperature",
+    "brief": "A temperature sweep produces repeated results despite changing run names.",
+    "files": [
+      {
+        "name": "plan.txt",
+        "text": "requested 25 and 100 C\nnominal model temperature 25 C"
+      },
+      {
+        "name": "log.txt",
+        "text": "cold operating 25 nominal 25\nhot operating 25 nominal 100"
+      }
+    ],
+    "question": "Which field changed incorrectly?",
+    "choices": [
+      "Model nominal temperature",
+      "Run label",
+      "Process section",
+      "Supply voltage"
+    ],
+    "correct": 0,
+    "why": [
+      "Operating temperature stayed at 25.",
+      "The hot label exists.",
+      "No section change was requested.",
+      "The sweep targets temperature."
+    ],
+    "fix": "Keep the model reference fixed and sweep operating temperature.",
+    "proof": "Read back operating 25 and 100 with nominal 25 in both runs.",
+    "trap": "Model reference temperature and simulation temperature serve different purposes.",
+    "follow": [
+      [
+        "What to rerun?",
+        "Both temperatures from clean inputs."
+      ],
+      [
+        "Why preserve nominal?",
+        "It anchors model parameters."
+      ],
+      [
+        "What to compare?",
+        "Bias currents at matched supplies."
+      ]
+    ]
+  },
+  {
+    "title": "A misleading hot-cold ranking",
+    "sub": "Corners and temperature",
+    "brief": "A delay reviewer attributes an entire timing change to temperature.",
+    "files": [
+      {
+        "name": "runs.csv",
+        "text": "A TT 1.0 V 25 C 30 ps\nB TT 0.9 V 100 C 48 ps"
+      },
+      {
+        "name": "goal.txt",
+        "text": "isolate temperature at 1.0 V\nkeep the TT process corner"
+      }
+    ],
+    "question": "Which missing run directly answers the question?",
+    "choices": [
+      "TT 0.9 V 25 C",
+      "FF 1.0 V 100 C",
+      "TT 1.0 V 25 C",
+      "TT 1.0 V 100 C"
+    ],
+    "correct": 3,
+    "why": [
+      "That isolates temperature at another supply against B.",
+      "Process also changes.",
+      "That repeats A.",
+      "Only temperature differs from A."
+    ],
+    "fix": "Pair the new measurement with A using identical load and slew.",
+    "proof": "Complete the two-by-two grid to check supply interaction.",
+    "trap": "A two-variable contrast cannot isolate one variable.",
+    "follow": [
+      [
+        "Observed combined change?",
+        "18 ps."
+      ],
+      [
+        "Why measure both supplies?",
+        "Temperature sensitivity can vary."
+      ],
+      [
+        "Which corner stays fixed?",
+        "TT."
+      ]
+    ]
+  },
+  {
+    "title": "The slowest edge hides in a mixed corner",
+    "sub": "Corners and temperature",
+    "brief": "The release covers four corner combinations and limits each transition to 60 ps.",
+    "files": [
+      {
+        "name": "delay.csv",
+        "text": "corner,rise,fall ps\nTT,42,41\nSS,55,54\nFS,65,32\nSF,34,58"
+      },
+      {
+        "name": "report.txt",
+        "text": "only SS reviewed\npass both edges"
+      }
+    ],
+    "question": "Which result overturns the verdict?",
+    "choices": [
+      "SS fall",
+      "FS rise",
+      "SF fall",
+      "TT rise"
+    ],
+    "correct": 1,
+    "why": [
+      "54 is inside the limit.",
+      "65 exceeds sixty.",
+      "58 still passes.",
+      "42 leaves substantial margin."
+    ],
+    "fix": "Evaluate both edges at every required corner.",
+    "proof": "Flag only FS rise and report worst fall as SF at 58 ps.",
+    "trap": "A slow-slow label cannot establish every worst case.",
+    "follow": [
+      [
+        "Rise miss?",
+        "Five picoseconds."
+      ],
+      [
+        "Fall margin?",
+        "Two picoseconds."
+      ],
+      [
+        "Average edges?",
+        "Each has an independent limit."
+      ]
+    ]
+  },
+  {
+    "title": "Current sign flips at the probe",
+    "sub": "SPICE model validation",
+    "brief": "The model appears to predict negative current throughout an NMOS sweep.",
+    "files": [
+      {
+        "name": "fixture.txt",
+        "text": "drain fed only by source Vd\npositive source terminal at drain"
+      },
+      {
+        "name": "readback.txt",
+        "text": "I(Vd) entering positive terminal -80 uA\ndevice drain current inward +80 uA"
+      }
+    ],
+    "question": "Which comparison is consistent with KCL?",
+    "choices": [
+      "Compare signed readings directly",
+      "Double source current",
+      "Compare minus I(Vd) to device current",
+      "Reverse drain voltage"
+    ],
+    "correct": 2,
+    "why": [
+      "Their reference directions differ.",
+      "There is only one device branch.",
+      "The two inward references oppose at the node.",
+      "That changes the operating point."
+    ],
+    "fix": "Define one current orientation across both data sources.",
+    "proof": "Check signed branch sum near zero through the sweep.",
+    "trap": "Taking absolute values can hide genuine reverse conduction.",
+    "follow": [
+      [
+        "What if a load is added?",
+        "Include that branch in KCL."
+      ],
+      [
+        "Which node matters?",
+        "The common drain node."
+      ],
+      [
+        "Why retain signed data?",
+        "Preserve direction changes."
+      ]
+    ]
+  },
+  {
+    "title": "A narrow pulse disappears",
+    "sub": "SPICE model validation",
+    "brief": "A validation script compares waveform peaks from uniformly sampled exports.",
+    "files": [
+      {
+        "name": "solver.log",
+        "text": "internal peak 1.2 V at 5 ns\npulse above 1 V from 4.8 to 5.2 ns"
+      },
+      {
+        "name": "export.csv",
+        "text": "time ns,V\n4,0\n6,0\nreported max 0"
+      }
+    ],
+    "question": "Which stage loses the peak?",
+    "choices": [
+      "Solver misses the event",
+      "Output sampling",
+      "Wrong amplitude unit",
+      "Missing stimulus"
+    ],
+    "correct": 1,
+    "why": [
+      "Its internal trace records the peak.",
+      "Neither saved point falls inside the pulse.",
+      "Both files use volts.",
+      "The internal response proves an event."
+    ],
+    "fix": "Save internal points near the pulse or refine export spacing.",
+    "proof": "Compare saved peak and pulse width against the internal trace under further refinement.",
+    "trap": "Internal step control and exported spacing can differ.",
+    "follow": [
+      [
+        "Would linear interpolation help here?",
+        "Two zeros cannot recover the peak."
+      ],
+      [
+        "Another metric?",
+        "Pulse area."
+      ],
+      [
+        "Why inspect timestamps?",
+        "Sampling phase matters."
+      ]
+    ]
+  },
+  {
+    "title": "A convincing fit outside its domain",
+    "sub": "SPICE model validation",
+    "brief": "A team wants a validated prediction for a 90 nm device.",
+    "files": [
+      {
+        "name": "scope.txt",
+        "text": "qualified channel lengths 120 to 500 nm\nbias within approved range"
+      },
+      {
+        "name": "results.txt",
+        "text": "120 nm measured vs predicted error 1 percent\n90 nm simulation converges\n90 nm measurements absent"
+      }
+    ],
+    "question": "What conclusion is justified?",
+    "choices": [
+      "90 nm error is one percent",
+      "Convergence validates accuracy",
+      "90 nm remains unvalidated",
+      "Bias alone qualifies the point"
+    ],
+    "correct": 2,
+    "why": [
+      "That figure belongs to 120 nm.",
+      "It establishes a numerical solution.",
+      "It lies outside the characterized interval.",
+      "Length is independently constrained."
+    ],
+    "fix": "Use an in-range device or obtain supported short-device characterization.",
+    "proof": "Compare independent 90 nm data against declared tolerances before extending scope.",
+    "trap": "A smooth extrapolation offers no measured error bound.",
+    "follow": [
+      [
+        "What to flag automatically?",
+        "Out-of-range geometries."
+      ],
+      [
+        "Can the result guide exploration?",
+        "Label it explicitly as extrapolated."
+      ],
+      [
+        "Who approves scope changes?",
+        "The model qualification owner."
+      ]
+    ]
+  },
+  {
+    "title": "The outer units read high",
+    "sub": "Matching",
+    "brief": "Equal unit resistors sit in one row. Only exposed ends receive a fixed process shift.",
+    "files": [
+      {
+        "name": "layout.txt",
+        "text": "sequence A B B A\nno dummies"
+      },
+      {
+        "name": "model.txt",
+        "text": "each exposed end unit +2 ohm\ninterior shift zero\ncompare group means"
+      }
+    ],
+    "question": "Which correction equalizes exposure?",
+    "choices": [
+      "Add matched end dummies",
+      "Swap A and B",
+      "Keep equal counts",
+      "Reverse the row"
+    ],
+    "correct": 0,
+    "why": [
+      "Both active groups become interior.",
+      "That reverses the error.",
+      "Counts already match.",
+      "The row is symmetric."
+    ],
+    "fix": "Place legal dummy units at both ends using the required termination.",
+    "proof": "Confirm all active units have neighbors on both sides and recompute group means.",
+    "trap": "A common centroid alone cannot remove edge effects.",
+    "follow": [
+      [
+        "Original mean difference?",
+        "A exceeds B by two ohms."
+      ],
+      [
+        "Why check connections?",
+        "Dummies must avoid unintended loading."
+      ],
+      [
+        "Other boundary to inspect?",
+        "Adjacent rows."
+      ]
+    ]
+  },
+  {
+    "title": "Equal centers, unequal curvature",
+    "sub": "Matching",
+    "brief": "A symmetric array sits in a quadratic temperature field.",
+    "files": [
+      {
+        "name": "positions.txt",
+        "text": "A x = -3,+3\nB x = -1,+1"
+      },
+      {
+        "name": "field.txt",
+        "text": "unit shift = 2x² ppm\ncompare group means"
+      }
+    ],
+    "question": "What residual remains in A minus B?",
+    "choices": [
+      "0 ppm",
+      "8 ppm",
+      "32 ppm",
+      "16 ppm"
+    ],
+    "correct": 3,
+    "why": [
+      "Equal centers cancel the linear term but leave different mean squared positions.",
+      "That omits the coefficient of two.",
+      "That compares sums instead of means.",
+      "Mean shifts are eighteen and two."
+    ],
+    "fix": "Redistribute units to equalize mean squared position as well as center.",
+    "proof": "Test linear and quadratic fields separately on the revised placement.",
+    "trap": "Symmetry around zero does not equalize distance from zero.",
+    "follow": [
+      [
+        "Linear residual here?",
+        "Zero."
+      ],
+      [
+        "What about vertical curvature?",
+        "Check the y moments too."
+      ],
+      [
+        "Does this remove random mismatch?",
+        "Random variation remains."
+      ]
+    ]
+  },
+  {
+    "title": "The mirror changes after routing",
+    "sub": "Matching",
+    "brief": "Two identical NMOS mirror devices share a gate and have separate source returns.",
+    "files": [
+      {
+        "name": "extracted.txt",
+        "text": "A source path 2 ohm\nB source path 12 ohm"
+      },
+      {
+        "name": "bias.txt",
+        "text": "estimate both currents at 100 uA\nreturns meet at ideal ground"
+      }
+    ],
+    "question": "What first-order imbalance appears?",
+    "choices": [
+      "A loses 1 mV",
+      "Identical VGS",
+      "B loses 1 mV of VGS relative to A",
+      "B gains 1.2 mV"
+    ],
+    "correct": 2,
+    "why": [
+      "Its path has less resistance.",
+      "The gate is shared but sources differ.",
+      "Ten extra ohms raise its source by one millivolt.",
+      "Its absolute source rise reduces VGS."
+    ],
+    "fix": "Balance source routing and contact resistance.",
+    "proof": "Compare source voltages and current ratio after re-extraction.",
+    "trap": "Matched devices can acquire unequal external degeneration.",
+    "follow": [
+      [
+        "Why first order?",
+        "Actual currents respond to VGS."
+      ],
+      [
+        "Which simulation isolates routing?",
+        "Compare ideal and extracted returns."
+      ],
+      [
+        "Check what else?",
+        "Drain and body biases."
+      ]
+    ]
+  },
+  {
+    "title": "The average passes but the pulse fails",
+    "sub": "Electromigration",
+    "brief": "A fictional line rule limits both average and RMS current over one period.",
+    "files": [
+      {
+        "name": "wave.txt",
+        "text": "8 mA for 25 percent\nzero otherwise"
+      },
+      {
+        "name": "limits.txt",
+        "text": "average <= 3 mA\nRMS <= 3.5 mA"
+      }
+    ],
+    "question": "Which check fails?",
+    "choices": [
+      "Average only",
+      "RMS only",
+      "Both limits",
+      "Neither limit"
+    ],
+    "correct": 1,
+    "why": [
+      "Two is below three.",
+      "RMS is four and average is two.",
+      "The average passes.",
+      "Four exceeds 3.5."
+    ],
+    "fix": "Resize or redistribute current using the applicable RMS and average limits.",
+    "proof": "Recompute both metrics over a full worst-case period.",
+    "trap": "Duty scales mean directly and RMS by its square root for this pulse.",
+    "follow": [
+      [
+        "Peak value?",
+        "Eight mA."
+      ],
+      [
+        "RMS margin?",
+        "Minus 0.5 mA."
+      ],
+      [
+        "Can you infer peak compliance?",
+        "No peak rule was supplied."
+      ]
+    ]
+  },
+  {
+    "title": "A neck in the power strap",
+    "sub": "Electromigration",
+    "brief": "A DC rail narrows at a block boundary with no branch.",
+    "files": [
+      {
+        "name": "route.txt",
+        "text": "trunk 5 um wide\nneck 2 um wide\ncurrent 3 mA"
+      },
+      {
+        "name": "rule.txt",
+        "text": "maximum 1 mA per um of drawn width\nDC limit applies to each segment"
+      }
+    ],
+    "question": "Where does the violation occur?",
+    "choices": [
+      "Trunk only",
+      "Both sections",
+      "Neither section",
+      "Neck only"
+    ],
+    "correct": 3,
+    "why": [
+      "Its larger width lowers density.",
+      "The trunk passes.",
+      "The local neck sets the maximum.",
+      "The neck carries 1.5 mA/um and the trunk carries 0.6 mA/um."
+    ],
+    "fix": "Widen the neck to at least 3 um under this rule and check transitions.",
+    "proof": "Re-extract segment widths and currents and inspect local maxima.",
+    "trap": "Average route width can conceal a bottleneck.",
+    "follow": [
+      [
+        "Why same current?",
+        "No intervening branch."
+      ],
+      [
+        "Does length enter this rule?",
+        "Only width and current appear."
+      ],
+      [
+        "Other features to review?",
+        "Vias and corners."
+      ]
+    ]
+  },
+  {
+    "title": "The wrong temperature row",
+    "sub": "Electromigration",
+    "brief": "A strap passes the cool table but runs inside a hot block.",
+    "files": [
+      {
+        "name": "table.txt",
+        "text": "at 80 C limit 2 mA/um\nat 120 C limit 1 mA/um\nuse local metal temperature"
+      },
+      {
+        "name": "run.txt",
+        "text": "ambient 80 C\nmetal 120 C\ndensity 1.4 mA/um"
+      }
+    ],
+    "question": "What verdict follows?",
+    "choices": [
+      "Fail against the hot row",
+      "Pass against ambient",
+      "Pass against the average row",
+      "No applicable row"
+    ],
+    "correct": 0,
+    "why": [
+      "1.4 exceeds the local limit of one.",
+      "Ambient is not the specified input.",
+      "The rule specifies actual metal temperature.",
+      "120 C is listed."
+    ],
+    "fix": "Feed local temperatures into the rule check and reduce density.",
+    "proof": "Repeat thermal and current analysis after resizing.",
+    "trap": "Ambient temperature can understate local stress.",
+    "follow": [
+      [
+        "Overage?",
+        "Forty percent."
+      ],
+      [
+        "Why repeat thermal analysis?",
+        "Geometry changes heating."
+      ],
+      [
+        "Outside the table?",
+        "Request applicable limits."
+      ]
+    ]
+  },
+  {
+    "title": "The return path steals margin",
+    "sub": "IR drop",
+    "brief": "A cell needs 0.94 V across its local supply pins.",
+    "files": [
+      {
+        "name": "source.txt",
+        "text": "ideal supply 1.00 V\nideal return 0 V"
+      },
+      {
+        "name": "local.txt",
+        "text": "VDD 0.96 V\nVSS 0.03 V"
+      }
+    ],
+    "question": "What voltage does the cell receive?",
+    "choices": [
+      "0.96 V",
+      "0.99 V",
+      "0.97 V",
+      "0.93 V"
+    ],
+    "correct": 3,
+    "why": [
+      "That ignores ground rise.",
+      "That adds the rise.",
+      "That ignores supply loss.",
+      "Subtract local return from local supply."
+    ],
+    "fix": "Include both rails and strengthen the limiting paths.",
+    "proof": "Recompute the local pin difference and confirm at least 0.94 V.",
+    "trap": "A passing VDD-only report can hide inadequate cell voltage.",
+    "follow": [
+      [
+        "Total loss?",
+        "70 mV."
+      ],
+      [
+        "Shortfall?",
+        "10 mV."
+      ],
+      [
+        "Which nodes to probe?",
+        "Both pins of the same cell."
+      ]
+    ]
+  },
+  {
+    "title": "A neighbor pulls down the reference",
+    "sub": "IR drop",
+    "brief": "Two constant-current loads share one feeder before splitting into ideal branches.",
+    "files": [
+      {
+        "name": "grid.txt",
+        "text": "ideal source 1 V\nshared resistance 2 ohm\nideal return"
+      },
+      {
+        "name": "loads.txt",
+        "text": "reference fixed 5 mA\nneighbor changes 0 to 15 mA"
+      }
+    ],
+    "question": "How much additional drop reaches the reference?",
+    "choices": [
+      "10 mV",
+      "30 mV",
+      "40 mV",
+      "0 mV"
+    ],
+    "correct": 1,
+    "why": [
+      "That was the initial loss.",
+      "The extra 15 mA crosses two ohms.",
+      "That is the final total loss.",
+      "Both branches share upstream resistance."
+    ],
+    "fix": "Lower shared resistance or provide a separate feed.",
+    "proof": "Toggle only the neighbor and compare reference voltage before and after rerouting.",
+    "trap": "A constant local load can see variable supply voltage.",
+    "follow": [
+      [
+        "Final voltage?",
+        "0.96 V."
+      ],
+      [
+        "Initial voltage?",
+        "0.99 V."
+      ],
+      [
+        "Why ideal returns?",
+        "Isolate supply coupling."
+      ]
+    ]
+  },
+  {
+    "title": "The ideal source hides the package",
+    "sub": "IR drop",
+    "brief": "A static grid report predicts zero loss to the die pad although the package is resistive.",
+    "files": [
+      {
+        "name": "boundary.txt",
+        "text": "board source 1 V\npackage 0.5 ohm\ndie load 100 mA"
+      },
+      {
+        "name": "solver.log",
+        "text": "ideal 1 V applied directly at pad\npackage excluded"
+      }
+    ],
+    "question": "What extra loss belongs in the board-to-pad budget?",
+    "choices": [
+      "50 mV",
+      "0 mV",
+      "500 mV",
+      "5 mV"
+    ],
+    "correct": 0,
+    "why": [
+      "0.1 A times 0.5 ohm equals 0.05 V.",
+      "The ideal pad constraint hides the package.",
+      "That assumes one ampere.",
+      "That assumes only ten milliamperes."
+    ],
+    "fix": "Place the ideal boundary at the board and include package resistance once.",
+    "proof": "Confirm pad voltage of 0.95 V at load and 1 V unloaded.",
+    "trap": "A prescribed pad voltage fixes the answer at that node.",
+    "follow": [
+      [
+        "Alternative boundary?",
+        "Use a separately calculated loaded pad voltage."
+      ],
+      [
+        "What to avoid?",
+        "Counting the package drop twice."
+      ],
+      [
+        "Dynamic limitation?",
+        "Static resistance omits inductive transients."
+      ]
+    ]
+  }
+]

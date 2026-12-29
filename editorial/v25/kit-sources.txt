@@ -1,0 +1,15 @@
+https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_04_1.html
+https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_03.html
+https://www.klayout.de/staging/doc-qt5/about/technology_manager.html
+https://www.klayout.de/staging/doc/code/class_PCellDeclaration.html
+https://www.klayout.de/doc-qt5/about/layer_mapping.html
+https://www.klayout.de/doc/code/class_Layout.html
+https://xschem.sourceforge.io/stefan/xschem_man/tutorial_use_existing_subckt.html
+https://skywater-pdk.readthedocs.io/en/main/rules/device-details.html
+https://community.cadence.com/cadence_technology_forums/f/custom-ic-design/27340/how-to-tell-netlister-to-stop-at-a-particular-cell-during-schematic-netlisting/1327297
+https://ngspice.sourceforge.io/docs/ngspice-46-manual.pdf#page=59
+https://ngspice.sourceforge.io/docs/ngspice-46-manual.pdf#page=48
+https://openroad.readthedocs.io/en/latest/main/openroad/README.html
+https://openroad.readthedocs.io/en/latest/main/openroad/drt/README.html
+https://www.klayout.de/staging/doc/code/class_LoadLayoutOptions%2B%2BCellConflictResolution.html
+https://klayout.de/doc-qt5/manual/diff.html

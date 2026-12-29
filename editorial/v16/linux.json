@@ -1,0 +1,6129 @@
+[
+  {
+    "lang": "Linux",
+    "title": "First failing stage",
+    "brief": "Each line gives severity, stage and a one-word diagnostic. Print the stage of the earliest ERROR regardless of case. Ignore other severities.",
+    "starter": "grep -i 'ERROR' run.log | head -n 1 | cut -d ' ' -f 2",
+    "solution": "grep -i '^ERROR ' run.log | head -n 1 | cut -d ' ' -f 2",
+    "tests": [
+      {
+        "input": [
+          "WARN place overlap",
+          "ERRORS place many",
+          "WARN place overlap",
+          "error sta slack",
+          "WARN route open",
+          "ERROR place short",
+          "ERROR route skew",
+          "ERROR route short",
+          "WARN place overlap",
+          "ERROR place short",
+          "WARN place overlap",
+          "ERROR place short"
+        ],
+        "expected": "sta"
+      },
+      {
+        "input": [
+          "INFO pwr ERROR",
+          "INFO pwr ERROR",
+          "INFO pwr ERROR"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "ERROR route short"
+        ],
+        "expected": "route"
+      },
+      {
+        "input": [
+          "INFO sta clean",
+          "INFO sta clean"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "ERROR cts skew",
+          "ERROR cts skew",
+          "ERROR sta slew",
+          "TRACE cts skew"
+        ],
+        "expected": "cts"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "What can a timestamp change?",
+    "hint": "The first field becomes a timestamp, so the severity anchor needs to move.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Scan records until the severity field matches, then stop."
+  },
+  {
+    "lang": "Linux",
+    "title": "Route diagnostic bursts",
+    "brief": "Each line gives severity, stage and a one-word diagnostic. For route only, print diagnostics in arrival order. Collapse consecutive equal diagnostics even when severity changes.",
+    "starter": "grep ' route ' run.log | uniq | cut -d ' ' -f 3",
+    "solution": "grep ' route ' run.log | cut -d ' ' -f 3 | uniq",
+    "tests": [
+      {
+        "input": [
+          "ERROR route open",
+          "ERROR route open",
+          "ERROR route open",
+          "INFO sta clean",
+          "FATAL route short",
+          "WARN route open",
+          "ERROR route open"
+        ],
+        "expected": "open\nshort\nopen"
+      },
+      {
+        "input": [
+          "Error route skew",
+          "ERROR route skew",
+          "WARN route open",
+          "ERROR route skew",
+          "ERROR route short",
+          "Error route skew"
+        ],
+        "expected": "skew\nopen\nskew\nshort\nskew"
+      },
+      {
+        "input": [
+          "ERROR route short"
+        ],
+        "expected": "short"
+      },
+      {
+        "input": [
+          "WARN cts skew",
+          "ERRORS place many"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "ERROR route short",
+          "WARN route open",
+          "ERROR route short",
+          "ERROR route skew"
+        ],
+        "expected": "short\nopen\nshort\nskew"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Why project before grouping?",
+    "hint": "Two adjacent records with different severity can describe one diagnostic burst.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Track the previous route diagnostic in a streaming parser."
+  },
+  {
+    "lang": "Linux",
+    "title": "Recurring warning categories",
+    "brief": "Each line gives severity, stage and a one-word diagnostic. List diagnostic names that occur at least twice under WARN, once each in ascending order.",
+    "starter": "grep '^WARN ' run.log | cut -d ' ' -f 3 | uniq -d",
+    "solution": "grep '^WARN ' run.log | cut -d ' ' -f 3 | sort | uniq -d",
+    "tests": [
+      {
+        "input": [
+          "ERROR sta slack",
+          "WARN place overlap",
+          "ERROR route open",
+          "WARN route open",
+          "error sta slack",
+          "WARN place overlap",
+          "WARN cts skew",
+          "WARN route open",
+          "ERROR route open",
+          "ERROR cts skew",
+          "ERROR cts skew"
+        ],
+        "expected": "open\noverlap"
+      },
+      {
+        "input": [
+          "ERROR route short",
+          "WARN route short",
+          "WARN cts skew",
+          "WARN cts skew",
+          "WARN route short"
+        ],
+        "expected": "short\nskew"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "ERRORS place many",
+          "ERROR sta slack"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "WARN place overlap",
+          "WARN place overlap",
+          "WARN place overlap",
+          "WARN place overlap"
+        ],
+        "expected": "overlap"
+      },
+      {
+        "input": [
+          "WARN route open",
+          "WARN route open",
+          "WARN route open"
+        ],
+        "expected": "open"
+      }
+    ],
+    "probe": "Why does sorting help here?",
+    "hint": "It places every occurrence of the same diagnostic into a single run.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Count by diagnostic, then sort keys whose count exceeds one."
+  },
+  {
+    "lang": "Linux",
+    "title": "Tail of the incident log",
+    "brief": "Each line gives severity, stage and a one-word diagnostic. Remove INFO and TRACE records and return the final three remaining full lines in file order.",
+    "starter": "tail -n 3 run.log | grep -v '^INFO ' | grep -v '^TRACE '",
+    "solution": "grep -v '^INFO ' run.log | grep -v '^TRACE ' | tail -n 3",
+    "tests": [
+      {
+        "input": [
+          "ERROR sta slack",
+          "ERROR sta slack",
+          "WARN route short",
+          "TRACE cts skew",
+          "ERROR route skew",
+          "INFO sta clean",
+          "WARN place overlap"
+        ],
+        "expected": "WARN route short\nERROR route skew\nWARN place overlap"
+      },
+      {
+        "input": [
+          "Error route skew",
+          "INFO pwr ERROR",
+          "WARN route open",
+          "Error route skew"
+        ],
+        "expected": "Error route skew\nWARN route open\nError route skew"
+      },
+      {
+        "input": [
+          "ERROR route short"
+        ],
+        "expected": "ERROR route short"
+      },
+      {
+        "input": [
+          "INFO pwr ERROR",
+          "TRACE cts skew"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "ERROR place short",
+          "FATAL route short",
+          "Error route skew",
+          "ERRORS place many"
+        ],
+        "expected": "FATAL route short\nError route skew\nERRORS place many"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Does a filtered tail stop early?",
+    "hint": "The final match may be at EOF. Keep a rolling window of qualifying lines.",
+    "complexity": "O(N) time for N bounded rows. A streaming tail retains only its fixed window.",
+    "alternative": "Use a three-slot circular buffer for retained records."
+  },
+  {
+    "lang": "Linux",
+    "title": "Stages reporting shorts",
+    "brief": "Each line gives severity, stage and a one-word diagnostic. For lines ending in the word short, count distinct stages across all severities.",
+    "starter": "grep ' short$' run.log | sort -u | cut -d ' ' -f 2 | wc -l",
+    "solution": "grep ' short$' run.log | cut -d ' ' -f 2 | sort -u | wc -l",
+    "tests": [
+      {
+        "input": [
+          "FATAL route short",
+          "ERROR route skew",
+          "ERROR cts skew",
+          "ERROR place short",
+          "ERROR cts skew",
+          "WARN route short",
+          "FATAL route short",
+          "FATAL route short"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "ERROR route short",
+          "WARN route short",
+          "WARN route short"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "ERROR route short"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "error sta slack",
+          "ERRORS place many"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "error sta slack",
+          "error sta slack",
+          "INFO sta clean",
+          "error sta slack"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "What identifies a stage here?",
+    "hint": "The second field is the complete key. Severity does not distinguish stages.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Insert stage names into a set and return its size."
+  },
+  {
+    "lang": "Linux",
+    "title": "Startup error budget",
+    "brief": "Each line gives severity, stage and a one-word diagnostic. In the first five lines only, count exact uppercase ERROR records.",
+    "starter": "grep '^ERROR ' run.log | head -n 5 | wc -l",
+    "solution": "head -n 5 run.log | grep '^ERROR ' | wc -l",
+    "tests": [
+      {
+        "input": [
+          "ERRORS place many",
+          "WARN route open",
+          "ERROR sta slew",
+          "ERROR sta slew",
+          "ERROR place short",
+          "ERROR cts skew",
+          "ERROR sta slew",
+          "ERROR place short"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [
+          "ERROR cts skew",
+          "ERROR route open",
+          "WARN route open",
+          "WARN route open",
+          "WARN place overlap",
+          "ERROR sta slew"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "ERROR route short"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "Error route skew",
+          "error sta slack"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "ERROR place short",
+          "ERROR route short",
+          "ERROR cts skew",
+          "ERROR sta slew"
+        ],
+        "expected": "4"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "Why limit the input first?",
+    "hint": "The budget applies to positions in the original log, including non-errors.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Check the line number before testing severity in a reader."
+  },
+  {
+    "lang": "Linux",
+    "title": "Oldest warning in the final burst",
+    "brief": "Each line gives severity, stage and a one-word diagnostic. From the last three WARN lines, return the oldest full line available.",
+    "starter": "grep '^WARN ' run.log | head -n 3 | tail -n 1",
+    "solution": "grep '^WARN ' run.log | tail -n 3 | head -n 1",
+    "tests": [
+      {
+        "input": [
+          "ERROR route open",
+          "ERROR sta slew",
+          "WARN route short",
+          "WARN cts skew",
+          "ERROR place short",
+          "WARN route short",
+          "WARN cts skew",
+          "WARN cts skew",
+          "ERROR route open",
+          "ERROR sta slack",
+          "WARN route short"
+        ],
+        "expected": "WARN cts skew"
+      },
+      {
+        "input": [
+          "WARN place overlap",
+          "WARN place overlap",
+          "Error route skew",
+          "WARN route short",
+          "WARN place overlap",
+          "ERROR sta slew"
+        ],
+        "expected": "WARN place overlap"
+      },
+      {
+        "input": [
+          "WARN route open"
+        ],
+        "expected": "WARN route open"
+      },
+      {
+        "input": [
+          "ERROR route open",
+          "error sta slack"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "WARN route short",
+          "FATAL route short",
+          "INFO sta clean",
+          "ERROR cts skew"
+        ],
+        "expected": "WARN route short"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "What happens with two warnings?",
+    "hint": "Both fit in the window. Its first entry is the earlier one.",
+    "complexity": "O(N) time for N bounded rows. A streaming tail retains only its fixed window.",
+    "alternative": "Keep a bounded queue and emit its front at EOF."
+  },
+  {
+    "lang": "Linux",
+    "title": "Adjacent error retries",
+    "brief": "Each line gives severity, stage and a one-word diagnostic. Among exact ERROR lines, print each run of identical full records of length two or more once. Preserve run order.",
+    "starter": "grep '^ERROR ' run.log | sort | uniq -d",
+    "solution": "grep '^ERROR ' run.log | uniq -d",
+    "tests": [
+      {
+        "input": [
+          "Error route skew",
+          "ERROR cts skew",
+          "ERROR cts skew",
+          "ERROR cts skew",
+          "WARN cts skew",
+          "ERROR place short",
+          "WARN place overlap",
+          "Error route skew",
+          "ERROR cts skew",
+          "INFO pwr ERROR",
+          "ERROR cts skew"
+        ],
+        "expected": "ERROR cts skew\nERROR cts skew"
+      },
+      {
+        "input": [
+          "ERROR route skew",
+          "ERROR cts skew",
+          "ERROR route skew"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "ERROR sta slew",
+          "ERROR sta slew"
+        ],
+        "expected": "ERROR sta slew"
+      },
+      {
+        "input": [
+          "FATAL route short",
+          "INFO pwr ERROR"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "error sta slack",
+          "ERROR route short",
+          "ERROR route short",
+          "Error route skew"
+        ],
+        "expected": "ERROR route short"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Can a record appear twice in the answer?",
+    "hint": "Yes. A different ERROR record can separate two repeated runs.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Emit a record when its current run length reaches two."
+  },
+  {
+    "lang": "Linux",
+    "title": "Worst setup slack",
+    "brief": "Fields are check type, endpoint and signed integer slack in ps. Print the smallest SETUP slack. Include zero and passing samples.",
+    "starter": "grep '^SETUP ' run.log | cut -d ' ' -f 3 | sort | head -n 1",
+    "solution": "grep '^SETUP ' run.log | cut -d ' ' -f 3 | sort -n | head -n 1",
+    "tests": [
+      {
+        "input": [
+          "SETUP u8 20",
+          "SETUP u4 8",
+          "SETUP u4 8",
+          "HOLD u2 -100",
+          "SETUP u8 20",
+          "SETUP u7 7",
+          "HOLD u3 9"
+        ],
+        "expected": "7"
+      },
+      {
+        "input": [
+          "SETUP u4 8",
+          "SETUP u4 8",
+          "SETUP u8 20"
+        ],
+        "expected": "8"
+      },
+      {
+        "input": [
+          "SETUP u2 -8"
+        ],
+        "expected": "-8"
+      },
+      {
+        "input": [
+          "HOLD u2 -15",
+          "HOLD u8 100"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "HOLD u8 100",
+          "SETUP u8 20",
+          "HOLD u2 -15",
+          "SETUP u8 20"
+        ],
+        "expected": "20"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Why is lexical order unsafe?",
+    "hint": "Text order puts -12 before -100. Numeric order correctly identifies -100 as worse.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Keep the minimum as a single signed integer while scanning."
+  },
+  {
+    "lang": "Linux",
+    "title": "Hold violation list",
+    "brief": "Fields are check type, endpoint and signed integer slack in ps. Print all negative HOLD slacks from most severe to least severe. Preserve ties.",
+    "starter": "grep '^HOLD ' run.log | cut -d ' ' -f 3 | grep '^-' | sort -nu",
+    "solution": "grep '^HOLD ' run.log | cut -d ' ' -f 3 | grep '^-' | sort -n",
+    "tests": [
+      {
+        "input": [
+          "HOLD u1 -8",
+          "HOLD u8 -4",
+          "HOLD u2 -15",
+          "SETUP u2 7",
+          "SETUP u7 7",
+          "SETUP u2 -8",
+          "HOLD u9 0",
+          "HOLD u9 0",
+          "HOLD u2 -15"
+        ],
+        "expected": "-15\n-15\n-8\n-4"
+      },
+      {
+        "input": [
+          "HOLD u8 -4",
+          "HOLD u8 -4",
+          "HOLD u8 -4",
+          "HOLD u8 -4",
+          "HOLD u8 -4"
+        ],
+        "expected": "-4\n-4\n-4\n-4\n-4"
+      },
+      {
+        "input": [
+          "HOLD u2 -15"
+        ],
+        "expected": "-15"
+      },
+      {
+        "input": [
+          "SETUP u2 -12",
+          "SETUP u7 -100"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "HOLD u1 -8",
+          "HOLD u1 -8",
+          "HOLD u2 -15",
+          "HOLD u1 -8"
+        ],
+        "expected": "-15\n-8\n-8\n-8"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Why keep ties?",
+    "hint": "Two distinct failing paths can have the same rounded slack.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Filter signed values below zero and sort the resulting array."
+  },
+  {
+    "lang": "Linux",
+    "title": "Setup margin ladder",
+    "brief": "Fields are check type, endpoint and signed integer slack in ps. Print up to three distinct nonnegative SETUP slacks, smallest first.",
+    "starter": "grep '^SETUP ' run.log | cut -d ' ' -f 3 | grep -v '^-' | sort -n | head -n 3",
+    "solution": "grep '^SETUP ' run.log | cut -d ' ' -f 3 | grep -v '^-' | sort -nu | head -n 3",
+    "tests": [
+      {
+        "input": [
+          "SETUP u6 -8",
+          "SETUP u6 -8",
+          "HOLD u2 -100",
+          "SETUP u3 0",
+          "SETUP u3 0",
+          "SETUP u4 8",
+          "SETUP u4 8",
+          "SETUP u7 7",
+          "SETUP u2 7",
+          "SETUP u6 -8",
+          "SETUP u8 20"
+        ],
+        "expected": "0\n7\n8"
+      },
+      {
+        "input": [
+          "HOLD u8 100",
+          "SETUP u2 7",
+          "SETUP u2 7",
+          "SETUP u2 7"
+        ],
+        "expected": "7"
+      },
+      {
+        "input": [
+          "SETUP u4 8"
+        ],
+        "expected": "8"
+      },
+      {
+        "input": [
+          "HOLD u3 9",
+          "HOLD u9 0"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "SETUP u8 20",
+          "SETUP u8 20",
+          "SETUP u8 20",
+          "SETUP u3 0"
+        ],
+        "expected": "0\n20"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Does zero pass this margin filter?",
+    "hint": "Zero meets a nonnegative threshold exactly. It must survive the sign filter.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Keep the three smallest distinct eligible integers in a sorted buffer."
+  },
+  {
+    "lang": "Linux",
+    "title": "Shared slack bins",
+    "brief": "Fields are check type, endpoint and signed integer slack in ps. Across both checks, print repeated slack values once each, from largest to smallest.",
+    "starter": "cut -d ' ' -f 3 run.log | sort -r | uniq -d",
+    "solution": "cut -d ' ' -f 3 run.log | sort -nr | uniq -d",
+    "tests": [
+      {
+        "input": [
+          "SETUP u8 20",
+          "SETUP u2 7",
+          "SETUP u2 -8",
+          "HOLD u8 -4",
+          "HOLD u8 -4",
+          "HOLD u1 -8",
+          "HOLD u8 -4"
+        ],
+        "expected": "-4\n-8"
+      },
+      {
+        "input": [
+          "SETUP u4 8",
+          "HOLD u2 -15",
+          "HOLD u2 -15",
+          "HOLD u8 -4",
+          "HOLD u3 9",
+          "HOLD u8 -4",
+          "SETUP u4 8",
+          "HOLD u3 9",
+          "SETUP u6 -8",
+          "SETUP u6 -8"
+        ],
+        "expected": "9\n8\n-4\n-8\n-15"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "HOLD u9 0",
+          "HOLD u9 0"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "SETUP u2 -12",
+          "SETUP u2 -12",
+          "HOLD u1 -8",
+          "SETUP u2 -8"
+        ],
+        "expected": "-8\n-12"
+      },
+      {
+        "input": [
+          "HOLD u2 -15",
+          "HOLD u2 -15"
+        ],
+        "expected": "-15"
+      }
+    ],
+    "probe": "Could identical printed values hide different delays?",
+    "hint": "A report can round distinct values into one integer bin. Use full precision if available.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Accumulate a frequency table and sort repeated numeric keys descending."
+  },
+  {
+    "lang": "Linux",
+    "title": "Zero slack endpoints",
+    "brief": "Fields are check type, endpoint and signed integer slack in ps. List distinct endpoint names with slack exactly zero in descending name order.",
+    "starter": "grep -i '0$' run.log | cut -d ' ' -f 2 | sort -ru",
+    "solution": "grep ' 0$' run.log | cut -d ' ' -f 2 | sort -ru",
+    "tests": [
+      {
+        "input": [
+          "HOLD u2 -15",
+          "HOLD u9 0",
+          "HOLD u2 -15",
+          "SETUP u3 0",
+          "HOLD u8 -4",
+          "HOLD u9 0",
+          "SETUP u8 20"
+        ],
+        "expected": "u9\nu3"
+      },
+      {
+        "input": [
+          "SETUP u8 20",
+          "SETUP u8 20"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "HOLD u9 0"
+        ],
+        "expected": "u9"
+      },
+      {
+        "input": [
+          "HOLD u8 100",
+          "SETUP u7 -100"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "SETUP u8 20",
+          "HOLD u3 9",
+          "HOLD u3 9",
+          "SETUP u3 0",
+          "HOLD u3 9"
+        ],
+        "expected": "u3"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Why include the space?",
+    "hint": "A suffix of 0 would also accept 20 or -100. The separator bounds the value.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Test the parsed slack for equality before collecting endpoint names."
+  },
+  {
+    "lang": "Linux",
+    "title": "Worst recent hold sample",
+    "brief": "Fields are check type, endpoint and signed integer slack in ps. Use only the last four HOLD records. Print their minimum slack.",
+    "starter": "tail -n 4 run.log | grep '^HOLD ' | cut -d ' ' -f 3 | sort -n | head -n 1",
+    "solution": "grep '^HOLD ' run.log | tail -n 4 | cut -d ' ' -f 3 | sort -n | head -n 1",
+    "tests": [
+      {
+        "input": [
+          "SETUP u6 -8",
+          "HOLD u8 -4",
+          "HOLD u2 -15",
+          "SETUP u6 -8",
+          "SETUP u6 -8",
+          "HOLD u8 100",
+          "SETUP u4 8"
+        ],
+        "expected": "-15"
+      },
+      {
+        "input": [
+          "HOLD u1 -8",
+          "HOLD u3 9",
+          "SETUP u7 7",
+          "SETUP u8 20",
+          "HOLD u3 9",
+          "SETUP u3 0",
+          "HOLD u8 100",
+          "HOLD u8 100",
+          "SETUP u8 20",
+          "HOLD u8 100",
+          "SETUP u8 20",
+          "SETUP u6 -8"
+        ],
+        "expected": "9"
+      },
+      {
+        "input": [
+          "HOLD u8 100"
+        ],
+        "expected": "100"
+      },
+      {
+        "input": [
+          "SETUP u2 -8",
+          "SETUP u2 -8"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "HOLD u8 100",
+          "HOLD u8 100",
+          "HOLD u2 -100",
+          "HOLD u8 100",
+          "HOLD u8 -4",
+          "HOLD u8 100",
+          "SETUP u6 -8",
+          "HOLD u3 9"
+        ],
+        "expected": "-4"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "How much history must be retained?",
+    "hint": "Four qualifying values suffice regardless of input size.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Rotate four slack slots and take their minimum at EOF."
+  },
+  {
+    "lang": "Linux",
+    "title": "Top hold levels",
+    "brief": "Fields are check type, endpoint and signed integer slack in ps. Print the two greatest distinct HOLD slacks in ascending numeric order.",
+    "starter": "grep '^HOLD ' run.log | cut -d ' ' -f 3 | sort -nru | head -n 2",
+    "solution": "grep '^HOLD ' run.log | cut -d ' ' -f 3 | sort -nu | tail -n 2",
+    "tests": [
+      {
+        "input": [
+          "HOLD u8 100",
+          "HOLD u8 100",
+          "HOLD u8 100",
+          "SETUP u7 7",
+          "HOLD u1 -8",
+          "HOLD u8 100",
+          "HOLD u2 -100"
+        ],
+        "expected": "-8\n100"
+      },
+      {
+        "input": [
+          "SETUP u8 20",
+          "SETUP u8 20",
+          "SETUP u8 20",
+          "HOLD u3 9",
+          "HOLD u8 100",
+          "SETUP u7 -100"
+        ],
+        "expected": "9\n100"
+      },
+      {
+        "input": [
+          "HOLD u2 -15"
+        ],
+        "expected": "-15"
+      },
+      {
+        "input": [
+          "SETUP u4 8",
+          "SETUP u4 8"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "SETUP u7 -100",
+          "HOLD u9 0",
+          "HOLD u3 9",
+          "SETUP u8 20"
+        ],
+        "expected": "0\n9"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "How do selection order and display order differ?",
+    "hint": "A sorted suffix retains the largest values in ascending order.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Maintain two distinct maxima and print the smaller one first."
+  },
+  {
+    "lang": "Linux",
+    "title": "Setup endpoint churn",
+    "brief": "Fields are check type, endpoint and signed integer slack in ps. Count runs of identical endpoints in SETUP order. Other check types do not interrupt runs.",
+    "starter": "grep '^SETUP ' run.log | cut -d ' ' -f 2 | sort -u | wc -l",
+    "solution": "grep '^SETUP ' run.log | cut -d ' ' -f 2 | uniq | wc -l",
+    "tests": [
+      {
+        "input": [
+          "HOLD u2 -100",
+          "SETUP u7 -100",
+          "SETUP u2 7",
+          "SETUP u2 -12",
+          "SETUP u6 -8",
+          "SETUP u2 7",
+          "HOLD u2 -100"
+        ],
+        "expected": "4"
+      },
+      {
+        "input": [
+          "SETUP u4 8",
+          "SETUP u4 8",
+          "SETUP u7 -100",
+          "SETUP u4 8"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [
+          "SETUP u2 -8"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "HOLD u8 100",
+          "HOLD u8 100"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "HOLD u3 9",
+          "SETUP u4 8",
+          "HOLD u8 -4",
+          "SETUP u6 -8"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "How is a return to an earlier endpoint counted?",
+    "hint": "A return starts another run after any intervening SETUP endpoint.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Increment a counter whenever the filtered endpoint changes."
+  },
+  {
+    "lang": "Linux",
+    "title": "Open M1 width markers",
+    "brief": "DRC records contain rule, layer, marker and disposition. Return marker IDs in file order for open WIDTH violations on M1 only. Keep repeats.",
+    "starter": "grep '^WIDTH M1' run.log | grep ' OPEN$' | cut -d ' ' -f 3",
+    "solution": "grep '^WIDTH M1 ' run.log | grep ' OPEN$' | cut -d ' ' -f 3",
+    "tests": [
+      {
+        "input": [
+          "WIDTH M1 m1 WAIVED",
+          "WIDTH M1 m1 WAIVED",
+          "WIDTH M1 m1 WAIVED",
+          "WIDTH M10 m9 OPEN",
+          "WIDTH M1 m2 OPEN",
+          "WIDTH M1 m2 OPEN",
+          "WIDTH M1 m2 CLOSED",
+          "WIDTH M1 m1 WAIVED"
+        ],
+        "expected": "m2\nm2"
+      },
+      {
+        "input": [
+          "WIDTH M10 m9 OPEN",
+          "WIDTH M10 m9 OPEN",
+          "WIDTH M10 m9 OPEN"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "WIDTH M1 m8 OPEN"
+        ],
+        "expected": "m8"
+      },
+      {
+        "input": [
+          "SPACE M1 m7 WAIVED",
+          "SPACE M1 m7 WAIVED"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "WIDTH M1 m8 OPEN",
+          "WIDTH M1 m8 OPEN",
+          "WIDTH M1 m8 OPEN",
+          "WIDTH M1 m8 OPEN"
+        ],
+        "expected": "m8\nm8\nm8\nm8"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "What makes M1 ambiguous?",
+    "hint": "The shorter prefix also covers M10. Include the delimiter after the layer.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Parse all four fields and test rule, layer and disposition together."
+  },
+  {
+    "lang": "Linux",
+    "title": "Waiver review queue",
+    "brief": "DRC records contain rule, layer, marker and disposition. Ignore WAIVED rows. Return the first three different rule names in ascending order.",
+    "starter": "grep -v ' WAIVED$' run.log | cut -d ' ' -f 1 | head -n 3 | sort -u",
+    "solution": "grep -v ' WAIVED$' run.log | cut -d ' ' -f 1 | sort -u | head -n 3",
+    "tests": [
+      {
+        "input": [
+          "SPACE M1 m7 OPEN",
+          "WIDTH M1 m8 OPEN",
+          "AREA M3 m0 OPEN",
+          "ENC M2 m9 OPEN",
+          "ENC M2 m9 OPEN",
+          "ENC M2 m9 OPEN",
+          "ENC M1 m3 OPEN"
+        ],
+        "expected": "AREA\nENC\nSPACE"
+      },
+      {
+        "input": [
+          "WIDTH M1 m2 OPEN",
+          "ENC M1 m3 OPEN",
+          "ENC M1 m3 OPEN",
+          "SPACE M2 m3 WAIVED",
+          "AREA M3 m0 OPEN",
+          "ENC M1 m3 OPEN",
+          "ENC M1 m3 OPEN"
+        ],
+        "expected": "AREA\nENC\nWIDTH"
+      },
+      {
+        "input": [
+          "WIDTH M1 m8 OPEN"
+        ],
+        "expected": "WIDTH"
+      },
+      {
+        "input": [
+          "WIDTH M1 m1 WAIVED",
+          "WIDTH M1 m1 WAIVED"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "SPACE M2 m1 OPEN",
+          "WIDTH M2 m7 OPEN",
+          "ENC M2 m4 OPEN",
+          "WIDTH M1 m2 OPEN"
+        ],
+        "expected": "ENC\nSPACE\nWIDTH"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Can a later rule change the first three?",
+    "hint": "Yes. A later row can introduce a name that sorts ahead of the current keys.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Build a sorted set of unwaived rules and read its first three names."
+  },
+  {
+    "lang": "Linux",
+    "title": "Marker reuse by layer",
+    "brief": "DRC records contain rule, layer, marker and disposition. On M1 count IDs appearing in at least two rows regardless of disposition, once per ID.",
+    "starter": "grep ' M1 ' run.log | cut -d ' ' -f 3 | sort -u | wc -l",
+    "solution": "grep ' M1 ' run.log | cut -d ' ' -f 3 | sort | uniq -d | wc -l",
+    "tests": [
+      {
+        "input": [
+          "ENC M2 m4 OPEN",
+          "SPACE M1 m3 OPEN",
+          "WIDTH M1 m2 OPEN",
+          "ENC M1 m3 OPEN",
+          "SPACE M2 m1 OPEN",
+          "ENC M2 m4 OPEN",
+          "ENC M1 m3 WAIVED",
+          "WIDTH M1 m2 CLOSED",
+          "SPACE M1 m7 OPEN"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "SPACE M1 m7 WAIVED",
+          "ENC M1 m3 WAIVED",
+          "SPACE M1 m7 OPEN",
+          "WIDTH M10 m9 OPEN",
+          "WIDTH M10 m9 OPEN"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "WIDTH M1 m2 OPEN",
+          "SPACE M1 m7 OPEN",
+          "SPACE M1 m2 OPEN",
+          "SPACE M1 m2 OPEN",
+          "WIDTH M1 m1 WAIVED",
+          "SPACE M1 m7 OPEN",
+          "SPACE M1 m7 OPEN",
+          "WIDTH M1 m2 OPEN",
+          "WIDTH M1 m1 WAIVED",
+          "ENC M2 m9 OPEN"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [
+          "SPACE M1 m7 WAIVED",
+          "SPACE M1 m2 OPEN"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "ENC M2 m9 OPEN",
+          "ENC M2 m4 OPEN",
+          "SPACE M1 m7 WAIVED",
+          "SPACE M2 m1 OPEN"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "Does a duplicate imply two physical defects?",
+    "hint": "An ID can recur as its disposition changes. Include geometry and rule for defect identity.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Track IDs in seen and repeated sets, then count the second set."
+  },
+  {
+    "lang": "Linux",
+    "title": "Layer sequence near EOF",
+    "brief": "DRC records contain rule, layer, marker and disposition. Use the final five DRC rows. Print their layer sequence with consecutive duplicates removed.",
+    "starter": "cut -d ' ' -f 2 run.log | uniq | tail -n 5",
+    "solution": "tail -n 5 run.log | cut -d ' ' -f 2 | uniq",
+    "tests": [
+      {
+        "input": [
+          "SPACE M2 m1 OPEN",
+          "SPACE M2 m1 OPEN",
+          "ENC M1 m3 OPEN",
+          "SPACE M2 m1 OPEN",
+          "WIDTH M1 m1 WAIVED",
+          "SPACE M1 m7 WAIVED",
+          "SPACE M2 m1 OPEN"
+        ],
+        "expected": "M1\nM2\nM1\nM2"
+      },
+      {
+        "input": [
+          "WIDTH M1 m2 CLOSED",
+          "SPACE M2 m3 WAIVED",
+          "ENC M1 m3 OPEN",
+          "WIDTH M1 m2 CLOSED",
+          "SPACE M2 m3 WAIVED",
+          "ENC M1 m3 OPEN"
+        ],
+        "expected": "M2\nM1\nM2\nM1"
+      },
+      {
+        "input": [
+          "WIDTH M1 m8 OPEN"
+        ],
+        "expected": "M1"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "WIDTH M1 m2 CLOSED",
+          "SPACE M2 m1 OPEN",
+          "WIDTH M1 m2 CLOSED",
+          "SPACE M2 m3 WAIVED",
+          "SPACE M1 m7 OPEN"
+        ],
+        "expected": "M1\nM2\nM1\nM2\nM1"
+      },
+      {
+        "input": [
+          "AREA M3 m0 OPEN",
+          "SPACE M1 m7 OPEN",
+          "AREA M3 m0 OPEN"
+        ],
+        "expected": "M3\nM1\nM3"
+      }
+    ],
+    "probe": "Can one long run occupy the entire window?",
+    "hint": "Yes. The window contains raw records and may collapse to one layer.",
+    "complexity": "O(N) time for N bounded rows. A streaming tail retains only its fixed window.",
+    "alternative": "Store the final five layers, then compare neighboring entries."
+  },
+  {
+    "lang": "Linux",
+    "title": "First consecutive rule",
+    "brief": "DRC records contain rule, layer, marker and disposition. Consider only OPEN rows. Print the first rule that occurs in two consecutive qualifying rows, once.",
+    "starter": "grep ' OPEN$' run.log | cut -d ' ' -f 1 | sort | uniq -d | head -n 1",
+    "solution": "grep ' OPEN$' run.log | cut -d ' ' -f 1 | uniq -d | head -n 1",
+    "tests": [
+      {
+        "input": [
+          "ENC M2 m9 OPEN",
+          "AREA M3 m0 OPEN",
+          "SPACE M2 m1 OPEN",
+          "SPACE M2 m3 WAIVED",
+          "SPACE M2 m3 WAIVED",
+          "WIDTH M1 m2 OPEN",
+          "WIDTH M2 m7 OPEN",
+          "WIDTH M1 m8 OPEN",
+          "ENC M2 m9 OPEN",
+          "ENC M2 m9 OPEN",
+          "ENC M2 m9 OPEN",
+          "ENC M1 m3 WAIVED"
+        ],
+        "expected": "WIDTH"
+      },
+      {
+        "input": [
+          "AREA M3 m0 OPEN",
+          "WIDTH M1 m2 OPEN",
+          "AREA M3 m0 OPEN"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "ENC M2 m9 OPEN",
+          "ENC M2 m9 OPEN"
+        ],
+        "expected": "ENC"
+      },
+      {
+        "input": [
+          "ENC M2 m9 OPEN",
+          "WIDTH M1 m1 WAIVED"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "SPACE M1 m3 OPEN",
+          "SPACE M1 m3 OPEN",
+          "WIDTH M1 m8 CLOSED",
+          "SPACE M1 m2 OPEN"
+        ],
+        "expected": "SPACE"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "When can scanning stop?",
+    "hint": "The second identical consecutive rule establishes the first qualifying pair.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Compare each open rule with the previous open rule and stop at equality."
+  },
+  {
+    "lang": "Linux",
+    "title": "Non-width backlog",
+    "brief": "DRC records contain rule, layer, marker and disposition. Count every OPEN marker row except WIDTH. Repeated exports count again.",
+    "starter": "grep ' OPEN$' run.log | grep -v '^WIDTH ' | cut -d ' ' -f 3 | sort -u | wc -l",
+    "solution": "grep ' OPEN$' run.log | grep -v '^WIDTH ' | wc -l",
+    "tests": [
+      {
+        "input": [
+          "WIDTH M10 m9 OPEN",
+          "AREA M3 m0 OPEN",
+          "AREA M3 m0 OPEN",
+          "SPACE M2 m3 WAIVED",
+          "AREA M3 m0 OPEN",
+          "SPACE M2 m3 WAIVED",
+          "WIDTH M1 m2 OPEN"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [
+          "AREA M3 m0 OPEN",
+          "AREA M3 m0 OPEN"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "SPACE M1 m7 OPEN"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "WIDTH M1 m2 OPEN",
+          "WIDTH M1 m2 OPEN"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "SPACE M1 m2 OPEN",
+          "ENC M2 m4 OPEN",
+          "SPACE M1 m2 OPEN",
+          "SPACE M1 m2 OPEN"
+        ],
+        "expected": "4"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "When would a unique count be preferable?",
+    "hint": "Use unique physical marker keys when measuring defects instead of backlog rows.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Increment only for open records whose rule differs from WIDTH."
+  },
+  {
+    "lang": "Linux",
+    "title": "Recent open records",
+    "brief": "DRC records contain rule, layer, marker and disposition. From the last four OPEN rows, print distinct full records in descending text order.",
+    "starter": "grep ' OPEN$' run.log | sort -ru | tail -n 4",
+    "solution": "grep ' OPEN$' run.log | tail -n 4 | sort -ru",
+    "tests": [
+      {
+        "input": [
+          "WIDTH M10 m9 OPEN",
+          "SPACE M1 m7 OPEN",
+          "SPACE M1 m7 WAIVED",
+          "SPACE M1 m7 WAIVED",
+          "AREA M3 m0 OPEN",
+          "ENC M2 m4 OPEN",
+          "ENC M2 m4 OPEN"
+        ],
+        "expected": "SPACE M1 m7 OPEN\nENC M2 m4 OPEN\nAREA M3 m0 OPEN"
+      },
+      {
+        "input": [
+          "SPACE M2 m1 OPEN",
+          "SPACE M2 m1 OPEN",
+          "WIDTH M1 m2 OPEN",
+          "AREA M3 m0 OPEN",
+          "ENC M2 m9 OPEN",
+          "WIDTH M10 m9 OPEN"
+        ],
+        "expected": "WIDTH M10 m9 OPEN\nWIDTH M1 m2 OPEN\nENC M2 m9 OPEN\nAREA M3 m0 OPEN"
+      },
+      {
+        "input": [
+          "WIDTH M1 m8 OPEN"
+        ],
+        "expected": "WIDTH M1 m8 OPEN"
+      },
+      {
+        "input": [
+          "ENC M1 m3 WAIVED",
+          "ENC M1 m3 WAIVED"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "SPACE M2 m1 OPEN",
+          "ENC M2 m4 OPEN",
+          "WIDTH M2 m7 OPEN",
+          "SPACE M1 m2 OPEN"
+        ],
+        "expected": "WIDTH M2 m7 OPEN\nSPACE M2 m1 OPEN\nSPACE M1 m2 OPEN\nENC M2 m4 OPEN"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Why preserve the full record through the sort?",
+    "hint": "The marker, layer and rule all participate in row identity.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Collect the final four open records in a deque and sort the distinct rows."
+  },
+  {
+    "lang": "Linux",
+    "title": "Repeated spacing layers",
+    "brief": "DRC records contain rule, layer, marker and disposition. For SPACE records print layers with repeated adjacent observations, once per qualifying run, then sort the run labels ascending.",
+    "starter": "grep '^SPACE ' run.log | cut -d ' ' -f 2 | sort | uniq -d",
+    "solution": "grep '^SPACE ' run.log | cut -d ' ' -f 2 | uniq -d | sort",
+    "tests": [
+      {
+        "input": [
+          "SPACE M1 m7 WAIVED",
+          "WIDTH M1 m1 WAIVED",
+          "SPACE M1 m7 WAIVED",
+          "SPACE M1 m7 WAIVED",
+          "SPACE M2 m1 OPEN",
+          "SPACE M1 m2 OPEN",
+          "SPACE M1 m3 OPEN",
+          "WIDTH M1 m1 WAIVED"
+        ],
+        "expected": "M1\nM1"
+      },
+      {
+        "input": [
+          "ENC M1 m3 OPEN",
+          "ENC M1 m3 OPEN",
+          "SPACE M2 m3 WAIVED",
+          "SPACE M1 m3 OPEN",
+          "WIDTH M1 m1 WAIVED",
+          "SPACE M1 m3 OPEN",
+          "SPACE M1 m3 OPEN",
+          "SPACE M2 m3 WAIVED"
+        ],
+        "expected": "M1"
+      },
+      {
+        "input": [
+          "SPACE M2 m3 WAIVED",
+          "SPACE M2 m3 WAIVED",
+          "SPACE M2 m3 WAIVED",
+          "SPACE M1 m7 WAIVED",
+          "SPACE M1 m7 WAIVED",
+          "SPACE M2 m1 OPEN"
+        ],
+        "expected": "M1\nM2"
+      },
+      {
+        "input": [
+          "SPACE M2 m1 OPEN",
+          "SPACE M1 m2 OPEN"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "SPACE M2 m1 OPEN",
+          "WIDTH M1 m8 CLOSED",
+          "SPACE M2 m1 OPEN",
+          "ENC M2 m9 OPEN"
+        ],
+        "expected": "M2"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "What if M1 repeats in two separate runs?",
+    "hint": "Both runs contribute an M1 line. Sorting early would merge them.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Collect one label per repeated run, then sort the collected labels."
+  },
+  {
+    "lang": "Linux",
+    "title": "CPU output paths",
+    "brief": "Each line is a hierarchical pin path in the form top/block/instance/pin. Print complete paths for Q pins under cpu in ascending order. Keep repeats.",
+    "starter": "grep '^top/cpu/' run.log | grep '/Q' | sort",
+    "solution": "grep '^top/cpu/' run.log | grep '/Q$' | sort",
+    "tests": [
+      {
+        "input": [
+          "top/cpu/u1/D",
+          "top/mem/u4/CLK",
+          "top/cpu/u2/Q",
+          "top/cpu/u2/Q",
+          "top/cpu/u3/QN",
+          "top/cpu/u1/Q",
+          "top/mem/u1/Q",
+          "top/cpu/u2/Q",
+          "top/io/u8/Q",
+          "top/cpu/u2/Q"
+        ],
+        "expected": "top/cpu/u1/Q\ntop/cpu/u2/Q\ntop/cpu/u2/Q\ntop/cpu/u2/Q\ntop/cpu/u2/Q"
+      },
+      {
+        "input": [
+          "top/cpu/u1/Q",
+          "top/cpu/u1/Q",
+          "top/cpu/u3/QN"
+        ],
+        "expected": "top/cpu/u1/Q\ntop/cpu/u1/Q"
+      },
+      {
+        "input": [
+          "top/cpu/u2/Q"
+        ],
+        "expected": "top/cpu/u2/Q"
+      },
+      {
+        "input": [
+          "top/mem/u1/Q",
+          "top/mem/u1/Q"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "top/cpu/u1/Q",
+          "top/cpu/u1/Q",
+          "top/cpu/u1/Q",
+          "top/cpu/u1/Q"
+        ],
+        "expected": "top/cpu/u1/Q\ntop/cpu/u1/Q\ntop/cpu/u1/Q\ntop/cpu/u1/Q"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Is an inverted output a match?",
+    "hint": "QN is a different terminal. Match Q at the end of the path.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Split the path, test the block and leaf, then sort matched paths."
+  },
+  {
+    "lang": "Linux",
+    "title": "Occurrence order of blocks",
+    "brief": "Each line is a hierarchical pin path in the form top/block/instance/pin. Return the first four runs of block names, printing one name per run.",
+    "starter": "head -n 4 run.log | cut -d '/' -f 2 | uniq",
+    "solution": "cut -d '/' -f 2 run.log | uniq | head -n 4",
+    "tests": [
+      {
+        "input": [
+          "top/cpu/u3/QN",
+          "top/mem/u1/Q",
+          "top/cpu/u3/Q",
+          "top/cpu/u3/QN",
+          "top/io/u8/Q",
+          "top/mem/u0/Q",
+          "top/mem/u0/Q"
+        ],
+        "expected": "cpu\nmem\ncpu\nio"
+      },
+      {
+        "input": [
+          "top/cpu/u6/D",
+          "top/io/u4/D",
+          "top/io/u4/D",
+          "top/cpu/u6/D",
+          "top/io/u4/D"
+        ],
+        "expected": "cpu\nio\ncpu\nio"
+      },
+      {
+        "input": [
+          "top/cpu/u2/Q"
+        ],
+        "expected": "cpu"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "top/cpu/u6/D",
+          "top/mem/u0/Q",
+          "top/io/u4/D",
+          "top/cpu/u2/D"
+        ],
+        "expected": "cpu\nmem\nio\ncpu"
+      },
+      {
+        "input": [
+          "top/cpu/u6/D",
+          "top/io/u2/Q",
+          "top/cpu/u6/D",
+          "top/mem/u0/Q"
+        ],
+        "expected": "cpu\nio\ncpu\nmem"
+      }
+    ],
+    "probe": "How many rows might be needed?",
+    "hint": "A single block may occupy most of the file, so four runs can require scanning every row.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Print each new block until four changes including the initial block have been counted."
+  },
+  {
+    "lang": "Linux",
+    "title": "Shared instance labels",
+    "brief": "Each line is a hierarchical pin path in the form top/block/instance/pin. Ignore cpu paths. List repeated instance names across the remaining blocks once each in reverse text order.",
+    "starter": "grep -v '^top/cpu/' run.log | cut -d '/' -f 3 | sort -r | uniq",
+    "solution": "grep -v '^top/cpu/' run.log | cut -d '/' -f 3 | sort -r | uniq -d",
+    "tests": [
+      {
+        "input": [
+          "top/mem/u1/Q",
+          "top/mem/u1/Q",
+          "top/cpu0/u2/Q",
+          "top/cpu/u3/Q",
+          "top/io/u4/D",
+          "top/cpu0/u2/Q",
+          "top/cpu/u3/Q",
+          "top/mem/u0/Q"
+        ],
+        "expected": "u2\nu1"
+      },
+      {
+        "input": [
+          "top/cpu/u1/Q",
+          "top/cpu/u1/Q",
+          "top/io/u2/D"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "top/io/u2/CLK",
+          "top/io/u2/CLK"
+        ],
+        "expected": "u2"
+      },
+      {
+        "input": [
+          "top/cpu/u1/D",
+          "top/mem/u1/Q"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "top/io/u4/D",
+          "top/io/u4/D",
+          "top/io/u2/D",
+          "top/mem/u1/Q",
+          "top/io/u2/D",
+          "top/mem/u1/Q"
+        ],
+        "expected": "u4\nu2\nu1"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Does a shared label identify the same cell?",
+    "hint": "Only the full hierarchy distinguishes instances with the same local label.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Track local labels with at least two occurrences and sort their names descending."
+  },
+  {
+    "lang": "Linux",
+    "title": "IO terminal coverage",
+    "brief": "Each line is a hierarchical pin path in the form top/block/instance/pin. Under io, count distinct terminal names after removing D pins.",
+    "starter": "grep '^top/io/' run.log | grep -v '/D$' | cut -d '/' -f 3 | sort -u | wc -l",
+    "solution": "grep '^top/io/' run.log | grep -v '/D$' | cut -d '/' -f 4 | sort -u | wc -l",
+    "tests": [
+      {
+        "input": [
+          "top/cpu/u2/D",
+          "top/io/u4/D",
+          "top/io/u2/Q",
+          "top/mem/u8/QN",
+          "top/cpu0/u2/Q",
+          "top/io/u4/D",
+          "top/cpu0/u2/Q",
+          "top/io/u2/CLK",
+          "top/io/u2/Q",
+          "top/cpu0/u2/Q"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "top/cpu/u6/D",
+          "top/cpu/u6/D",
+          "top/cpu0/u2/Q",
+          "top/cpu/u6/D",
+          "top/mem/u1/Q",
+          "top/cpu/u6/D",
+          "top/io/u8/Q",
+          "top/cpu/u1/D",
+          "top/io/u2/Q"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "top/io/u2/Q"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "top/cpu/u3/QN",
+          "top/io/u4/D"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "top/mem/u4/CLK",
+          "top/cpu0/u2/Q",
+          "top/mem/u4/CLK",
+          "top/io/u8/Q"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "How would buses affect the count?",
+    "hint": "Indexed pins count separately unless the index is explicitly normalized.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Add each eligible terminal to a set scoped to the IO block."
+  },
+  {
+    "lang": "Linux",
+    "title": "Recent Q instance runs",
+    "brief": "Each line is a hierarchical pin path in the form top/block/instance/pin. Take Q paths in file order and collapse adjacent equal instance names across block boundaries. Print the last two run names.",
+    "starter": "grep '/Q$' run.log | cut -d '/' -f 3 | tail -n 2 | uniq",
+    "solution": "grep '/Q$' run.log | cut -d '/' -f 3 | uniq | tail -n 2",
+    "tests": [
+      {
+        "input": [
+          "top/mem/u1/Q",
+          "top/io/u2/Q",
+          "top/cpu0/u2/Q",
+          "top/mem/u0/Q",
+          "top/cpu0/u2/Q",
+          "top/io/u2/Q",
+          "top/cpu0/u2/Q",
+          "top/io/u2/Q",
+          "top/io/u2/Q",
+          "top/mem/u8/QN",
+          "top/cpu/u6/D"
+        ],
+        "expected": "u0\nu2"
+      },
+      {
+        "input": [
+          "top/cpu/u1/Q",
+          "top/cpu0/u2/Q",
+          "top/cpu0/u2/Q",
+          "top/cpu/u2/D"
+        ],
+        "expected": "u1\nu2"
+      },
+      {
+        "input": [
+          "top/cpu/u2/Q"
+        ],
+        "expected": "u2"
+      },
+      {
+        "input": [
+          "top/mem/u4/CLK",
+          "top/mem/u4/CLK"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "top/cpu/u3/Q",
+          "top/cpu/u1/D",
+          "top/cpu0/u2/Q",
+          "top/cpu/u6/D"
+        ],
+        "expected": "u3\nu2"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Why can two block paths collapse?",
+    "hint": "The grouping key explicitly uses only the local instance label.",
+    "complexity": "O(N) time for N bounded rows. A streaming tail retains only its fixed window.",
+    "alternative": "Append changed Q instance names to a two-entry deque."
+  },
+  {
+    "lang": "Linux",
+    "title": "Duplicate pin exports",
+    "brief": "Each line is a hierarchical pin path in the form top/block/instance/pin. Find paths exported more than once. Print the block name once per repeated path, in ascending path order.",
+    "starter": "cut -d '/' -f 2 run.log | sort | uniq -d",
+    "solution": "sort run.log | uniq -d | cut -d '/' -f 2",
+    "tests": [
+      {
+        "input": [
+          "top/io/u4/D",
+          "top/mem/u1/Q",
+          "top/io/u4/D",
+          "top/cpu/u1/Q",
+          "top/cpu/u1/D",
+          "top/mem/u0/Q",
+          "top/cpu/u1/Q",
+          "top/cpu/u1/D"
+        ],
+        "expected": "cpu\ncpu\nio"
+      },
+      {
+        "input": [
+          "top/mem/u0/Q",
+          "top/mem/u8/QN",
+          "top/mem/u0/Q",
+          "top/mem/u8/QN"
+        ],
+        "expected": "mem\nmem"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "top/mem/u4/CLK",
+          "top/mem/u8/QN"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "top/io/u4/D",
+          "top/io/u4/D",
+          "top/mem/u4/CLK",
+          "top/mem/u4/CLK"
+        ],
+        "expected": "io\nmem"
+      },
+      {
+        "input": [
+          "top/cpu/u3/Q",
+          "top/cpu/u3/Q"
+        ],
+        "expected": "cpu"
+      }
+    ],
+    "probe": "Why can one block appear several times?",
+    "hint": "Every duplicated path contributes independently, even if the paths share a block.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Count complete paths and project the block from each sorted repeated key."
+  },
+  {
+    "lang": "Linux",
+    "title": "Lexical endpoints of a sample",
+    "brief": "Each line is a hierarchical pin path in the form top/block/instance/pin. From the first six paths, print the terminal on the lexicographically last full path.",
+    "starter": "head -n 6 run.log | cut -d '/' -f 4 | sort -r | head -n 1",
+    "solution": "head -n 6 run.log | sort -r | head -n 1 | cut -d '/' -f 4",
+    "tests": [
+      {
+        "input": [
+          "top/cpu/u3/QN",
+          "top/io/u2/CLK",
+          "top/cpu/u2/D",
+          "top/cpu/u1/Q",
+          "top/io/u2/CLK",
+          "top/cpu/u1/D",
+          "top/mem/u8/QN"
+        ],
+        "expected": "CLK"
+      },
+      {
+        "input": [
+          "top/cpu/u1/Q",
+          "top/io/u2/D",
+          "top/cpu/u3/QN",
+          "top/cpu/u3/QN",
+          "top/io/u2/D",
+          "top/mem/u1/Q",
+          "top/cpu/u1/D"
+        ],
+        "expected": "Q"
+      },
+      {
+        "input": [
+          "top/cpu/u1/D"
+        ],
+        "expected": "D"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "top/io/u2/Q",
+          "top/io/u2/Q",
+          "top/io/u2/CLK",
+          "top/mem/u8/QN"
+        ],
+        "expected": "QN"
+      },
+      {
+        "input": [
+          "top/cpu/u2/Q"
+        ],
+        "expected": "Q"
+      }
+    ],
+    "probe": "What does the sort compare first?",
+    "hint": "With a constant top level the block names decide before instance and terminal names.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Track the greatest path in the sample and split that path once."
+  },
+  {
+    "lang": "Linux",
+    "title": "Terminal groups in hierarchy order",
+    "brief": "Each line is a hierarchical pin path in the form top/block/instance/pin. Sort full paths ascending. Print their terminal names in that order, collapsing adjacent equal terminal names.",
+    "starter": "cut -d '/' -f 4 run.log | sort | uniq",
+    "solution": "sort run.log | cut -d '/' -f 4 | uniq",
+    "tests": [
+      {
+        "input": [
+          "top/cpu/u2/D",
+          "top/mem/u1/Q",
+          "top/mem/u0/Q",
+          "top/io/u4/D",
+          "top/io/u2/Q",
+          "top/mem/u4/CLK",
+          "top/mem/u1/Q"
+        ],
+        "expected": "D\nQ\nD\nQ\nCLK"
+      },
+      {
+        "input": [
+          "top/io/u2/D",
+          "top/cpu/u3/QN",
+          "top/cpu0/u2/Q",
+          "top/cpu/u3/QN",
+          "top/cpu/u3/Q",
+          "top/mem/u0/Q"
+        ],
+        "expected": "Q\nQN\nQ\nD\nQ"
+      },
+      {
+        "input": [
+          "top/cpu/u2/Q"
+        ],
+        "expected": "Q"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "top/mem/u8/QN",
+          "top/cpu/u3/Q",
+          "top/io/u2/D",
+          "top/io/u2/Q"
+        ],
+        "expected": "Q\nD\nQ\nQN"
+      },
+      {
+        "input": [
+          "top/cpu/u3/QN",
+          "top/io/u2/D",
+          "top/io/u8/Q",
+          "top/mem/u4/CLK"
+        ],
+        "expected": "QN\nD\nQ\nCLK"
+      }
+    ],
+    "probe": "Does a terminal appear only once?",
+    "hint": "A different intervening terminal starts a new run even in hierarchy order.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Traverse an ordered path list while retaining only the previous terminal."
+  },
+  {
+    "lang": "Linux",
+    "title": "Bit-zero event times",
+    "brief": "Waveform rows give an event label, a signal and an integer tick. For literal data[0] regardless of case, print ticks in file order. Keep every event.",
+    "starter": "grep -F ' data[0] ' run.log | cut -d ' ' -f 3",
+    "solution": "grep -Fi ' data[0] ' run.log | cut -d ' ' -f 3",
+    "tests": [
+      {
+        "input": [
+          "RISE data[1] 2",
+          "RISE data[1] 2",
+          "rise DATA[0] 9",
+          "FALL clk 110",
+          "X data[0] 10",
+          "FALL data[0] 27",
+          "FALL data[0] 27"
+        ],
+        "expected": "9\n10\n27\n27"
+      },
+      {
+        "input": [
+          "rise DATA[0] 9",
+          "rise DATA[0] 9",
+          "rise DATA[0] 9"
+        ],
+        "expected": "9\n9\n9"
+      },
+      {
+        "input": [
+          "RISE data[0] 20"
+        ],
+        "expected": "20"
+      },
+      {
+        "input": [
+          "X data0 12",
+          "FALL addr[0] 27"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "RISE data[0] 20",
+          "RISE data[0] 20",
+          "RISE data[0] 20",
+          "RISE addr[0] 12",
+          "RISE data[0] 20",
+          "X data[0] 10"
+        ],
+        "expected": "20\n20\n20\n20\n10"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Why use a fixed string?",
+    "hint": "Brackets in a regular expression normally define a character class. Fixed matching treats them literally.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Compare the case-folded signal field directly."
+  },
+  {
+    "lang": "Linux",
+    "title": "First unknown on a bus",
+    "brief": "Waveform rows give an event label, a signal and an integer tick. Print the earliest numeric X tick on any indexed signal. Exclude scalar signals.",
+    "starter": "grep '^X ' run.log | cut -d ' ' -f 3 | sort -n | head -n 1",
+    "solution": "grep '^X ' run.log | grep -F '[' | cut -d ' ' -f 3 | sort -n | head -n 1",
+    "tests": [
+      {
+        "input": [
+          "X data[0] 10",
+          "rise DATA[0] 9",
+          "X data0 12",
+          "X data0 12",
+          "FALL clk 110",
+          "RISE data[0] 5",
+          "X clk 0",
+          "RISE data[1] 2",
+          "X data[0] 7"
+        ],
+        "expected": "7"
+      },
+      {
+        "input": [
+          "X clk 20",
+          "X clk 20"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "X addr[0] 4"
+        ],
+        "expected": "4"
+      },
+      {
+        "input": [
+          "FALL data[0] 27",
+          "FALL data[0] 27"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "X data[1] 2",
+          "X clk 20",
+          "RISE clk 100",
+          "FALL data[1] 20"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Why is file order insufficient?",
+    "hint": "A trace merged from several dump sources may contain out-of-order ticks.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Track the minimum X tick for signals carrying an index."
+  },
+  {
+    "lang": "Linux",
+    "title": "Clock event runs",
+    "brief": "Waveform rows give an event label, a signal and an integer tick. Extract clock event labels for clk, preserving case. Count runs of at least two equal consecutive labels in the filtered stream.",
+    "starter": "grep ' clk ' run.log | cut -d ' ' -f 1 | uniq | wc -l",
+    "solution": "grep ' clk ' run.log | cut -d ' ' -f 1 | uniq -d | wc -l",
+    "tests": [
+      {
+        "input": [
+          "RISE clk 100",
+          "RISE clk 100",
+          "RISE clk 100",
+          "X clk 20",
+          "X clk 0",
+          "RISE clk 100",
+          "RISE data[0] 5",
+          "FALL data[1] 20"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "X clk 0",
+          "X data[0] 7",
+          "X data[0] 7"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "RISE clk 100",
+          "RISE clk 100"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "FALL data[0] 27",
+          "RISE addr[0] 12"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "X data[0] 7",
+          "RISE addr[0] 12",
+          "FALL addr[0] 27",
+          "X data[0] 7"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "How many runs do three equal edges contribute?",
+    "hint": "They form one repeated run because no different clock event intervenes.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Count only the transition from one to two copies of the current label."
+  },
+  {
+    "lang": "Linux",
+    "title": "Colliding rise ticks",
+    "brief": "Waveform rows give an event label, a signal and an integer tick. Across all signals, find ticks with multiple RISE rows ignoring event case. Print at most the two earliest such ticks, ascending.",
+    "starter": "grep -i '^RISE ' run.log | cut -d ' ' -f 3 | sort -nu | uniq -d | head -n 2",
+    "solution": "grep -i '^RISE ' run.log | cut -d ' ' -f 3 | sort -n | uniq -d | head -n 2",
+    "tests": [
+      {
+        "input": [
+          "RISE data[1] 2",
+          "rise DATA[0] 9",
+          "RISE data[1] 2",
+          "RISE data[1] 2",
+          "rise DATA[0] 9",
+          "X data[0] 10",
+          "RISE clk 100",
+          "RISE clk 100",
+          "RISE clk 100",
+          "RISE clk 20",
+          "RISE clk 20",
+          "RISE data[1] 2"
+        ],
+        "expected": "2\n9"
+      },
+      {
+        "input": [
+          "RISE clk 20",
+          "RISE data[1] 2",
+          "FALL data[0] 27",
+          "RISE data[1] 2",
+          "FALL data[0] 27",
+          "RISE addr[0] 12"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "X addr[0] 4",
+          "FALL data[1] 20"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "RISE clk 100",
+          "RISE clk 100",
+          "RISE data[0] 20",
+          "RISE data[0] 20"
+        ],
+        "expected": "20\n100"
+      },
+      {
+        "input": [
+          "RISE data[0] 5",
+          "RISE data[0] 5"
+        ],
+        "expected": "5"
+      }
+    ],
+    "probe": "How does deduplication affect collision detection?",
+    "hint": "Removing equal ticks before counting destroys multiplicity.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Map ticks to counts and select the smallest two with counts above one."
+  },
+  {
+    "lang": "Linux",
+    "title": "Latest nonclock transitions",
+    "brief": "Waveform rows give an event label, a signal and an integer tick. Ignore clk rows and X events. Print the last three signal names in file order, retaining duplicates.",
+    "starter": "grep -v ' clk ' run.log | tail -n 3 | grep -v '^X ' | cut -d ' ' -f 2",
+    "solution": "grep -v ' clk ' run.log | grep -v '^X ' | tail -n 3 | cut -d ' ' -f 2",
+    "tests": [
+      {
+        "input": [
+          "RISE clk 100",
+          "FALL data[1] 20",
+          "rise DATA[0] 9",
+          "RISE clk 100",
+          "X data[0] 7",
+          "RISE data0 1",
+          "RISE data0 1"
+        ],
+        "expected": "DATA[0]\ndata0\ndata0"
+      },
+      {
+        "input": [
+          "FALL data[0] 27",
+          "FALL data[0] 27",
+          "RISE data[1] 2",
+          "X data[0] 7"
+        ],
+        "expected": "data[0]\ndata[0]\ndata[1]"
+      },
+      {
+        "input": [
+          "RISE data[0] 20"
+        ],
+        "expected": "data[0]"
+      },
+      {
+        "input": [
+          "X data[0] 10",
+          "X clk 0"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "FALL data[0] 27",
+          "FALL data[0] 27",
+          "FALL data[0] 27",
+          "FALL data[0] 27"
+        ],
+        "expected": "data[0]\ndata[0]\ndata[0]"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "How can an unknown event affect the result?",
+    "hint": "If filtered late, it occupies a slot and can displace a valid edge.",
+    "complexity": "O(N) time for N bounded rows. A streaming tail retains only its fixed window.",
+    "alternative": "Keep a deque of the last three eligible transition signals."
+  },
+  {
+    "lang": "Linux",
+    "title": "Bus family inventory",
+    "brief": "Waveform rows give an event label, a signal and an integer tick. For signals with literal brackets, return unique unindexed base names ascending. Preserve case.",
+    "starter": "grep -F '[' run.log | cut -d ' ' -f 2 | sort -u | cut -d '[' -f 1",
+    "solution": "grep -F '[' run.log | cut -d ' ' -f 2 | cut -d '[' -f 1 | sort -u",
+    "tests": [
+      {
+        "input": [
+          "X clk 0",
+          "FALL addr[0] 27",
+          "FALL addr[0] 27",
+          "FALL addr[0] 27",
+          "RISE data[1] 2",
+          "rise DATA[0] 9",
+          "RISE data[0] 5"
+        ],
+        "expected": "DATA\naddr\ndata"
+      },
+      {
+        "input": [
+          "RISE data[0] 5",
+          "RISE data[0] 5",
+          "X data[1] 2",
+          "RISE addr[0] 12"
+        ],
+        "expected": "addr\ndata"
+      },
+      {
+        "input": [
+          "RISE data[0] 20"
+        ],
+        "expected": "data"
+      },
+      {
+        "input": [
+          "RISE clk 100",
+          "RISE clk 100"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "FALL clk 110",
+          "rise DATA[0] 9",
+          "X data[1] 2",
+          "rise DATA[0] 9"
+        ],
+        "expected": "DATA\ndata"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Could two different indexes produce one family?",
+    "hint": "Yes. Strip the index before computing distinct names.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Parse each bus reference into base and index, then store bases in a set."
+  },
+  {
+    "lang": "Linux",
+    "title": "Edge count at tick 20",
+    "brief": "Waveform rows give an event label, a signal and an integer tick. Count RISE and FALL rows at exactly tick 20, ignoring event case. X is the only other event type.",
+    "starter": "grep ' 20$' run.log | wc -l",
+    "solution": "grep ' 20$' run.log | grep -iv '^X ' | wc -l",
+    "tests": [
+      {
+        "input": [
+          "RISE data[0] 5",
+          "RISE clk 20",
+          "RISE clk 20",
+          "FALL data[0] 27",
+          "FALL data[1] 20",
+          "X clk 20",
+          "FALL addr[0] 27"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [
+          "X clk 20",
+          "X clk 20",
+          "X clk 20"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "RISE data[0] 20"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "X clk 0",
+          "X clk 0"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "X data0 12",
+          "FALL data[1] 20",
+          "rise DATA[0] 9",
+          "FALL data[1] 20"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "What if the trace adds Z events?",
+    "hint": "Rejecting only X would overcount. A positive list of edge types is safer for an evolving format.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Use an explicit edge-type set and integer equality."
+  },
+  {
+    "lang": "Linux",
+    "title": "Latest bus-bit index",
+    "brief": "Waveform rows give an event label, a signal and an integer tick. Print the numeric index from the last indexed signal in the file.",
+    "starter": "tail -n 1 run.log | grep -F '[' | cut -d ' ' -f 2 | cut -d '[' -f 2 | cut -d ']' -f 1",
+    "solution": "grep -F '[' run.log | tail -n 1 | cut -d ' ' -f 2 | cut -d '[' -f 2 | cut -d ']' -f 1",
+    "tests": [
+      {
+        "input": [
+          "RISE addr[0] 12",
+          "RISE data[0] 5",
+          "RISE data[0] 5",
+          "FALL addr[0] 27",
+          "RISE data[0] 5",
+          "FALL data[1] 20",
+          "X clk 0"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "X data0 12",
+          "X data[0] 7",
+          "X data0 12"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "RISE data[1] 2"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "X clk 0",
+          "X clk 0"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "X addr[0] 4",
+          "X addr[0] 4",
+          "RISE data[0] 5",
+          "X clk 0"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "What happens if the trace ends with clk?",
+    "hint": "The last indexed event remains the answer even if scalar events follow.",
+    "complexity": "O(N) time for N bounded rows. A streaming tail retains only its fixed window.",
+    "alternative": "Remember the most recently parsed bus index."
+  },
+  {
+    "lang": "Linux",
+    "title": "Route peaks per burst",
+    "brief": "Each utilization sample contains stage, resident MiB and a worker name. For route, take one MiB value per adjacent run of equal values, then print the three largest remaining samples descending. Retain ties across runs.",
+    "starter": "grep '^route ' run.log | cut -d ' ' -f 2 | sort -nru | head -n 3",
+    "solution": "grep '^route ' run.log | cut -d ' ' -f 2 | uniq | sort -nr | head -n 3",
+    "tests": [
+      {
+        "input": [
+          "route 1024 r2",
+          "route 1024 r2",
+          "route 90 r2",
+          "place 35 r3",
+          "route 12 r1",
+          "route 12 r1",
+          "extract 1024 r3",
+          "route 90 r2"
+        ],
+        "expected": "1024\n90\n90"
+      },
+      {
+        "input": [
+          "route 90 r2",
+          "route 90 r1",
+          "route 9 r3",
+          "route 90 r2"
+        ],
+        "expected": "90\n90\n9"
+      },
+      {
+        "input": [
+          "route 90 r2"
+        ],
+        "expected": "90"
+      },
+      {
+        "input": [
+          "place 500 r2",
+          "extract 35 r3"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "route 900 r2",
+          "place 1024 r1",
+          "route 90 r2",
+          "route 1024 r2"
+        ],
+        "expected": "1024\n900\n90"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "What is the effect of a low reading between peaks?",
+    "hint": "It separates the peaks into two runs even when their MiB values are equal.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Compress neighboring equal readings before inserting samples into a three-item heap."
+  },
+  {
+    "lang": "Linux",
+    "title": "Worker saturation order",
+    "brief": "Each utilization sample contains stage, resident MiB and a worker name. Print worker names with a 1024 MiB sample, one per consecutive worker run among qualifying samples.",
+    "starter": "grep ' 1024 ' run.log | cut -d ' ' -f 3 | sort -u",
+    "solution": "grep ' 1024 ' run.log | cut -d ' ' -f 3 | uniq",
+    "tests": [
+      {
+        "input": [
+          "extract 1024 r3",
+          "route 12 r1",
+          "route 90 r2",
+          "extract 35 r3",
+          "route 90 r2",
+          "place 1024 r1",
+          "route 1024 r1",
+          "route 12 r1"
+        ],
+        "expected": "r3\nr1"
+      },
+      {
+        "input": [
+          "extract 1024 r3",
+          "route 1024 r1",
+          "extract 1024 r3",
+          "route 1024 r2",
+          "route 1024 r2"
+        ],
+        "expected": "r3\nr1\nr3\nr2"
+      },
+      {
+        "input": [
+          "route 1024 r1"
+        ],
+        "expected": "r1"
+      },
+      {
+        "input": [
+          "cts 35 r1",
+          "cts 35 r1"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "route 1024 r2",
+          "extract 1024 r3",
+          "cts 90 r1",
+          "cts 90 r1",
+          "route 1024 r2"
+        ],
+        "expected": "r2\nr3\nr2"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "What if one worker saturates again later?",
+    "hint": "It appears again if another qualifying worker separates the two episodes.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Track the last worker emitted at the saturation level."
+  },
+  {
+    "lang": "Linux",
+    "title": "Smallest initial allocations",
+    "brief": "Each utilization sample contains stage, resident MiB and a worker name. For the first five samples from r1, output the two smallest resident sizes, larger one first. Keep ties.",
+    "starter": "grep ' r1$' run.log | head -n 5 | cut -d ' ' -f 2 | sort -nr | head -n 2",
+    "solution": "grep ' r1$' run.log | head -n 5 | cut -d ' ' -f 2 | sort -n | head -n 2 | sort -nr",
+    "tests": [
+      {
+        "input": [
+          "place 1024 r1",
+          "route 1024 r1",
+          "route 1024 r1",
+          "cts 90 r1",
+          "place 500 r2",
+          "place 1024 r1",
+          "cts 35 r1",
+          "route 90 r1"
+        ],
+        "expected": "1024\n90"
+      },
+      {
+        "input": [
+          "extract 1024 r3",
+          "route 900 r2",
+          "extract 1024 r3",
+          "extract 1024 r3",
+          "extract 1024 r3",
+          "place 1024 r1",
+          "route 1024 r1",
+          "cts 35 r1",
+          "extract 1024 r3",
+          "cts 90 r1",
+          "cts 900 r3",
+          "cts 35 r1"
+        ],
+        "expected": "35\n35"
+      },
+      {
+        "input": [
+          "route 1024 r1"
+        ],
+        "expected": "1024"
+      },
+      {
+        "input": [
+          "route 9 r3",
+          "route 9 r3"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "route 1024 r1",
+          "cts 35 r1",
+          "route 90 r2",
+          "route 90 r2"
+        ],
+        "expected": "1024\n35"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Why sort twice?",
+    "hint": "The selection uses the smallest values, but the presentation orders those values descending.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Track the two smallest values in five readings and emit them in reverse."
+  },
+  {
+    "lang": "Linux",
+    "title": "Largest repeated footprint",
+    "brief": "Each utilization sample contains stage, resident MiB and a worker name. Print the largest MiB number observed at least twice across all stages and workers.",
+    "starter": "cut -d ' ' -f 2 run.log | uniq -d | sort -n | tail -n 1",
+    "solution": "cut -d ' ' -f 2 run.log | sort -n | uniq -d | tail -n 1",
+    "tests": [
+      {
+        "input": [
+          "place 35 r3",
+          "cts 90 r1",
+          "route 9 r3",
+          "cts 35 r1",
+          "route 9 r3",
+          "route 9 r3",
+          "place 500 r2"
+        ],
+        "expected": "35"
+      },
+      {
+        "input": [
+          "place 500 r2",
+          "cts 900 r3",
+          "place 500 r2"
+        ],
+        "expected": "500"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "route 90 r1",
+          "cts 35 r1"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "extract 1024 r3",
+          "cts 90 r1",
+          "extract 1024 r3",
+          "route 90 r1"
+        ],
+        "expected": "1024"
+      },
+      {
+        "input": [
+          "cts 12 r2",
+          "cts 12 r2"
+        ],
+        "expected": "12"
+      }
+    ],
+    "probe": "Can another worker provide the second observation?",
+    "hint": "Yes. The grouping key contains only the footprint.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Maintain counts and update a running maximum when a size reaches two observations."
+  },
+  {
+    "lang": "Linux",
+    "title": "Distinct readings at startup",
+    "brief": "Each utilization sample contains stage, resident MiB and a worker name. Count distinct resident sizes in the first four rows, across all workers.",
+    "starter": "cut -d ' ' -f 2 run.log | sort -u | head -n 4 | wc -l",
+    "solution": "head -n 4 run.log | cut -d ' ' -f 2 | sort -u | wc -l",
+    "tests": [
+      {
+        "input": [
+          "cts 12 r2",
+          "cts 12 r2",
+          "route 12 r1",
+          "extract 35 r3",
+          "route 90 r1",
+          "place 1024 r1",
+          "place 500 r2",
+          "place 1024 r1",
+          "route 12 r1"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "cts 900 r3",
+          "cts 900 r3",
+          "cts 900 r3",
+          "cts 900 r3",
+          "place 1024 r1"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "route 90 r2"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "cts 35 r1",
+          "route 12 r1",
+          "route 90 r2",
+          "route 12 r1"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [
+          "route 90 r2",
+          "route 1024 r2",
+          "route 900 r2",
+          "place 35 r3"
+        ],
+        "expected": "4"
+      }
+    ],
+    "probe": "Must this scan the full log?",
+    "hint": "No. Only four input rows can influence the answer.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Read four records into a set keyed by MiB."
+  },
+  {
+    "lang": "Linux",
+    "title": "Smallest recent allocation classes",
+    "brief": "Each utilization sample contains stage, resident MiB and a worker name. For the last six samples, output the lowest three distinct MiB values in descending numeric order.",
+    "starter": "tail -n 6 run.log | cut -d ' ' -f 2 | sort -nru | head -n 3",
+    "solution": "tail -n 6 run.log | cut -d ' ' -f 2 | sort -nu | head -n 3 | sort -nr",
+    "tests": [
+      {
+        "input": [
+          "extract 35 r3",
+          "place 500 r2",
+          "extract 1024 r3",
+          "place 500 r2",
+          "place 500 r2",
+          "cts 900 r3",
+          "cts 90 r1"
+        ],
+        "expected": "900\n500\n90"
+      },
+      {
+        "input": [
+          "place 35 r3",
+          "cts 12 r2",
+          "cts 90 r1",
+          "route 9 r3",
+          "place 35 r3",
+          "extract 35 r3",
+          "place 35 r3"
+        ],
+        "expected": "35\n12\n9"
+      },
+      {
+        "input": [
+          "route 90 r2"
+        ],
+        "expected": "90"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "route 12 r1",
+          "route 12 r1",
+          "route 90 r1",
+          "extract 1024 r3"
+        ],
+        "expected": "1024\n90\n12"
+      },
+      {
+        "input": [
+          "route 90 r2",
+          "place 500 r2",
+          "extract 35 r3"
+        ],
+        "expected": "500\n90\n35"
+      }
+    ],
+    "probe": "Can a repeated reading consume two slots?",
+    "hint": "Each size represents one class. Repetitions must be removed before taking three.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Sort the set of six recent readings, select the lowest three and reverse them."
+  },
+  {
+    "lang": "Linux",
+    "title": "Workers by stage order",
+    "brief": "Each utilization sample contains stage, resident MiB and a worker name. Sort all distinct sample rows ascending as text. From this ordered list print the first three worker labels, including repeats.",
+    "starter": "cut -d ' ' -f 3 run.log | sort -u | head -n 3",
+    "solution": "sort -u run.log | head -n 3 | cut -d ' ' -f 3",
+    "tests": [
+      {
+        "input": [
+          "route 900 r2",
+          "route 900 r2",
+          "place 1024 r1",
+          "extract 35 r3",
+          "route 1024 r2",
+          "extract 35 r3",
+          "route 1024 r2"
+        ],
+        "expected": "r3\nr1\nr2"
+      },
+      {
+        "input": [
+          "cts 12 r2",
+          "cts 12 r2",
+          "route 9 r3",
+          "route 900 r2"
+        ],
+        "expected": "r2\nr3\nr2"
+      },
+      {
+        "input": [
+          "route 90 r2"
+        ],
+        "expected": "r2"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "cts 90 r1",
+          "cts 90 r1",
+          "route 1024 r2",
+          "cts 900 r3"
+        ],
+        "expected": "r1\nr3\nr2"
+      },
+      {
+        "input": [
+          "cts 900 r3",
+          "place 500 r2",
+          "route 90 r1"
+        ],
+        "expected": "r3\nr2\nr1"
+      }
+    ],
+    "probe": "Which field breaks a stage tie?",
+    "hint": "The resident size is compared as text before the worker field is considered.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Keep the three smallest distinct full rows and extract worker names last."
+  },
+  {
+    "lang": "Linux",
+    "title": "Route worker overlap",
+    "brief": "Each utilization sample contains stage, resident MiB and a worker name. Count workers with repeated consecutive route samples, counting each qualifying worker once even if multiple runs qualify.",
+    "starter": "grep '^route ' run.log | cut -d ' ' -f 3 | uniq -d | wc -l",
+    "solution": "grep '^route ' run.log | cut -d ' ' -f 3 | uniq -d | sort -u | wc -l",
+    "tests": [
+      {
+        "input": [
+          "route 12 r1",
+          "route 12 r1",
+          "route 12 r1",
+          "extract 1024 r3",
+          "route 90 r2",
+          "route 90 r1",
+          "extract 1024 r3",
+          "route 12 r1"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "place 500 r2",
+          "route 900 r2",
+          "extract 1024 r3",
+          "route 900 r2",
+          "route 1024 r2",
+          "route 1024 r1",
+          "cts 90 r1",
+          "route 1024 r1",
+          "route 1024 r2",
+          "route 1024 r2"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "place 500 r2",
+          "place 500 r2"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "cts 12 r2",
+          "cts 12 r2"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "route 1024 r1",
+          "extract 1024 r3",
+          "extract 1024 r3",
+          "route 90 r1"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "How many runs can one worker contribute?",
+    "hint": "Several, but the final worker set includes the label only once.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Mark a worker as soon as it appears twice consecutively in the route stream."
+  },
+  {
+    "lang": "Linux",
+    "title": "Oldest queued IDs",
+    "brief": "Scheduler records contain state, queue, job ID and owner. IDs are integers. Across WAIT rows, print the three smallest distinct job IDs in ascending order.",
+    "starter": "grep '^WAIT ' run.log | cut -d ' ' -f 3 | sort -u | head -n 3",
+    "solution": "grep '^WAIT ' run.log | cut -d ' ' -f 3 | sort -nu | head -n 3",
+    "tests": [
+      {
+        "input": [
+          "RUN slow 3 dev",
+          "RUN slow 3 dev",
+          "WAIT slow 10 ana",
+          "WAIT fast 101 ana",
+          "WAIT fast 9 lin",
+          "WAIT slow 11 lin",
+          "WAIT slow 4 dev",
+          "WAIT slow 4 dev",
+          "DONE fast 10 ana",
+          "WAIT fast 9 lin"
+        ],
+        "expected": "4\n9\n10"
+      },
+      {
+        "input": [
+          "WAIT fast 11 ana",
+          "WAIT slow 4 dev",
+          "WAIT fast 11 ana"
+        ],
+        "expected": "4\n11"
+      },
+      {
+        "input": [
+          "WAIT fast 9 dev"
+        ],
+        "expected": "9"
+      },
+      {
+        "input": [
+          "RUN slow 3 dev",
+          "RUN slow 3 dev"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "WAIT fast 9 dev",
+          "RUN slow 8 lin",
+          "WAIT fast 101 ana",
+          "WAIT fast 12 dev"
+        ],
+        "expected": "9\n12\n101"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Do IDs always represent age?",
+    "hint": "Only a scheduler that issues monotonic IDs gives that interpretation. The selection here is numeric.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Maintain a bounded ordered set of the three smallest queued IDs."
+  },
+  {
+    "lang": "Linux",
+    "title": "Queue handoffs",
+    "brief": "Scheduler records contain state, queue, job ID and owner. IDs are integers. Read only RUN rows. Collapse neighboring equal queues and print the first queue of the last two runs.",
+    "starter": "grep '^RUN ' run.log | cut -d ' ' -f 2 | tail -n 2 | uniq | head -n 1",
+    "solution": "grep '^RUN ' run.log | cut -d ' ' -f 2 | uniq | tail -n 2 | head -n 1",
+    "tests": [
+      {
+        "input": [
+          "WAIT slow 11 lin",
+          "RUN fast 15 lin",
+          "DROP slow 11 dev",
+          "RUN slow 3 dev",
+          "DROP slow 11 dev",
+          "RUN fast 20 ana",
+          "RUN fast 15 lin",
+          "DROP slow 11 dev"
+        ],
+        "expected": "slow"
+      },
+      {
+        "input": [
+          "DONE slow 9 lin",
+          "RUN fast 15 lin",
+          "RUN slow 3 dev",
+          "DONE slow 9 lin",
+          "RUN slow 3 dev"
+        ],
+        "expected": "fast"
+      },
+      {
+        "input": [
+          "RUN fast 20 ana"
+        ],
+        "expected": "fast"
+      },
+      {
+        "input": [
+          "DONE fast 10 ana",
+          "DONE fast 10 ana"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "WAIT fast 101 ana",
+          "RUN fast 20 ana",
+          "DONE slow 9 lin",
+          "RUN fast 15 lin"
+        ],
+        "expected": "fast"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "What if there has only been one RUN queue?",
+    "hint": "That queue is the sole member of the final window.",
+    "complexity": "O(N) time for N bounded rows. A streaming tail retains only its fixed window.",
+    "alternative": "Keep the two most recent distinct consecutive queue labels."
+  },
+  {
+    "lang": "Linux",
+    "title": "Jobs ahead of a handoff",
+    "brief": "Scheduler records contain state, queue, job ID and owner. IDs are integers. Of the first four WAIT rows, count those assigned to fast that are not owned by ana.",
+    "starter": "grep '^WAIT ' run.log | grep ' fast ' | head -n 4 | grep -v ' ana$' | wc -l",
+    "solution": "grep '^WAIT ' run.log | head -n 4 | grep ' fast ' | grep -v ' ana$' | wc -l",
+    "tests": [
+      {
+        "input": [
+          "RUN slow 8 lin",
+          "WAIT slow 11 lin",
+          "WAIT slow 10 ana",
+          "DROP slow 11 dev",
+          "WAIT fast 9 dev",
+          "WAIT fast 9 dev",
+          "WAIT fast 12 dev"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "WAIT slow 4 dev",
+          "WAIT fast 12 dev",
+          "WAIT slow 10 ana",
+          "WAIT fast 11 ana",
+          "WAIT fast 12 dev"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "WAIT fast 9 dev"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "WAIT fast 11 ana",
+          "DROP slow 11 dev"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "WAIT fast 9 dev",
+          "WAIT fast 9 dev",
+          "WAIT fast 9 dev",
+          "DONE slow 9 lin"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "Can a slow job affect the count?",
+    "hint": "A slow job occupies a position in the four-row window even though it contributes zero.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Stop after the fourth waiting job and accumulate eligible fast jobs."
+  },
+  {
+    "lang": "Linux",
+    "title": "Fast queue owners",
+    "brief": "Scheduler records contain state, queue, job ID and owner. IDs are integers. Among distinct owners with fast queue records, return the last two alphabetically, greatest name first.",
+    "starter": "grep ' fast ' run.log | cut -d ' ' -f 4 | sort -u | tail -n 2",
+    "solution": "grep ' fast ' run.log | cut -d ' ' -f 4 | sort -ru | head -n 2",
+    "tests": [
+      {
+        "input": [
+          "RUN slow 120 ana",
+          "RUN fast 15 lin",
+          "RUN slow 3 dev",
+          "RUN fast 15 lin",
+          "WAIT fast 101 ana",
+          "WAIT fast 9 dev",
+          "WAIT fast 12 dev"
+        ],
+        "expected": "lin\ndev"
+      },
+      {
+        "input": [
+          "WAIT slow 11 lin",
+          "WAIT slow 11 lin",
+          "WAIT fast 11 ana",
+          "WAIT fast 9 dev"
+        ],
+        "expected": "dev\nana"
+      },
+      {
+        "input": [
+          "RUN fast 20 ana"
+        ],
+        "expected": "ana"
+      },
+      {
+        "input": [
+          "DONE slow 9 lin",
+          "WAIT slow 4 dev"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "WAIT fast 11 ana",
+          "RUN fast 15 lin",
+          "RUN slow 120 ana",
+          "RUN slow 120 ana"
+        ],
+        "expected": "lin\nana"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "How do repeated jobs affect owner rank?",
+    "hint": "They do not. The ranking key is the distinct owner label.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Track the two largest different names from fast rows."
+  },
+  {
+    "lang": "Linux",
+    "title": "Completed identifier audit",
+    "brief": "Scheduler records contain state, queue, job ID and owner. IDs are integers. Exclude RUN and WAIT records. Return the count of distinct remaining job IDs.",
+    "starter": "grep -v '^RUN ' run.log | grep -v '^WAIT ' | cut -d ' ' -f 3 | wc -l",
+    "solution": "grep -v '^RUN ' run.log | grep -v '^WAIT ' | cut -d ' ' -f 3 | sort -nu | wc -l",
+    "tests": [
+      {
+        "input": [
+          "DONE slow 9 lin",
+          "WAIT slow 10 ana",
+          "DROP slow 11 dev",
+          "DROP fast 2 ana",
+          "WAIT slow 11 lin",
+          "DROP slow 11 dev",
+          "DROP slow 11 dev",
+          "RUN slow 120 ana"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [
+          "DONE slow 9 lin",
+          "DONE slow 9 lin"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "DONE slow 9 lin"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "WAIT slow 11 lin",
+          "WAIT slow 4 dev"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "DROP fast 2 ana",
+          "WAIT slow 11 lin",
+          "DROP slow 11 dev",
+          "WAIT slow 11 lin"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "Does sort direction matter for a cardinality?",
+    "hint": "No. Any ordering that groups equal IDs suffices.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Use a set of job IDs from terminal states."
+  },
+  {
+    "lang": "Linux",
+    "title": "Most recent waiters",
+    "brief": "Scheduler records contain state, queue, job ID and owner. IDs are integers. From the final four WAIT rows print owner names that occur at least twice in that window, once each in ascending order.",
+    "starter": "grep '^WAIT ' run.log | cut -d ' ' -f 4 | sort | uniq -d | tail -n 4",
+    "solution": "grep '^WAIT ' run.log | tail -n 4 | cut -d ' ' -f 4 | sort | uniq -d",
+    "tests": [
+      {
+        "input": [
+          "RUN slow 8 lin",
+          "RUN slow 8 lin",
+          "RUN slow 8 lin",
+          "RUN slow 8 lin",
+          "WAIT fast 9 dev",
+          "WAIT fast 11 ana",
+          "DONE fast 10 ana",
+          "WAIT slow 11 lin",
+          "DONE slow 9 lin",
+          "WAIT fast 12 dev",
+          "WAIT fast 101 ana"
+        ],
+        "expected": "ana"
+      },
+      {
+        "input": [
+          "WAIT slow 10 ana",
+          "WAIT slow 10 ana",
+          "WAIT fast 9 dev",
+          "WAIT slow 10 ana",
+          "WAIT slow 10 ana",
+          "WAIT slow 10 ana",
+          "WAIT slow 4 dev",
+          "DONE fast 10 ana",
+          "WAIT fast 9 dev",
+          "WAIT fast 9 lin",
+          "WAIT fast 9 lin"
+        ],
+        "expected": "dev\nlin"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "DONE fast 10 ana",
+          "WAIT fast 12 dev"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "WAIT fast 9 lin",
+          "RUN slow 120 ana",
+          "DROP fast 2 ana",
+          "WAIT fast 9 lin"
+        ],
+        "expected": "lin"
+      },
+      {
+        "input": [
+          "WAIT fast 9 dev",
+          "WAIT fast 9 dev"
+        ],
+        "expected": "dev"
+      }
+    ],
+    "probe": "Why is sorting before the window unsafe?",
+    "hint": "It replaces arrival order with owner order and changes membership.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Count owners in a four-entry deque, then sort those with frequency above one."
+  },
+  {
+    "lang": "Linux",
+    "title": "Drop owner runs",
+    "brief": "Scheduler records contain state, queue, job ID and owner. IDs are integers. Among DROP rows print one owner per consecutive run, in reverse alphabetical order. Retain separate runs for a returning owner.",
+    "starter": "grep '^DROP ' run.log | cut -d ' ' -f 4 | sort -ru",
+    "solution": "grep '^DROP ' run.log | cut -d ' ' -f 4 | uniq | sort -r",
+    "tests": [
+      {
+        "input": [
+          "WAIT slow 11 lin",
+          "DROP fast 2 ana",
+          "WAIT slow 11 lin",
+          "DROP slow 11 dev",
+          "RUN slow 120 ana",
+          "DROP fast 2 ana",
+          "DONE slow 9 lin"
+        ],
+        "expected": "dev\nana\nana"
+      },
+      {
+        "input": [
+          "DROP slow 11 dev",
+          "WAIT slow 11 lin",
+          "DROP fast 2 ana",
+          "DROP slow 11 dev"
+        ],
+        "expected": "dev\ndev\nana"
+      },
+      {
+        "input": [
+          "DROP fast 2 ana"
+        ],
+        "expected": "ana"
+      },
+      {
+        "input": [
+          "WAIT slow 10 ana",
+          "WAIT slow 11 lin"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "DROP slow 11 dev",
+          "RUN slow 8 lin",
+          "DROP slow 11 dev",
+          "DONE fast 10 ana"
+        ],
+        "expected": "dev"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Do resumed runs survive sorting?",
+    "hint": "Yes, provided each run becomes one row before sorting and no later stage removes duplicates.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Compress the owner stream and sort its labels descending."
+  },
+  {
+    "lang": "Linux",
+    "title": "Job ID echo",
+    "brief": "Scheduler records contain state, queue, job ID and owner. IDs are integers. Find adjacent identical job IDs in the original sequence, even across state changes. Print the smallest repeated-run ID.",
+    "starter": "cut -d ' ' -f 3 run.log | sort -n | uniq -d | head -n 1",
+    "solution": "cut -d ' ' -f 3 run.log | uniq -d | sort -n | head -n 1",
+    "tests": [
+      {
+        "input": [
+          "RUN fast 20 ana",
+          "RUN slow 120 ana",
+          "RUN slow 120 ana",
+          "DROP slow 11 dev",
+          "RUN fast 15 lin",
+          "WAIT fast 101 ana",
+          "RUN fast 15 lin",
+          "RUN fast 15 lin",
+          "RUN fast 20 ana",
+          "WAIT slow 11 lin",
+          "RUN fast 20 ana"
+        ],
+        "expected": "15"
+      },
+      {
+        "input": [
+          "RUN slow 3 dev",
+          "RUN fast 20 ana",
+          "WAIT slow 11 lin",
+          "DROP slow 11 dev",
+          "WAIT slow 11 lin",
+          "WAIT fast 12 dev",
+          "RUN fast 20 ana",
+          "DROP slow 11 dev",
+          "RUN slow 3 dev",
+          "RUN fast 20 ana"
+        ],
+        "expected": "11"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "DONE fast 10 ana",
+          "WAIT fast 11 ana"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "WAIT slow 10 ana",
+          "DROP fast 2 ana",
+          "DROP fast 2 ana",
+          "RUN slow 120 ana"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "WAIT slow 10 ana",
+          "WAIT slow 10 ana"
+        ],
+        "expected": "10"
+      }
+    ],
+    "probe": "Does a long run require a counter?",
+    "hint": "No. A matching neighbor is enough to update the minimum.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Compare the current ID with its predecessor and update a numeric minimum."
+  },
+  {
+    "lang": "Linux",
+    "title": "Failed library sequence",
+    "brief": "Rows contain a corner code, check mode, library tag and outcome. For each FAIL in setup mode return the library tag, skipping only consecutive repeats. Keep the first three runs.",
+    "starter": "grep ' setup ' run.log | grep ' FAIL$' | cut -d ' ' -f 3 | head -n 3 | uniq",
+    "solution": "grep ' setup ' run.log | grep ' FAIL$' | cut -d ' ' -f 3 | uniq | head -n 3",
+    "tests": [
+      {
+        "input": [
+          "TT setup fast FAIL",
+          "TT setup fast FAIL",
+          "TT hold low FAIL",
+          "TT setup fast FAIL",
+          "TT setup low SKIP",
+          "TT hold low FAIL",
+          "FF hold std PASS",
+          "FF setup std FAIL",
+          "SS setup low FAIL",
+          "FF setup std FAIL"
+        ],
+        "expected": "fast\nstd\nlow"
+      },
+      {
+        "input": [
+          "TT setup std PASS",
+          "TT setup fast FAIL",
+          "SS hold low FAIL",
+          "FF setup fast FAIL",
+          "TT setup fast FAIL",
+          "TT setup fast FAIL",
+          "TT setup std PASS",
+          "SS setup std FAIL",
+          "TT hold low FAIL",
+          "TT setup fast FAIL"
+        ],
+        "expected": "fast\nstd\nfast"
+      },
+      {
+        "input": [
+          "SS setup std FAIL"
+        ],
+        "expected": "std"
+      },
+      {
+        "input": [
+          "FF hold std PASS",
+          "FF hold std PASS"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "SS setup std FAIL",
+          "TT setup fast FAIL",
+          "SS setup std FAIL",
+          "SS hold fast SKIP",
+          "SS hold low FAIL"
+        ],
+        "expected": "std\nfast\nstd"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Does a passing setup row reset a run?",
+    "hint": "No. Runs are formed after all nonqualifying rows have been removed.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Stop after emitting the third distinct consecutive failed setup library."
+  },
+  {
+    "lang": "Linux",
+    "title": "Completed corner samples",
+    "brief": "Rows contain a corner code, check mode, library tag and outcome. Ignore SKIP and sort the full remaining rows ascending. Print the corner code for each of the first four rows, preserving multiplicity.",
+    "starter": "grep -v ' SKIP$' run.log | sort -u | head -n 4 | cut -d ' ' -f 1",
+    "solution": "grep -v ' SKIP$' run.log | sort | head -n 4 | cut -d ' ' -f 1",
+    "tests": [
+      {
+        "input": [
+          "TT setup fast PASS",
+          "SS setup fast PASS",
+          "SS setup fast PASS",
+          "TT setup low SKIP",
+          "TT hold std FAIL",
+          "FF setup fast FAIL",
+          "SS hold fast SKIP"
+        ],
+        "expected": "FF\nSS\nSS\nTT"
+      },
+      {
+        "input": [
+          "SS setup std PASS",
+          "TT setup fast FAIL",
+          "SS hold low FAIL",
+          "TT setup fast FAIL"
+        ],
+        "expected": "SS\nSS\nTT\nTT"
+      },
+      {
+        "input": [
+          "SS setup std FAIL"
+        ],
+        "expected": "SS"
+      },
+      {
+        "input": [
+          "TT setup low SKIP",
+          "TT setup low SKIP",
+          "TT setup low SKIP"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "FF hold std PASS",
+          "SS hold std PASS",
+          "TT hold low FAIL",
+          "FF hold fast PASS"
+        ],
+        "expected": "FF\nFF\nSS\nTT"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Why can repeated rows be meaningful?",
+    "hint": "A rerun is an independent completed sample under the given counting rule.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Order completed records and project the first field from the smallest four."
+  },
+  {
+    "lang": "Linux",
+    "title": "Distinct failing combinations",
+    "brief": "Rows contain a corner code, check mode, library tag and outcome. Count distinct full FAIL rows. Each corner, mode and library combination counts once.",
+    "starter": "grep ' FAIL$' run.log | cut -d ' ' -f 1 | sort -u | wc -l",
+    "solution": "grep ' FAIL$' run.log | sort -u | wc -l",
+    "tests": [
+      {
+        "input": [
+          "SS setup low FAIL",
+          "FF hold fast PASS",
+          "FF setup fast FAIL",
+          "SS setup low FAIL",
+          "SS setup fast PASS",
+          "SS setup low FAIL",
+          "FF hold low FAIL"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [
+          "SS hold low FAIL",
+          "SS hold low FAIL",
+          "SS setup std FAIL"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "SS setup std FAIL"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "SS setup std PASS",
+          "SS setup std PASS"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "SS hold low FAIL",
+          "SS setup low FAIL",
+          "FF setup fast FAIL",
+          "SS setup std FAIL",
+          "FF setup std FAIL"
+        ],
+        "expected": "5"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "Is the outcome part of the effective key?",
+    "hint": "It is constant after filtering. The other three fields distinguish failed combinations.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Collect tuples of corner, mode and library for failing records."
+  },
+  {
+    "lang": "Linux",
+    "title": "Hold review order",
+    "brief": "Rows contain a corner code, check mode, library tag and outcome. For hold checks, sort complete rows descending and print one corner label per run in that sorted order.",
+    "starter": "grep ' hold ' run.log | sort -r | cut -d ' ' -f 1",
+    "solution": "grep ' hold ' run.log | sort -r | cut -d ' ' -f 1 | uniq",
+    "tests": [
+      {
+        "input": [
+          "TT setup fast FAIL",
+          "FF hold fast PASS",
+          "TT setup fast FAIL",
+          "TT setup fast FAIL",
+          "TT hold low FAIL",
+          "TT hold std FAIL",
+          "SS setup low FAIL"
+        ],
+        "expected": "TT\nFF"
+      },
+      {
+        "input": [
+          "FF hold fast PASS",
+          "FF hold fast PASS"
+        ],
+        "expected": "FF"
+      },
+      {
+        "input": [
+          "SS hold low FAIL"
+        ],
+        "expected": "SS"
+      },
+      {
+        "input": [
+          "SS setup std PASS",
+          "SS setup fast PASS"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "SS hold low FAIL",
+          "SS hold low FAIL",
+          "FF hold fast PASS",
+          "SS hold low FAIL"
+        ],
+        "expected": "SS\nFF"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Can full-row sorting be avoided?",
+    "hint": "Yes. Because the corner is the first field, reverse sorting unique corner names gives the same order.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Project the corner first and reverse-sort unique names."
+  },
+  {
+    "lang": "Linux",
+    "title": "Skipped cases in the tail",
+    "brief": "Rows contain a corner code, check mode, library tag and outcome. From the last five records, print the final SKIP row in full, if present.",
+    "starter": "grep ' SKIP$' run.log | tail -n 5 | tail -n 1",
+    "solution": "tail -n 5 run.log | grep ' SKIP$' | tail -n 1",
+    "tests": [
+      {
+        "input": [
+          "SS hold fast SKIP",
+          "TT setup low SKIP",
+          "FF hold low FAIL"
+        ],
+        "expected": "TT setup low SKIP"
+      },
+      {
+        "input": [
+          "TT setup low SKIP",
+          "SS hold low PASS",
+          "SS hold low PASS",
+          "SS hold low PASS",
+          "SS hold low PASS",
+          "SS hold low PASS",
+          "TT setup std PASS"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "SS setup low FAIL",
+          "SS hold fast SKIP",
+          "SS hold std PASS",
+          "SS hold low PASS",
+          "SS hold std PASS",
+          "FF hold low FAIL",
+          "SS hold std PASS"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "FF hold low FAIL",
+          "FF hold low FAIL"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "TT setup std PASS",
+          "SS hold fast SKIP",
+          "TT hold std FAIL",
+          "SS setup low FAIL",
+          "SS hold std PASS",
+          "TT setup fast FAIL"
+        ],
+        "expected": "SS hold fast SKIP"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Can a valid skip be too old?",
+    "hint": "Yes. An earlier skip disappears when five newer records fill the window.",
+    "complexity": "O(N) time for N bounded rows. A streaming tail retains only its fixed window.",
+    "alternative": "Remember the most recent skipped line and its distance from EOF."
+  },
+  {
+    "lang": "Linux",
+    "title": "Library transition footprint",
+    "brief": "Rows contain a corner code, check mode, library tag and outcome. For SS, print alphabetically the distinct libraries that appear in adjacent equal-library runs of at least two rows.",
+    "starter": "grep '^SS ' run.log | cut -d ' ' -f 3 | sort | uniq -d",
+    "solution": "grep '^SS ' run.log | cut -d ' ' -f 3 | uniq -d | sort -u",
+    "tests": [
+      {
+        "input": [
+          "FF hold fast PASS",
+          "SS setup fast PASS",
+          "SS hold low PASS",
+          "SS setup low FAIL",
+          "SS setup std PASS",
+          "SS setup low FAIL",
+          "SS setup std PASS"
+        ],
+        "expected": "low"
+      },
+      {
+        "input": [
+          "SS hold low PASS",
+          "FF setup std FAIL",
+          "SS hold std PASS",
+          "FF hold low FAIL",
+          "SS hold std PASS",
+          "SS hold low FAIL",
+          "FF hold std PASS",
+          "TT setup low SKIP",
+          "SS hold std PASS",
+          "SS hold std PASS"
+        ],
+        "expected": "std"
+      },
+      {
+        "input": [
+          "SS hold fast SKIP",
+          "SS hold fast SKIP",
+          "SS hold low FAIL",
+          "SS hold low FAIL",
+          "SS hold low PASS"
+        ],
+        "expected": "fast\nlow"
+      },
+      {
+        "input": [
+          "FF hold low FAIL",
+          "FF hold low FAIL"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "SS setup std FAIL",
+          "SS setup std FAIL",
+          "SS hold low PASS",
+          "SS hold low PASS",
+          "FF hold std PASS"
+        ],
+        "expected": "low\nstd"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Must the mode also match?",
+    "hint": "No. The comparison uses only the library within the SS stream.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Add a library to a set whenever its label equals the previous SS library."
+  },
+  {
+    "lang": "Linux",
+    "title": "Repeated failed corners by recency",
+    "brief": "Rows contain a corner code, check mode, library tag and outcome. For FAIL rows, emit a corner once per consecutive run of length at least two. Keep only the last two such runs in order.",
+    "starter": "grep ' FAIL$' run.log | cut -d ' ' -f 1 | uniq | tail -n 2",
+    "solution": "grep ' FAIL$' run.log | cut -d ' ' -f 1 | uniq -d | tail -n 2",
+    "tests": [
+      {
+        "input": [
+          "TT hold low FAIL",
+          "TT setup fast FAIL",
+          "FF hold low FAIL",
+          "FF hold low FAIL",
+          "TT hold low FAIL",
+          "TT hold low FAIL",
+          "SS hold low FAIL"
+        ],
+        "expected": "FF\nTT"
+      },
+      {
+        "input": [
+          "TT hold std FAIL",
+          "SS setup std PASS",
+          "SS setup std PASS",
+          "SS setup std PASS",
+          "SS setup std PASS",
+          "TT hold low FAIL",
+          "FF setup fast FAIL",
+          "TT hold std FAIL",
+          "TT hold std FAIL"
+        ],
+        "expected": "TT\nTT"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "SS hold low FAIL",
+          "TT setup std PASS"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "TT hold low FAIL",
+          "TT hold low FAIL",
+          "FF setup std FAIL",
+          "FF setup std FAIL",
+          "TT hold low FAIL"
+        ],
+        "expected": "TT\nFF"
+      },
+      {
+        "input": [
+          "TT hold low FAIL",
+          "TT hold low FAIL"
+        ],
+        "expected": "TT"
+      }
+    ],
+    "probe": "Can the last failing corner be absent?",
+    "hint": "A final singleton run produces no label.",
+    "complexity": "O(N) time for N bounded rows. A streaming tail retains only its fixed window.",
+    "alternative": "Enqueue a corner on its second consecutive failure and retain two entries."
+  },
+  {
+    "lang": "Linux",
+    "title": "First sorted nonstandard pass",
+    "brief": "Rows contain a corner code, check mode, library tag and outcome. From PASS rows, ignore std. Return the smallest remaining full row in text order.",
+    "starter": "grep ' PASS$' run.log | grep -v ' std ' | head -n 1",
+    "solution": "grep ' PASS$' run.log | grep -v ' std ' | sort | head -n 1",
+    "tests": [
+      {
+        "input": [
+          "TT setup fast PASS",
+          "SS setup std PASS",
+          "SS hold low PASS",
+          "SS setup std PASS",
+          "FF hold std PASS",
+          "SS setup low FAIL",
+          "SS hold low FAIL"
+        ],
+        "expected": "SS hold low PASS"
+      },
+      {
+        "input": [
+          "SS setup fast PASS",
+          "TT hold low FAIL",
+          "FF hold fast PASS",
+          "TT hold low FAIL"
+        ],
+        "expected": "FF hold fast PASS"
+      },
+      {
+        "input": [
+          "TT setup fast PASS"
+        ],
+        "expected": "TT setup fast PASS"
+      },
+      {
+        "input": [
+          "TT setup std PASS",
+          "SS hold low FAIL"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "TT setup low SKIP",
+          "TT hold low FAIL",
+          "TT hold std FAIL",
+          "SS setup fast PASS"
+        ],
+        "expected": "SS setup fast PASS"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Which sort key resolves a tie within a corner?",
+    "hint": "The remaining text, beginning with mode, determines the order.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Track the smallest complete eligible row during one scan."
+  },
+  {
+    "lang": "Linux",
+    "title": "Failure seed diversity",
+    "brief": "A regression row contains test name, integer seed and verdict. Of the earliest six FAIL rows, count distinct seeds used by dma tests.",
+    "starter": "grep '^dma ' run.log | grep ' FAIL$' | head -n 6 | cut -d ' ' -f 2 | sort -u | wc -l",
+    "solution": "grep ' FAIL$' run.log | head -n 6 | grep '^dma ' | cut -d ' ' -f 2 | sort -u | wc -l",
+    "tests": [
+      {
+        "input": [
+          "uart 9 FAIL",
+          "uart 9 FAIL",
+          "spi 4 PASS",
+          "dma 10 FAIL",
+          "dma 10 FAIL",
+          "boot 2 FAIL",
+          "boot 21 TIMEOUT",
+          "dma 100 TIMEOUT",
+          "dma 9 FAIL",
+          "spi 11 FAIL",
+          "dma 2 FAIL",
+          "dma 2 PASS"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "boot 10 FAIL",
+          "boot 10 FAIL",
+          "boot 10 FAIL",
+          "boot 10 FAIL",
+          "uart 100 FAIL",
+          "boot 10 FAIL",
+          "dma 17 FAIL"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "dma 2 FAIL"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "spi 2 TIMEOUT",
+          "spi 2 TIMEOUT"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "dma 9 FAIL",
+          "dma 2 FAIL",
+          "dma 9 FAIL",
+          "dma 17 FAIL",
+          "spi 11 FAIL",
+          "boot 10 FAIL",
+          "dma 2 FAIL"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "Why might one later dma failure be ignored?",
+    "hint": "The six-row budget covers failures from the entire regression.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Increment a global failure counter and record dma seeds only within budget."
+  },
+  {
+    "lang": "Linux",
+    "title": "Timeout replay candidates",
+    "brief": "A regression row contains test name, integer seed and verdict. For TIMEOUT rows, list seeds ascending as integers. Keep only the final three entries, preserving duplicate seeds.",
+    "starter": "grep ' TIMEOUT$' run.log | cut -d ' ' -f 2 | sort -nu | tail -n 3",
+    "solution": "grep ' TIMEOUT$' run.log | cut -d ' ' -f 2 | sort -n | tail -n 3",
+    "tests": [
+      {
+        "input": [
+          "dma 100 TIMEOUT",
+          "dma 2 FAIL",
+          "dma 2 PASS",
+          "boot 21 TIMEOUT",
+          "dma 100 TIMEOUT",
+          "uart 100 FAIL",
+          "uart 100 FAIL",
+          "spi 2 TIMEOUT",
+          "uart 100 FAIL"
+        ],
+        "expected": "21\n100\n100"
+      },
+      {
+        "input": [
+          "uart 18 TIMEOUT",
+          "uart 18 TIMEOUT",
+          "uart 18 TIMEOUT"
+        ],
+        "expected": "18\n18\n18"
+      },
+      {
+        "input": [
+          "uart 18 TIMEOUT"
+        ],
+        "expected": "18"
+      },
+      {
+        "input": [
+          "uart 11 PASS",
+          "boot 120 PASS"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "dma 9 FAIL",
+          "uart 11 PASS",
+          "boot 21 TIMEOUT",
+          "uart 18 TIMEOUT",
+          "uart 18 TIMEOUT"
+        ],
+        "expected": "18\n18\n21"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "What is lost if a seed is deduplicated?",
+    "hint": "Different tests can time out with the same seed, producing separate replay requests.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Maintain the three largest seeds with multiplicity in a min-heap."
+  },
+  {
+    "lang": "Linux",
+    "title": "Passing test order",
+    "brief": "A regression row contains test name, integer seed and verdict. List the test names from PASS rows in ascending full-row text order. Retain one name per distinct row.",
+    "starter": "grep ' PASS$' run.log | cut -d ' ' -f 1 | sort -u",
+    "solution": "grep ' PASS$' run.log | sort -u | cut -d ' ' -f 1",
+    "tests": [
+      {
+        "input": [
+          "spi 4 PASS",
+          "uart 100 FAIL",
+          "dma 10 FAIL",
+          "boot 12 PASS",
+          "uart 11 PASS",
+          "boot 120 PASS",
+          "boot 12 PASS"
+        ],
+        "expected": "boot\nboot\nspi\nuart"
+      },
+      {
+        "input": [
+          "boot 120 PASS",
+          "dma 9 FAIL",
+          "boot 12 PASS",
+          "boot 120 PASS",
+          "dma 9 FAIL",
+          "dma 10 FAIL",
+          "dma 9 FAIL",
+          "spi 4 PASS"
+        ],
+        "expected": "boot\nboot\nspi"
+      },
+      {
+        "input": [
+          "boot 12 PASS"
+        ],
+        "expected": "boot"
+      },
+      {
+        "input": [
+          "uart 9 FAIL",
+          "uart 9 FAIL"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "uart 11 PASS",
+          "uart 18 TIMEOUT",
+          "boot 120 PASS",
+          "boot 21 TIMEOUT"
+        ],
+        "expected": "boot\nuart"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Why might two lines name the same test?",
+    "hint": "A different seed changes the full row and survives uniqueness.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Group passing rows by test and distinct textual seed, then print each name once per seed."
+  },
+  {
+    "lang": "Linux",
+    "title": "First unsuccessful run",
+    "brief": "A regression row contains test name, integer seed and verdict. Ignore PASS rows. Return the first full record that occurs twice in a row in the remaining stream. Print it once.",
+    "starter": "grep -v ' PASS$' run.log | uniq | head -n 1",
+    "solution": "grep -v ' PASS$' run.log | uniq -d | head -n 1",
+    "tests": [
+      {
+        "input": [
+          "boot 120 PASS",
+          "boot 120 PASS",
+          "boot 10 FAIL",
+          "dma 2 PASS",
+          "boot 9 FAIL",
+          "boot 12 PASS",
+          "boot 9 FAIL",
+          "dma 9 FAIL",
+          "dma 9 FAIL",
+          "uart 11 PASS",
+          "dma 10 FAIL"
+        ],
+        "expected": "boot 9 FAIL"
+      },
+      {
+        "input": [
+          "boot 10 FAIL",
+          "dma 9 FAIL",
+          "dma 9 FAIL"
+        ],
+        "expected": "dma 9 FAIL"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "spi 2 TIMEOUT",
+          "uart 100 FAIL"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "spi 4 PASS",
+          "boot 10 FAIL",
+          "dma 17 FAIL",
+          "dma 17 FAIL"
+        ],
+        "expected": "dma 17 FAIL"
+      },
+      {
+        "input": [
+          "uart 18 TIMEOUT",
+          "uart 18 TIMEOUT"
+        ],
+        "expected": "uart 18 TIMEOUT"
+      }
+    ],
+    "probe": "What if the same test fails with a different seed?",
+    "hint": "That is a different record and ends the run.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Compare full nonpassing rows and stop at the first equal pair."
+  },
+  {
+    "lang": "Linux",
+    "title": "Latest boot replay set",
+    "brief": "A regression row contains test name, integer seed and verdict. From the last three boot rows, print nonpassing seeds in descending numeric order, including repeats.",
+    "starter": "grep '^boot ' run.log | grep -v ' PASS$' | tail -n 3 | cut -d ' ' -f 2 | sort -nr",
+    "solution": "grep '^boot ' run.log | tail -n 3 | grep -v ' PASS$' | cut -d ' ' -f 2 | sort -nr",
+    "tests": [
+      {
+        "input": [
+          "boot 9 FAIL",
+          "boot 21 TIMEOUT",
+          "boot 9 FAIL",
+          "spi 11 FAIL",
+          "boot 120 PASS",
+          "uart 9 FAIL"
+        ],
+        "expected": "21\n9"
+      },
+      {
+        "input": [
+          "boot 10 FAIL",
+          "boot 10 FAIL",
+          "uart 9 FAIL",
+          "boot 10 FAIL",
+          "boot 120 PASS"
+        ],
+        "expected": "10\n10"
+      },
+      {
+        "input": [
+          "boot 2 FAIL"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "dma 10 FAIL",
+          "dma 10 FAIL"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "boot 120 PASS",
+          "boot 10 FAIL",
+          "boot 2 FAIL",
+          "boot 10 FAIL",
+          "boot 2 FAIL"
+        ],
+        "expected": "10\n2\n2"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Does a successful run displace an older failure?",
+    "hint": "Yes. A pass occupies one of the three boot slots.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Retain the last three boot rows, reject passes and order the remaining seeds."
+  },
+  {
+    "lang": "Linux",
+    "title": "Repeated seed count by episode",
+    "brief": "A regression row contains test name, integer seed and verdict. Collapse adjacent equal seeds across tests and verdicts. Count how many distinct seeds occur in two or more separate runs.",
+    "starter": "cut -d ' ' -f 2 run.log | sort -n | uniq -d | wc -l",
+    "solution": "cut -d ' ' -f 2 run.log | uniq | sort -n | uniq -d | wc -l",
+    "tests": [
+      {
+        "input": [
+          "dma 17 FAIL",
+          "boot 2 FAIL",
+          "dma 2 FAIL",
+          "spi 4 PASS",
+          "dma 17 FAIL"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "boot 9 FAIL",
+          "boot 9 FAIL"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "uart 11 PASS",
+          "uart 11 PASS",
+          "uart 18 TIMEOUT",
+          "uart 11 PASS",
+          "uart 18 TIMEOUT"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "uart 9 FAIL",
+          "boot 10 FAIL"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "dma 2 FAIL",
+          "dma 2 FAIL",
+          "uart 100 FAIL",
+          "uart 100 FAIL",
+          "dma 10 FAIL",
+          "uart 100 FAIL",
+          "dma 10 FAIL",
+          "boot 2 FAIL"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "How is a contiguous retry treated?",
+    "hint": "An immediate repetition remains part of the original seed run.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Record each run start and count keys with at least two starts."
+  },
+  {
+    "lang": "Linux",
+    "title": "Triage the most recent tests",
+    "brief": "A regression row contains test name, integer seed and verdict. From the last five nonpassing rows, print the alphabetically first two distinct test names, greatest name first.",
+    "starter": "grep -v ' PASS$' run.log | tail -n 5 | cut -d ' ' -f 1 | sort -ru | head -n 2",
+    "solution": "grep -v ' PASS$' run.log | tail -n 5 | cut -d ' ' -f 1 | sort -u | head -n 2 | sort -r",
+    "tests": [
+      {
+        "input": [
+          "dma 2 FAIL",
+          "boot 120 PASS",
+          "boot 12 PASS",
+          "dma 2 FAIL",
+          "uart 18 TIMEOUT",
+          "boot 9 FAIL",
+          "spi 11 FAIL",
+          "dma 10 FAIL",
+          "boot 12 PASS",
+          "uart 18 TIMEOUT",
+          "dma 17 FAIL",
+          "dma 17 FAIL"
+        ],
+        "expected": "spi\ndma"
+      },
+      {
+        "input": [
+          "spi 11 FAIL",
+          "dma 100 TIMEOUT",
+          "spi 11 FAIL",
+          "dma 100 TIMEOUT",
+          "boot 21 TIMEOUT"
+        ],
+        "expected": "dma\nboot"
+      },
+      {
+        "input": [
+          "dma 2 FAIL"
+        ],
+        "expected": "dma"
+      },
+      {
+        "input": [
+          "uart 11 PASS",
+          "uart 11 PASS"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "boot 12 PASS",
+          "boot 10 FAIL",
+          "boot 10 FAIL",
+          "spi 11 FAIL"
+        ],
+        "expected": "spi\nboot"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Which pair wins if dma, spi and uart qualify?",
+    "hint": "The two lowest names are dma and spi, displayed as spi then dma.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Take the smallest two names from a windowed set, then reverse them."
+  },
+  {
+    "lang": "Linux",
+    "title": "Timeout streak count",
+    "brief": "A regression row contains test name, integer seed and verdict. Count TIMEOUT streaks of two or more consecutive rows. Any other verdict breaks a streak.",
+    "starter": "cut -d ' ' -f 3 run.log | grep -x 'TIMEOUT' | uniq -d | wc -l",
+    "solution": "cut -d ' ' -f 3 run.log | uniq -d | grep -x 'TIMEOUT' | wc -l",
+    "tests": [
+      {
+        "input": [
+          "dma 100 TIMEOUT",
+          "dma 100 TIMEOUT",
+          "boot 12 PASS",
+          "dma 100 TIMEOUT",
+          "dma 100 TIMEOUT",
+          "boot 12 PASS",
+          "boot 12 PASS",
+          "dma 100 TIMEOUT"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "boot 21 TIMEOUT",
+          "boot 21 TIMEOUT",
+          "dma 100 TIMEOUT",
+          "boot 21 TIMEOUT",
+          "uart 9 FAIL",
+          "dma 100 TIMEOUT",
+          "spi 2 TIMEOUT",
+          "spi 2 TIMEOUT",
+          "dma 100 TIMEOUT",
+          "boot 120 PASS",
+          "spi 2 TIMEOUT",
+          "dma 100 TIMEOUT"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "uart 100 FAIL",
+          "uart 100 FAIL"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "boot 21 TIMEOUT",
+          "boot 12 PASS",
+          "boot 21 TIMEOUT",
+          "boot 21 TIMEOUT"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "boot 12 PASS"
+        ],
+        "expected": "0"
+      }
+    ],
+    "probe": "Why can filtering first undercount or overcount?",
+    "hint": "Removing intervening verdicts can merge distinct streaks or join unrelated singletons.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Count a streak on its second consecutive TIMEOUT."
+  },
+  {
+    "lang": "Linux",
+    "title": "RTL source basenames",
+    "brief": "The manifest has one file path per line. Paths have two components and one extension. Extensions are v, V, sv, SV, svh, lib, db or sdf. For rtl paths ending in lowercase .sv, print the basenames without extensions in file order.",
+    "starter": "grep '^rtl/' run.log | grep -F '.sv' | cut -d '/' -f 2 | cut -d '.' -f 1",
+    "solution": "grep '^rtl/' run.log | grep 'sv$' | cut -d '/' -f 2 | cut -d '.' -f 1",
+    "tests": [
+      {
+        "input": [
+          "lib/fast.db",
+          "rtl/mux.sv",
+          "tb/alu.sv",
+          "rtl/alu.svh",
+          "lib/fast.db",
+          "lib/fast.db",
+          "tb/alu.sv"
+        ],
+        "expected": "mux"
+      },
+      {
+        "input": [
+          "rtl/xalu.sv",
+          "rtl/alu.svh",
+          "rtl/xalu.sv",
+          "rtl/xalu.sv"
+        ],
+        "expected": "xalu\nxalu\nxalu"
+      },
+      {
+        "input": [
+          "rtl/alu.sv"
+        ],
+        "expected": "alu"
+      },
+      {
+        "input": [
+          "lib/top.v",
+          "lib/top.v"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "rtl/xalu.sv",
+          "rtl/xalu.sv",
+          "rtl/xalu.sv",
+          "rtl/xalu.sv"
+        ],
+        "expected": "xalu\nxalu\nxalu\nxalu"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "What prevents a header from slipping in?",
+    "hint": "A suffix match rejects .svh headers. The manifest limits extensions to known file types.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Check directory and exact extension, then return each stem."
+  },
+  {
+    "lang": "Linux",
+    "title": "Duplicate compilation units",
+    "brief": "The manifest has one file path per line. Paths have two components and one extension. Extensions are v, V, sv, SV, svh, lib, db or sdf. Among lowercase .sv and .v files, list filename stems occurring at least twice, once each in ascending order.",
+    "starter": "grep 'v$' run.log | cut -d '/' -f 2 | sort | uniq -d | cut -d '.' -f 1",
+    "solution": "grep 'v$' run.log | cut -d '/' -f 2 | cut -d '.' -f 1 | sort | uniq -d",
+    "tests": [
+      {
+        "input": [
+          "rtl/mux.sv",
+          "rtl/alu.sv",
+          "sim/check.sv",
+          "rtl/alu.sv",
+          "rtl/check.v"
+        ],
+        "expected": "alu\ncheck"
+      },
+      {
+        "input": [
+          "lib/top.v",
+          "lib/fast.db",
+          "lib/fast.db",
+          "sim/check.sv",
+          "lib/fast.db",
+          "lib/fast.db",
+          "lib/fast.db",
+          "sim/check.sv",
+          "rtl/check.v",
+          "rtl/check.v"
+        ],
+        "expected": "check"
+      },
+      {
+        "input": [
+          "rtl/alu.svh",
+          "rtl/alu.svh"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "rtl/check.v",
+          "rtl/REG.V"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "rtl/xalu.sv",
+          "rtl/xalu.sv",
+          "tb/reg.v",
+          "rtl/alu.svh",
+          "rtl/reg.v"
+        ],
+        "expected": "reg\nxalu"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Do two different extensions rule out a collision?",
+    "hint": "The key here is the stem alone. Actual module names require a source parser.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Count normalized stems for both source extensions and sort repeated keys."
+  },
+  {
+    "lang": "Linux",
+    "title": "Library representation pairs",
+    "brief": "The manifest has one file path per line. Paths have two components and one extension. Extensions are v, V, sv, SV, svh, lib, db or sdf. Within lib, exclude .v sources. Collapse each path to its stem and print once per adjacent repeated stem run in original order.",
+    "starter": "grep '^lib/' run.log | grep -v 'v$' | cut -d '/' -f 2 | cut -d '.' -f 1 | sort | uniq -d",
+    "solution": "grep '^lib/' run.log | grep -v 'v$' | cut -d '/' -f 2 | cut -d '.' -f 1 | uniq -d",
+    "tests": [
+      {
+        "input": [
+          "lib/slow.db",
+          "lib/slow.db",
+          "lib/fast.db",
+          "rtl/alu.svh",
+          "rtl/alu.sdf",
+          "rtl/ALU.SV",
+          "rtl/check.v",
+          "rtl/alu.svh",
+          "lib/fast.lib",
+          "lib/REG.V",
+          "rtl/alu.sv",
+          "rtl/REG.V"
+        ],
+        "expected": "slow\nfast"
+      },
+      {
+        "input": [
+          "lib/fast.db",
+          "lib/fast.db",
+          "lib/slow.db",
+          "lib/fast.db",
+          "lib/top.v",
+          "lib/fast.db",
+          "lib/fast.db",
+          "sim/top.sdf"
+        ],
+        "expected": "fast\nfast"
+      },
+      {
+        "input": [
+          "lib/top.v",
+          "lib/top.v",
+          "lib/top.v"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "tb/check.sv",
+          "rtl/reg.v"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "lib/fast.lib",
+          "lib/top.v",
+          "lib/fast.lib",
+          "sim/top.sdf"
+        ],
+        "expected": "fast"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Does this prove both .db and .lib exist?",
+    "hint": "No. Two identical .db lines also satisfy the repeated-stem rule.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Compare neighboring library stems while preserving manifest order."
+  },
+  {
+    "lang": "Linux",
+    "title": "Unique extensions outside RTL",
+    "brief": "The manifest has one file path per line. Paths have two components and one extension. Extensions are v, V, sv, SV, svh, lib, db or sdf. List every distinct case-sensitive extension outside rtl, ascending. Treat V and v separately.",
+    "starter": "grep -v '^rtl/' run.log | sort -u | cut -d '.' -f 2",
+    "solution": "grep -v '^rtl/' run.log | cut -d '.' -f 2 | sort -u",
+    "tests": [
+      {
+        "input": [
+          "tb/reg.v",
+          "tb/reg.v",
+          "rtl/alu.svh",
+          "lib/fast.db",
+          "rtl/xalu.sv",
+          "tb/check.sv",
+          "lib/slow.db"
+        ],
+        "expected": "db\nsv\nv"
+      },
+      {
+        "input": [
+          "lib/fast.lib",
+          "lib/slow.db",
+          "lib/slow.db",
+          "tb/alu.sv",
+          "tb/task.svh"
+        ],
+        "expected": "db\nlib\nsv\nsvh"
+      },
+      {
+        "input": [
+          "tb/alu.sv"
+        ],
+        "expected": "sv"
+      },
+      {
+        "input": [
+          "rtl/alu.svh",
+          "rtl/REG.V"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "lib/fast.lib",
+          "tb/check.sv",
+          "lib/slow.db",
+          "lib/top.v",
+          "lib/fast.lib"
+        ],
+        "expected": "db\nlib\nsv\nv"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "What breaks if filenames contain multiple dots?",
+    "hint": "The second field is no longer guaranteed to be the final extension.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Split once at the last dot and collect extensions in a sorted set."
+  },
+  {
+    "lang": "Linux",
+    "title": "Repeated directory blocks",
+    "brief": "The manifest has one file path per line. Paths have two components and one extension. Extensions are v, V, sv, SV, svh, lib, db or sdf. In manifest order, find directories that occupy multiple disjoint blocks. Return their names once each, ascending.",
+    "starter": "cut -d '/' -f 1 run.log | sort | uniq -d",
+    "solution": "cut -d '/' -f 1 run.log | uniq | sort | uniq -d",
+    "tests": [
+      {
+        "input": [
+          "rtl/alu.sdf",
+          "lib/slow.lib",
+          "lib/slow.lib",
+          "rtl/top.sv",
+          "lib/REG.V",
+          "lib/slow.lib",
+          "lib/slow.lib",
+          "tb/reg.v",
+          "tb/task.svh",
+          "lib/top.v"
+        ],
+        "expected": "lib\nrtl"
+      },
+      {
+        "input": [
+          "rtl/REG.V",
+          "rtl/REG.V"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "lib/REG.V",
+          "tb/alu.sv",
+          "lib/slow.db",
+          "tb/check.sv"
+        ],
+        "expected": "lib\ntb"
+      },
+      {
+        "input": [
+          "rtl/top.sv",
+          "rtl/reg.v"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "rtl/xalu.sv",
+          "rtl/check.v",
+          "tb/check.sv",
+          "rtl/alu.sdf"
+        ],
+        "expected": "rtl"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Would two neighboring rtl paths qualify?",
+    "hint": "No. The directory must reappear after at least one different directory.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Count changes into each directory and select those entered twice or more."
+  },
+  {
+    "lang": "Linux",
+    "title": "First header after sorting",
+    "brief": "The manifest has one file path per line. Paths have two components and one extension. Extensions are v, V, sv, SV, svh, lib, db or sdf. Return the directory of the alphabetically earliest complete .svh path.",
+    "starter": "grep 'svh$' run.log | head -n 1 | cut -d '/' -f 1",
+    "solution": "grep 'svh$' run.log | sort | head -n 1 | cut -d '/' -f 1",
+    "tests": [
+      {
+        "input": [
+          "lib/fast.lib",
+          "lib/fast.lib",
+          "tb/task.svh",
+          "rtl/alu.svh",
+          "tb/alu.sv",
+          "sim/check.sv",
+          "tb/reg.v",
+          "rtl/top.sv"
+        ],
+        "expected": "rtl"
+      },
+      {
+        "input": [
+          "tb/task.svh",
+          "rtl/alu.svh",
+          "rtl/REG.V",
+          "rtl/alu.svh"
+        ],
+        "expected": "rtl"
+      },
+      {
+        "input": [
+          "tb/task.svh"
+        ],
+        "expected": "tb"
+      },
+      {
+        "input": [
+          "tb/alu.sv",
+          "lib/slow.lib"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "sim/top.sdf",
+          "sim/top.sdf",
+          "rtl/mux.sv",
+          "rtl/top.sv"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Can sorting the basenames alone change the answer?",
+    "hint": "Yes. Directory text precedes filenames when comparing full paths.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Take the minimum complete header path and return its first component."
+  },
+  {
+    "lang": "Linux",
+    "title": "Case-insensitive source audit",
+    "brief": "The manifest has one file path per line. Paths have two components and one extension. Extensions are v, V, sv, SV, svh, lib, db or sdf. Count exact occurrences of rtl/alu.sv ignoring case. Exclude other files, directories and headers.",
+    "starter": "grep -Fi 'rtl/alu.sv' run.log | wc -l",
+    "solution": "grep -Fix 'rtl/alu.sv' run.log | wc -l",
+    "tests": [
+      {
+        "input": [
+          "rtl/alu.svh",
+          "rtl/mux.sv",
+          "rtl/ALU.SV",
+          "tb/reg.v",
+          "rtl/reg.v",
+          "rtl/REG.V",
+          "lib/REG.V"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "rtl/alu.svh",
+          "rtl/alu.svh"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "rtl/alu.sv"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "rtl/mux.sv",
+          "lib/fast.db"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "rtl/alu.sv",
+          "rtl/alu.sv",
+          "lib/fast.lib",
+          "tb/check.sv"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "Which option prevents matching a header?",
+    "hint": "Whole-line matching rejects extra suffix characters such as h.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Compare the entire case-folded path to the target."
+  },
+  {
+    "lang": "Linux",
+    "title": "Manifest tail collisions",
+    "brief": "The manifest has one file path per line. Paths have two components and one extension. Extensions are v, V, sv, SV, svh, lib, db or sdf. From the last six paths, print basenames including extensions shared by at least two entries. Print once per basename, descending.",
+    "starter": "tail -n 6 run.log | sort -r | uniq -d | cut -d '/' -f 2",
+    "solution": "tail -n 6 run.log | cut -d '/' -f 2 | sort -r | uniq -d",
+    "tests": [
+      {
+        "input": [
+          "tb/check.sv",
+          "tb/check.sv",
+          "lib/top.v",
+          "lib/top.v",
+          "tb/reg.v",
+          "lib/slow.db",
+          "tb/reg.v"
+        ],
+        "expected": "top.v\nreg.v"
+      },
+      {
+        "input": [
+          "rtl/check.v",
+          "rtl/check.v",
+          "lib/slow.lib",
+          "lib/slow.lib",
+          "tb/task.svh",
+          "tb/task.svh"
+        ],
+        "expected": "task.svh\nslow.lib\ncheck.v"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "rtl/ALU.SV",
+          "rtl/reg.v"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "rtl/ALU.SV",
+          "lib/REG.V",
+          "rtl/ALU.SV",
+          "rtl/REG.V"
+        ],
+        "expected": "REG.V\nALU.SV"
+      },
+      {
+        "input": [
+          "lib/slow.db",
+          "lib/slow.db"
+        ],
+        "expected": "slow.db"
+      }
+    ],
+    "probe": "What if two different directories contain top.v?",
+    "hint": "Directory names do not contribute to the basename key.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Count basenames in the final six records and reverse-sort repeated names."
+  },
+  {
+    "lang": "Linux",
+    "title": "Minimum recurring register delay",
+    "brief": "Clock tree rows give clock, sink, integer insertion delay in ps and sink class. Read the last five rows only. Print the smallest distinct REG delay that occurs at least twice in this window.",
+    "starter": "grep ' REG$' run.log | tail -n 5 | cut -d ' ' -f 3 | sort -n | uniq -d | head -n 1",
+    "solution": "tail -n 5 run.log | grep ' REG$' | cut -d ' ' -f 3 | sort -n | uniq -d | head -n 1",
+    "tests": [
+      {
+        "input": [
+          "clkA u1 9 REG",
+          "clkA u1 9 REG",
+          "clkA u1 9 REG",
+          "clkA u1 9 REG",
+          "clkB u3 12 MACRO",
+          "clkA u1 9 REG",
+          "clkA u1 11 REG",
+          "clkA u1 9 REG",
+          "clkB u3 12 MACRO",
+          "clkA u1 11 REG",
+          "clkB u3 12 MACRO"
+        ],
+        "expected": "11"
+      },
+      {
+        "input": [
+          "clkB u3 12 MACRO",
+          "clkA u1 9 REG",
+          "clkB u3 12 MACRO",
+          "clkA u2 9 REG",
+          "clkB u2 90 MACRO",
+          "clkB u3 12 MACRO",
+          "clkB u2 90 MACRO"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "clkA u6 80 REG",
+          "clkB u3 120 REG",
+          "clkB u3 120 REG",
+          "clkA u6 80 REG",
+          "clkA u6 80 REG",
+          "clkB u2 90 MACRO"
+        ],
+        "expected": "80"
+      },
+      {
+        "input": [
+          "clkA u4 30 MACRO",
+          "clkA u4 30 MACRO"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "clkB u4 12 REG",
+          "clkB u4 12 REG",
+          "clkC u5 20 MACRO",
+          "clkB u8 8 MACRO"
+        ],
+        "expected": "12"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Does a macro affect the minimum?",
+    "hint": "Its delay is excluded, but its row reduces the number of register samples in the window.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Count register delays in the five-row window and take the minimum repeated key."
+  },
+  {
+    "lang": "Linux",
+    "title": "Sink repetition at startup",
+    "brief": "Clock tree rows give clock, sink, integer insertion delay in ps and sink class. For clkA, inspect the first four REG rows. Print the number of adjacent runs of repeated sink names.",
+    "starter": "grep '^clkA ' run.log | head -n 4 | grep ' REG$' | cut -d ' ' -f 2 | uniq -d | wc -l",
+    "solution": "grep '^clkA ' run.log | grep ' REG$' | head -n 4 | cut -d ' ' -f 2 | uniq -d | wc -l",
+    "tests": [
+      {
+        "input": [
+          "clkA u3 8 REG",
+          "clkA u4 30 MACRO",
+          "clkA u3 8 REG",
+          "clkA u6 80 REG",
+          "clkA u6 80 REG",
+          "clkA u6 80 REG",
+          "clkA u3 8 REG"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "clkA u4 30 MACRO",
+          "clkA u3 8 REG",
+          "clkA u1 11 REG",
+          "clkA u4 30 MACRO",
+          "clkA u4 30 MACRO",
+          "clkA u1 9 REG",
+          "clkA u1 9 REG",
+          "clkA u6 80 REG"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "clkA u2 9 REG",
+          "clkA u1 9 REG",
+          "clkA u2 9 REG",
+          "clkA u1 9 REG",
+          "clkB u3 120 REG",
+          "clkA u1 9 REG",
+          "clkB u3 120 REG",
+          "clkA u7 100 REG",
+          "clkA u2 9 REG"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "clkC u8 120 REG",
+          "clkC u8 120 REG"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "clkC u6 9 REG",
+          "clkC u6 9 REG",
+          "clkC u6 9 REG",
+          "clkA u5 120 MACRO",
+          "clkA u7 100 REG",
+          "clkA u1 9 REG",
+          "clkC u6 9 REG",
+          "clkB u1 120 REG",
+          "clkA u1 11 REG"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "When would a repeated sink represent distinct paths?",
+    "hint": "Multiple launches or modes can terminate at the same sink. The report needs path context to distinguish them.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Count runs of matching sink labels in a four-row filtered buffer."
+  },
+  {
+    "lang": "Linux",
+    "title": "Macro loading sequence",
+    "brief": "Clock tree rows give clock, sink, integer insertion delay in ps and sink class. Print the clock for every MACRO row in original order, but omit clocks whose names end in B.",
+    "starter": "grep ' MACRO$' run.log | grep -v 'B$' | cut -d ' ' -f 1",
+    "solution": "grep ' MACRO$' run.log | cut -d ' ' -f 1 | grep -v 'B$'",
+    "tests": [
+      {
+        "input": [
+          "clkA u5 120 MACRO",
+          "clkA u5 120 MACRO",
+          "clkA u7 100 REG",
+          "clkB u2 90 MACRO",
+          "clkB u3 120 REG",
+          "clkC u3 20 REG",
+          "clkC u5 20 MACRO"
+        ],
+        "expected": "clkA\nclkA\nclkC"
+      },
+      {
+        "input": [
+          "clkC u5 20 MACRO",
+          "clkC u5 20 MACRO",
+          "clkA u4 30 MACRO",
+          "clkC u5 20 MACRO",
+          "clkC u5 20 MACRO",
+          "clkB u2 90 MACRO"
+        ],
+        "expected": "clkC\nclkC\nclkA\nclkC\nclkC"
+      },
+      {
+        "input": [
+          "clkA u4 30 MACRO"
+        ],
+        "expected": "clkA"
+      },
+      {
+        "input": [
+          "clkC u6 9 REG",
+          "clkC u6 9 REG"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "clkA u5 120 MACRO",
+          "clkA u5 120 MACRO",
+          "clkA u5 120 MACRO",
+          "clkA u5 120 MACRO"
+        ],
+        "expected": "clkA\nclkA\nclkA\nclkA"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Why does the suffix test belong after extraction?",
+    "hint": "A complete matching row ends with MACRO. Only the extracted clock name can end with B.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Inspect each qualifying clock name with a suffix check."
+  },
+  {
+    "lang": "Linux",
+    "title": "Late register tail",
+    "brief": "Clock tree rows give clock, sink, integer insertion delay in ps and sink class. Extract all REG delays, sort as integers descending and keep the first four. Print only the distinct values left in that sample, largest first.",
+    "starter": "grep ' REG$' run.log | cut -d ' ' -f 3 | sort -nru | head -n 4",
+    "solution": "grep ' REG$' run.log | cut -d ' ' -f 3 | sort -nr | head -n 4 | uniq",
+    "tests": [
+      {
+        "input": [
+          "clkA u5 120 MACRO",
+          "clkA u2 9 REG",
+          "clkB u3 120 REG",
+          "clkB u3 120 REG",
+          "clkB u3 120 REG",
+          "clkA u7 100 REG"
+        ],
+        "expected": "120\n100"
+      },
+      {
+        "input": [
+          "clkC u3 20 REG",
+          "clkC u3 20 REG",
+          "clkB u1 120 REG",
+          "clkB u1 120 REG",
+          "clkA u7 100 REG",
+          "clkA u1 9 REG"
+        ],
+        "expected": "120\n100\n20"
+      },
+      {
+        "input": [
+          "clkA u1 9 REG"
+        ],
+        "expected": "9"
+      },
+      {
+        "input": [
+          "clkB u2 90 MACRO",
+          "clkB u2 90 MACRO"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "clkC u3 20 REG",
+          "clkB u3 120 REG",
+          "clkA u7 100 REG",
+          "clkA u4 30 MACRO",
+          "clkA u2 9 REG"
+        ],
+        "expected": "120\n100\n20\n9"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "How can four selected readings yield one row?",
+    "hint": "Four equal largest values fill every slot before deduplication.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Maintain four largest samples including ties, then remove adjacent equals after sorting."
+  },
+  {
+    "lang": "Linux",
+    "title": "Recent clock diversity",
+    "brief": "Clock tree rows give clock, sink, integer insertion delay in ps and sink class. Take the last three consecutive clock runs and count how many different clocks appear in those runs.",
+    "starter": "cut -d ' ' -f 1 run.log | tail -n 3 | sort -u | wc -l",
+    "solution": "cut -d ' ' -f 1 run.log | uniq | tail -n 3 | sort -u | wc -l",
+    "tests": [
+      {
+        "input": [
+          "clkC u8 120 REG",
+          "clkC u8 120 REG",
+          "clkB u4 12 REG",
+          "clkC u8 120 REG",
+          "clkC u8 120 REG",
+          "clkA u7 100 REG",
+          "clkC u8 120 REG",
+          "clkC u8 120 REG",
+          "clkC u5 20 MACRO"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "clkA u3 8 REG",
+          "clkB u4 12 REG",
+          "clkA u5 120 MACRO",
+          "clkC u6 9 REG",
+          "clkA u5 120 MACRO",
+          "clkB u3 12 MACRO",
+          "clkB u2 90 MACRO"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [
+          "clkA u1 9 REG"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "clkA u7 100 REG",
+          "clkA u7 100 REG",
+          "clkC u8 120 REG",
+          "clkC u8 120 REG"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "clkB u2 90 MACRO"
+        ],
+        "expected": "1"
+      }
+    ],
+    "probe": "Can one clock account for two of the runs?",
+    "hint": "Yes. The sequence clkA, clkB, clkA has three runs and two distinct clocks.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Store three run labels and count the unique entries."
+  },
+  {
+    "lang": "Linux",
+    "title": "Register probes outside u3",
+    "brief": "Clock tree rows give clock, sink, integer insertion delay in ps and sink class. Count clkB REG rows whose sink is anything except u3. Count repeated records individually.",
+    "starter": "grep '^clkB ' run.log | grep ' REG$' | cut -d ' ' -f 2 | grep -x 'u3' | wc -l",
+    "solution": "grep '^clkB ' run.log | grep ' REG$' | cut -d ' ' -f 2 | grep -vx 'u3' | wc -l",
+    "tests": [
+      {
+        "input": [
+          "clkB u3 120 REG",
+          "clkB u3 120 REG",
+          "clkB u3 120 REG",
+          "clkB u8 8 MACRO",
+          "clkC u8 120 REG",
+          "clkC u6 9 REG",
+          "clkB u1 120 REG",
+          "clkB u1 120 REG",
+          "clkB u3 120 REG"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "clkB u1 120 REG",
+          "clkB u1 120 REG",
+          "clkB u1 120 REG"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [
+          "clkB u1 120 REG"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "clkA u5 120 MACRO",
+          "clkC u8 120 REG"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "clkB u4 12 REG",
+          "clkB u4 12 REG",
+          "clkB u4 12 REG",
+          "clkB u4 12 REG"
+        ],
+        "expected": "4"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "Why compare the complete sink field?",
+    "hint": "A substring test could also exclude u30 if larger designs introduce it.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Accumulate records matching the clock and class with a different sink."
+  },
+  {
+    "lang": "Linux",
+    "title": "Clock name at each register burst",
+    "brief": "Clock tree rows give clock, sink, integer insertion delay in ps and sink class. In the complete input identify consecutive runs of identical full records. Print the clock label once for every repeated REG run, in order.",
+    "starter": "grep ' REG$' run.log | uniq -d | cut -d ' ' -f 1",
+    "solution": "uniq -d run.log | grep ' REG$' | cut -d ' ' -f 1",
+    "tests": [
+      {
+        "input": [
+          "clkB u3 120 REG",
+          "clkB u3 120 REG",
+          "clkB u2 90 MACRO",
+          "clkB u3 120 REG",
+          "clkB u3 120 REG",
+          "clkB u3 120 REG",
+          "clkA u2 9 REG",
+          "clkB u4 12 REG",
+          "clkB u3 120 REG"
+        ],
+        "expected": "clkB\nclkB"
+      },
+      {
+        "input": [
+          "clkA u7 100 REG",
+          "clkB u3 120 REG",
+          "clkA u6 80 REG",
+          "clkB u3 120 REG",
+          "clkC u5 20 MACRO",
+          "clkC u5 20 MACRO",
+          "clkB u3 120 REG"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "clkA u3 8 REG",
+          "clkA u3 8 REG"
+        ],
+        "expected": "clkA"
+      },
+      {
+        "input": [
+          "clkA u4 30 MACRO",
+          "clkA u4 30 MACRO"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "clkB u1 120 REG",
+          "clkB u1 120 REG",
+          "clkB u1 120 REG",
+          "clkB u1 120 REG"
+        ],
+        "expected": "clkB"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Does an intervening macro break a register run?",
+    "hint": "Yes. Adjacency is defined on the original rows before any class filter.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Check the class when an identical full row occurs for the second time."
+  },
+  {
+    "lang": "Linux",
+    "title": "Maximum repeated clkA delay",
+    "brief": "Clock tree rows give clock, sink, integer insertion delay in ps and sink class. For each of the last four clkA records take its delay, then print the largest delay that appears in at least two consecutive rows of that sample.",
+    "starter": "grep '^clkA ' run.log | tail -n 4 | cut -d ' ' -f 3 | sort -nr | uniq -d | head -n 1",
+    "solution": "grep '^clkA ' run.log | tail -n 4 | cut -d ' ' -f 3 | uniq -d | sort -nr | head -n 1",
+    "tests": [
+      {
+        "input": [
+          "clkB u4 12 REG",
+          "clkA u6 80 REG",
+          "clkA u6 80 REG",
+          "clkA u6 80 REG",
+          "clkA u1 9 REG",
+          "clkB u8 8 MACRO",
+          "clkA u1 9 REG",
+          "clkC u5 20 MACRO",
+          "clkB u8 8 MACRO",
+          "clkA u6 80 REG"
+        ],
+        "expected": "9"
+      },
+      {
+        "input": [
+          "clkA u6 80 REG",
+          "clkA u1 11 REG",
+          "clkA u3 8 REG",
+          "clkA u6 80 REG"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "clkA u2 9 REG",
+          "clkA u2 9 REG",
+          "clkA u6 80 REG",
+          "clkA u6 80 REG",
+          "clkB u8 8 MACRO",
+          "clkC u3 20 REG",
+          "clkB u1 120 REG"
+        ],
+        "expected": "80"
+      },
+      {
+        "input": [
+          "clkA u3 8 REG",
+          "clkA u1 11 REG"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "clkB u8 8 MACRO",
+          "clkA u1 11 REG",
+          "clkB u8 8 MACRO",
+          "clkA u1 11 REG",
+          "clkA u7 100 REG",
+          "clkA u3 8 REG"
+        ],
+        "expected": "11"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Can identical values separated by a smaller one qualify?",
+    "hint": "No. Only a pair of neighboring readings qualifies.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Track the maximum among values that equal the previous reading in the selected window."
+  },
+  {
+    "lang": "Linux",
+    "title": "Consecutive verification retries",
+    "brief": "The ECO stream contains one action token per line. Each token contains at most one underscore. Case matters unless stated. Return each repeated run of exact VERIFY tokens as one VERIFY line. Other actions interrupt runs.",
+    "starter": "grep -x 'VERIFY' run.log | uniq -d",
+    "solution": "uniq -d run.log | grep -x 'VERIFY'",
+    "tests": [
+      {
+        "input": [
+          "VERIFY",
+          "VERIFY",
+          "VERIFY"
+        ],
+        "expected": "VERIFY"
+      },
+      {
+        "input": [
+          "SKIP",
+          "VERIFY_FAIL",
+          "VERIFY_fail",
+          "SKIP",
+          "VERIFY_fail",
+          "VERIFY_fail",
+          "VERIFY",
+          "verify",
+          "VERIFY",
+          "VERIFY_fail",
+          "SKIP"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "VERIFY",
+          "ADD_BUF",
+          "APPLY",
+          "SKIP",
+          "SKIP",
+          "VERIFY"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "VERIFY_FAIL",
+          "DELETE_NET"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "APPLY",
+          "ADD_BUF",
+          "ADD_BUF",
+          "ADD_BUF"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Do two VERIFY lines separated by APPLY qualify?",
+    "hint": "No. APPLY interrupts the verification run.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Emit VERIFY on the second consecutive exact token."
+  },
+  {
+    "lang": "Linux",
+    "title": "Manual additions",
+    "brief": "The ECO stream contains one action token per line. Each token contains at most one underscore. Case matters unless stated. Ignore standalone ADD regardless of case. Of the remaining actions that begin with ADD regardless of case, return the last two unchanged.",
+    "starter": "grep -i '^ADD' run.log | tail -n 2 | grep -ivx 'ADD'",
+    "solution": "grep -i '^ADD' run.log | grep -ivx 'ADD' | tail -n 2",
+    "tests": [
+      {
+        "input": [
+          "add_buf",
+          "add_buf",
+          "add",
+          "ADD_CELL",
+          "APPLY_FIX"
+        ],
+        "expected": "add_buf\nADD_CELL"
+      },
+      {
+        "input": [
+          "ADD_NET",
+          "ADD",
+          "ADD_NET",
+          "APPLY",
+          "ADD"
+        ],
+        "expected": "ADD_NET\nADD_NET"
+      },
+      {
+        "input": [
+          "ADD_BUF"
+        ],
+        "expected": "ADD_BUF"
+      },
+      {
+        "input": [
+          "verify",
+          "ADD"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "ADD_CELL",
+          "ADD_CELL",
+          "SKIP",
+          "CHECK_FAIL"
+        ],
+        "expected": "ADD_CELL\nADD_CELL"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Why preserve the original case?",
+    "hint": "Case-insensitive matching changes comparison only. The extracted lines retain their spelling.",
+    "complexity": "O(N) time for N bounded rows. A streaming tail retains only its fixed window.",
+    "alternative": "Filter by a folded copy of the token and keep original strings in a deque."
+  },
+  {
+    "lang": "Linux",
+    "title": "Action family diversity",
+    "brief": "The ECO stream contains one action token per line. Each token contains at most one underscore. Case matters unless stated. Treat text before the first underscore as the family, or use the entire token if no underscore exists. Count distinct case-sensitive families.",
+    "starter": "cat run.log | sort -u | cut -d '_' -f 1 | wc -l",
+    "solution": "cat run.log | cut -d '_' -f 1 | sort -u | wc -l",
+    "tests": [
+      {
+        "input": [
+          "SWAP",
+          "ADD",
+          "ADD",
+          "SWAP",
+          "SWAP_PIN",
+          "ADD",
+          "SWAP"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "ADD",
+          "ADD_BUF",
+          "ADD_BUF"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "ADD"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "APPLY_FAIL",
+          "CHECK_FAIL",
+          "APPLY_FAIL",
+          "SWAP_PIN"
+        ],
+        "expected": "3"
+      },
+      {
+        "input": [
+          "ADD_BUF",
+          "VERIFY_fail",
+          "SKIP",
+          "add_buf"
+        ],
+        "expected": "4"
+      }
+    ],
+    "probe": "How does cut handle a line lacking the delimiter?",
+    "hint": "By default it passes that line through unchanged, which preserves bare family names.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Split once on underscore and add the first part to a set."
+  },
+  {
+    "lang": "Linux",
+    "title": "Undo-free action shortlist",
+    "brief": "The ECO stream contains one action token per line. Each token contains at most one underscore. Case matters unless stated. Exclude every token starting with UNDO. From the first five remaining actions return the last two distinct names in ascending text order.",
+    "starter": "head -n 5 run.log | grep -v '^UNDO' | sort -u | tail -n 2",
+    "solution": "grep -v '^UNDO' run.log | head -n 5 | sort -u | tail -n 2",
+    "tests": [
+      {
+        "input": [
+          "UNDO",
+          "REMOVE",
+          "REMOVE",
+          "ADD_BUF",
+          "ADD_NET",
+          "DELETE_NET",
+          "REMOVE",
+          "add",
+          "UNDO"
+        ],
+        "expected": "DELETE_NET\nREMOVE"
+      },
+      {
+        "input": [
+          "UNDO",
+          "DELETE_NET",
+          "CHECK_FAIL",
+          "DELETE_NET",
+          "DELETE_NET",
+          "SKIP",
+          "add",
+          "add",
+          "DELETE_NET"
+        ],
+        "expected": "DELETE_NET\nSKIP"
+      },
+      {
+        "input": [
+          "ADD"
+        ],
+        "expected": "ADD"
+      },
+      {
+        "input": [
+          "UNDO_ALL",
+          "UNDO_ALL"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "add_buf",
+          "REMOVE_BUF",
+          "SWAP_PIN",
+          "verify"
+        ],
+        "expected": "add_buf\nverify"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Do repeated names consume the input budget?",
+    "hint": "Yes. The sample contains five actions before deduplication.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Collect five eligible actions, sort their set and take its final pair."
+  },
+  {
+    "lang": "Linux",
+    "title": "Operation suffixes",
+    "brief": "The ECO stream contains one action token per line. Each token contains at most one underscore. Case matters unless stated. For compound actions containing an underscore print the suffix after it once per run of identical suffixes. Ignore case only when excluding FAIL suffixes.",
+    "starter": "grep '_' run.log | cut -d '_' -f 2 | uniq | grep -ivx 'FAIL'",
+    "solution": "grep '_' run.log | cut -d '_' -f 2 | grep -ivx 'FAIL' | uniq",
+    "tests": [
+      {
+        "input": [
+          "SWAP_VT",
+          "ADD_BUF",
+          "UNDO_ALL",
+          "VERIFY_FAIL",
+          "APPLY",
+          "UNDO_ALL",
+          "VERIFY_FAIL"
+        ],
+        "expected": "VT\nBUF\nALL"
+      },
+      {
+        "input": [
+          "ADD_NET",
+          "APPLY_FAIL",
+          "CHECK_FAIL",
+          "ADD",
+          "ADD_NET",
+          "VERIFY_fail"
+        ],
+        "expected": "NET"
+      },
+      {
+        "input": [
+          "ADD_BUF"
+        ],
+        "expected": "BUF"
+      },
+      {
+        "input": [
+          "ADD",
+          "ADD"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "REMOVE_BUF",
+          "add_buf",
+          "REMOVE",
+          "REMOVE_BUF",
+          "add_buf",
+          "ADD_BUF"
+        ],
+        "expected": "BUF\nbuf\nBUF\nbuf\nBUF"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Can a failure separate two identical output suffixes?",
+    "hint": "No. Filtering away failure suffixes comes before comparing neighbors.",
+    "complexity": "O(N) worst-case time for N bounded rows, with constant extra space in a streaming pipeline.",
+    "alternative": "Retain the previous eligible suffix and emit only changes."
+  },
+  {
+    "lang": "Linux",
+    "title": "Failure recurrence by family",
+    "brief": "The ECO stream contains one action token per line. Each token contains at most one underscore. Case matters unless stated. Keep only tokens ending in _FAIL. Count families that occur in multiple separated runs in the filtered order.",
+    "starter": "grep '_FAIL$' run.log | cut -d '_' -f 1 | sort | uniq -d | wc -l",
+    "solution": "grep '_FAIL$' run.log | cut -d '_' -f 1 | uniq | sort | uniq -d | wc -l",
+    "tests": [
+      {
+        "input": [
+          "APPLY_FAIL",
+          "CHECK_FAIL",
+          "CHECK_FAIL",
+          "APPLY_FAIL"
+        ],
+        "expected": "1"
+      },
+      {
+        "input": [
+          "APPLY_FAIL",
+          "VERIFY",
+          "APPLY_FAIL"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "SWAP_VT",
+          "APPLY_FIX",
+          "VERIFY_FAIL",
+          "CHECK_FAIL",
+          "APPLY_FIX",
+          "VERIFY_FAIL",
+          "ADD_BUF",
+          "CHECK_FAIL",
+          "UNDO_ALL",
+          "VERIFY_FAIL",
+          "VERIFY_FAIL",
+          "ADD_BUF"
+        ],
+        "expected": "2"
+      },
+      {
+        "input": [
+          "DELETE_NET",
+          "add"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [
+          "ADD_NET",
+          "ADD",
+          "ADD_NET",
+          "add"
+        ],
+        "expected": "0"
+      },
+      {
+        "input": [],
+        "expected": "0"
+      }
+    ],
+    "probe": "How does an unrelated action affect the grouping?",
+    "hint": "It disappears before run detection. Only a different failing family breaks the run.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Track each change of failing family and count labels with more than one entry."
+  },
+  {
+    "lang": "Linux",
+    "title": "Last complete operation pair",
+    "brief": "The ECO stream contains one action token per line. Each token contains at most one underscore. Case matters unless stated. Take the last two raw tokens. If they are identical, print that token once. Otherwise return no lines.",
+    "starter": "cat run.log | uniq -d | tail -n 1",
+    "solution": "cat run.log | tail -n 2 | uniq -d",
+    "tests": [
+      {
+        "input": [
+          "ADD_BUF",
+          "ADD_BUF"
+        ],
+        "expected": "ADD_BUF"
+      },
+      {
+        "input": [
+          "UNDO_ALL",
+          "UNDO_ALL",
+          "add"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "UNDO_ALL",
+          "UNDO_ALL",
+          "VERIFY_FAIL",
+          "VERIFY_FAIL",
+          "CHECK_FAIL",
+          "CHECK_FAIL",
+          "REMOVE"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "DELETE_NET",
+          "CHECK_FAIL"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "verify",
+          "verify",
+          "SKIP",
+          "SKIP"
+        ],
+        "expected": "SKIP"
+      },
+      {
+        "input": [],
+        "expected": ""
+      }
+    ],
+    "probe": "Is a single final token a match?",
+    "hint": "No. At least two records must exist, and their complete text must match.",
+    "complexity": "O(N) time for N bounded rows. A streaming tail retains only its fixed window.",
+    "alternative": "Compare the final two buffered action strings."
+  },
+  {
+    "lang": "Linux",
+    "title": "Initial duplicate family",
+    "brief": "The ECO stream contains one action token per line. Each token contains at most one underscore. Case matters unless stated. Use the first six tokens. Print the alphabetically largest family appearing at least twice, taking a family as the part before the first underscore.",
+    "starter": "head -n 6 run.log | sort | uniq -d | cut -d '_' -f 1 | tail -n 1",
+    "solution": "head -n 6 run.log | cut -d '_' -f 1 | sort | uniq -d | tail -n 1",
+    "tests": [
+      {
+        "input": [
+          "verify",
+          "APPLY_FIX",
+          "SWAP_PIN",
+          "ADD",
+          "ADD_BUF",
+          "APPLY_FAIL",
+          "ADD",
+          "CHECK_FAIL"
+        ],
+        "expected": "APPLY"
+      },
+      {
+        "input": [
+          "SWAP_VT",
+          "SWAP_PIN",
+          "APPLY",
+          "VERIFY_FAIL",
+          "add",
+          "verify",
+          "verify",
+          "APPLY_FAIL"
+        ],
+        "expected": "SWAP"
+      },
+      {
+        "input": [],
+        "expected": ""
+      },
+      {
+        "input": [
+          "ADD_BUF",
+          "VERIFY_FAIL"
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          "APPLY_FIX",
+          "ADD",
+          "ADD",
+          "ADD"
+        ],
+        "expected": "ADD"
+      },
+      {
+        "input": [
+          "UNDO_ALL",
+          "UNDO_ALL"
+        ],
+        "expected": "UNDO"
+      }
+    ],
+    "probe": "Can ADD and ADD_BUF jointly qualify?",
+    "hint": "Yes. Both contribute to the same ADD family.",
+    "complexity": "O(N + M log M) time for N input rows and M rows reaching sort, with O(M) sorting space for bounded row lengths.",
+    "alternative": "Count the first six family labels and find the maximum key with frequency above one."
+  }
+]

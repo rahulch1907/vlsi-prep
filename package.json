@@ -1,0 +1,21 @@
+{
+  "name": "vlsi-prep",
+  "version": "101.0.0",
+  "description": "VLSI interview practice for PDK, device, analog and physical verification roles",
+  "author": "Chinta Rahul Reddy",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "build:pages": "node scripts/build.mjs --pages",
+    "start:pages": "node scripts/serve.mjs --pages",
+    "build:firebase": "node firebase88/build.mjs && node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "test": "node scripts/test.mjs",
+    "test:firebase": "npm --prefix firebase88 run test:emulator"
+  }
+}

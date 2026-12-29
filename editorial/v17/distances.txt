@@ -1,0 +1,27 @@
+# Test kind, preprocessing, rule minimum in nm, SVRF/ICV/PVL layer tuples with engineering context
+width sub 68|M2 SLOT Slotted trunk|STRAP VOID Perforated supply|TOPV ETCH Top electrode
+space or 92|SIG PATCH Routing repair|RDL EXTEND Fanout extension|LI JOIN Local stitch
+external hit 110|PAD STUD KEEP Bump escape|EDGE ANTID GUARD Antenna corridor|RUN BUSID SENSOR Bus proximity
+enclose inside 44|V1 ARRAY M1 Dense cut landing|HOLE WINDOW TAP Tap landing|CUT STACK BASE Stacked plug
+width and 76|OD ACTIVE Source neck|RES BODY Resistor throat|MET CAVITY Cavity bridge
+space miss 58|DUMMY EXEMPT Unwaived fill|BLOCK RELAX Standard blockages|FINS SPARE Live fins
+external sub 83|SEAL PORT SIGNAL Seal ring access|PLATE SLOT CLK Clock shielding|MESH OMIT IO IO protection
+enclose or 38|VIA CUT2 LAND Redundant cut family|HOLE RECUT PAD Repair via family|CONT ALTCONT DIFF Dual contact
+width hit 85|POLY HV High voltage runner|WIRE POWERID Selected feeder|LOCAL CELLID Cell link
+space and 70|ROUTE CORE Core routing|WIRES TILE Tile tracks|DIFF MACRO Macro diffusion
+external or 160|DRAIN BODY SOURCE Device isolation|PWR FUSE GROUND Fuse isolation|M1 BRIDGE DUMMY ECO to fill
+enclose sub 62|STUD NCOVER CAP Top plate overlap|V0 INVALID POLY Contact registration|PIN FLASH MET Pin surround
+width or 103|BUS EXT Bus joining|LID CAP Cover extension|WIRE ASSIST Print assist
+space inside 55|GATE NATIVE Native array pitch|CUT MEMORY Bitcell separation|POST FIELD Field posts
+external and 107|PICKUP WELL COLLECT Well collection|RET CORE TIE Domain boundary|OUTLINE FRAME ANT Package antenna
+enclose hit 84|BUMP POWER PAD Power bump surround|CONTACT REDID GATE Backup contact|TSV CLASSID LAND TSV capture
+width inside 43|TRIM SRAM SRAM cutback|LINK ZONE Specialty link|NETLINE ANA Analog route
+space sub 116|PLATE SLOT Plate opening|POLY BREAK Split gate|COVER OPENING Cover clearance
+external miss 136|DRAW PROMOTE OBS Ordinary obstacle|MET RELIEF ESD ESD standoff|VANE EXCLUDE FEED Feed isolation
+enclose and 47|SEED VIAID TOWER Tower footprint|POST PRINT BRIDGE Printed via|IMPLANT TESTID TUB Selected implant
+width xor 36|OLDMET NEWMET Revision sliver|MASKA MASKB Stitch residue|REF LIVE Mask bias residue
+space xor 102|BASE LATEST Edit separation|SPEC IMPORT Remap separation|REFILL NEWFILL Refill delta
+external inside 210|IND RF WALL Inductor keepout|PROBE TESTZONE PWR Probe isolation|BAR EDGEBOX CORE Seal exclusion
+enclose miss 66|CUT SPARE LAND Functional cut|BIT PORT SLEEVE Internal plug|VIA TESTPIN TRACK Unmarked interconnect
+width grow 105|TAP DRAWN Biased tie|WAFER EDGE Wafer edge compensation|VIA ARRAY Via correction
+space shrink 127|-|BUS SIGID Eroded signal gap|SIL OPEN Silicide pullback

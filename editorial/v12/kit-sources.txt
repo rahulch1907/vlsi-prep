@@ -1,0 +1,33 @@
+Technical background for the twelve synthetic kit interviews
+All fictional process numbers, budgets, model IDs, snippets, measurements and logs are local to their interviews. They are not foundry rules or vendor test results.
+
+Layer map filtering and merging
+https://www.klayout.de/doc/about/layer_mapping.html
+
+CDF terminal order for subcircuit calls
+https://community.cadence.com/cadence_technology_forums/f/custom-ic-design/52550/how-use-netlist-and-spectre_encrypt/1385730
+
+PCell parameters
+https://www.klayout.de/0.25/doc/about/about_pcells.html
+
+Database units
+https://www.klayout.de/doc-qt5/klayout.pdf#page=1098
+
+Models, device validity conditions and corners
+https://skywater-pdk.readthedocs.io/en/main/rules/device-details.html
+
+Library selection, circuit syntax and AC analysis
+https://ngspice.sourceforge.io/docs/ngspice-41-manual.pdf#page=59
+https://ngspice.sourceforge.io/docs/ngspice-39-manual.pdf#page=40
+
+Electromigration and operating conditions
+https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_14_2.html
+
+Common centroid and gradients
+https://class.ece.iastate.edu/ee435/lectures/EE%20435%20Lect%2024%20Spring%202026.pdf#page=5
+
+Static power grid analysis
+https://openroad.readthedocs.io/en/latest/_downloads/86b37e131fb3a938455f51249d86af88/PDNSim-documentation.pdf#page=3
+
+Small-signal transconductance
+https://rfic.eecs.berkeley.edu/courses/ee105/pdf/module3-3_Annotated.pdf#page=14

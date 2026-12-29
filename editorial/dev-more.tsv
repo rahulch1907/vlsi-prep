@@ -1,0 +1,13 @@
+How far below the ideal saturation boundary is this drain?|The drain needs another 0.15 V with VGS fixed.
+Which PMOS gate voltage reaches the ideal threshold condition?|Subtract 0.45 V from 1.8 V to obtain 1.35 V.
+How must the gate move when the source rises 100 mV at constant VGS?|Raise gate voltage by the same 100 mV.
+What gate-source voltage remains when the output reaches 0.7 V?|The gate sits 0.5 V above the rising output.
+Which current corresponds to the gate-voltage midpoint assuming uniform swing?|The geometric mean of 1 and 100 nA is 10 nA.
+What intrinsic gm does the ideal square-law model predict?|Process parameter times W/L times overdrive gives 0.4 mS.
+Which small-signal conductances add with grounded source and body?|The tied gate and drain contribute gm plus gds.
+How much headroom is missing at the observed low output?|The ideal boundary exceeds 0.1 V by 120 mV.
+What device-state check would you make at the symmetric crossing?|Verify both devices conduct and satisfy their saturation conditions.
+What power does the switch dissipate at this measurement point?|The voltage-current product gives 0.2 µW.
+What threshold would linear interpolation predict at VDS = 0.55 V?|Halfway between the two measured thresholds gives 0.43 V.
+What drive-versus-overdrive exponent fits the shorter transistor’s observed doubling?|A current ratio near two implies an exponent near one.
+Which split would help separate width effects from length effects?|Use multiple widths at every length while holding bias conditions constant.

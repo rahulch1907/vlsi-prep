@@ -1,0 +1,21 @@
+Original synthetic cases and illustrative numbers. Foundry rules and temperature limits differ by process. No proprietary signoff validation is implied.
+Matching, stress, centroid and orientation
+https://class.ece.iastate.edu/djchen/ee501/2015/MOS%20TransistorMatching%20pelgrom89.pdf
+https://class.ece.iastate.edu/djchen/ee501/BSIM470_Manual.pdf
+https://www.ee.iitm.ac.in/vlsi/_media/courses/ee5325_2019/ee5325_lecture48_6nov2019.pdf
+https://www.ece.umn.edu/~sachin/conf/aspdac22.pdf
+Equal weights assumed unless specified. First moments cancel linear variation only.
+Shielding, layout extraction and integration
+https://hajim.rochester.edu/ece/sites/kose/files/journals/shielding_2011.pdf
+https://openroad.readthedocs.io/en/latest/main/openroad/rcx/README.html
+https://neu-ucb-tvip.github.io/tvip-analog-workspace/Analog_Layout_Guide/
+Check coupling reduction and return impedance. RC and charge approximations are first order.
+Substrate, operating limits, power distribution and current density
+https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_07_03.html
+https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_14_1.html
+https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_14_2.html
+https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_14_3.html
+https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_14_3_4.html
+https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_14_4.html
+https://openroad.readthedocs.io/en/latest/main/openroad/psm/README.html
+GF180MCU is a public example of process-specific biasing, current and protection guidance. Static IR analysis does not establish transient compliance.

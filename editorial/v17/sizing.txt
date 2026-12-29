@@ -1,0 +1,16 @@
+# recipe family|SVRF,RS,PVL cases
+outer|PAD PROTECT Pad fringe|TSV GUARD Through-via halo|ISLAND SEAL Seal lip
+inner|M1 CUT Wire boundary band|LAND POST Via landing rim|CAP FEED Plate edge
+close|RDL WINDOW Fanout stitching|FIN CORE Fin gap repair|MASK EDIT Slit repair
+open|BODY DUMMY Resistor sliver cleanup|WELL TIE Well island cleanup|SLOT BLOCK Slot cleanup
+gap|CLK DATA Clock and data halos|POWER ANA Supply noise corridor|ESD IO ESD proximity band
+loss|WIRE CONTACT Contact landing loss|RING TAP Tap support check|PLATE BOLT Bolt capture
+reverse|VIA PAD Via margin deficit|CONT ACTIVE Diffusion capture|BUMP RDL Redistribution landing
+near|HOT FILL Thermal fill screening|HV PIN High voltage pin|COIL VIA Inductor via
+safe|BODY SEAM Sensitive body core|TANK CONTACT Tank contact clearance|ROUTE EDGE Sensitive routing
+ring|EMIT SIL Optical annulus|PAD STACK Bump clearance collar|GUARD BULK Substrate guard
+compare|DRAW PRINT Print bias residual|MASK TARGET OPC residue|REF TRANSFER Transfer drift
+notch|COVER ALLOW Forbidden slot repair|SHIELD EXCLUDE Shield gap repair|MESH ALLOW Unauthorized merge
+lost|RES ACTIVE Resistor fragments|M2 PAD Weak shoulder|TOP VIA Unsupported rim
+bridge|-|RDL DUMMY Fanout coalescence|-
+reach|-|WELL PICKUP Reachable well interior|-

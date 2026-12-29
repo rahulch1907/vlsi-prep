@@ -1,0 +1,146 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "vlsi88": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
+        "current": {
+          ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && newData.exists()",
+          ".validate": "newData.hasChildren(['head','state','audio']) && newData.child('head/revision').val() !== data.child('head/revision').val() && ((!data.exists() && newData.child('head/base').val() === 'new') || (data.exists() && newData.child('head/base').val() === data.child('head/revision').val()))",
+          "head": {
+            ".validate": "newData.hasChildren(['revision','date','base'])",
+            "revision": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{32}$/)"
+            },
+            "base": {
+              ".validate": "newData.isString()"
+            },
+            "date": {
+              ".validate": "newData.isNumber() && newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "state": {
+            ".validate": "newData.isString() && newData.val().length > 1"
+          },
+          "audio": {
+            ".validate": "newData.isString() && newData.val().length >= 2"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "parts": {
+          "$hash": {
+            ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && $hash.matches(/^[a-f0-9]{64}$/)",
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 8388608"
+          }
+        },
+        ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.uid === $uid && !newData.exists() && auth.token.auth_time * 1000 >= now - 300000"
+      }
+    },
+    "owner100": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'owner@example.test'"
+    },
+    "members100": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'owner@example.test'",
+      ".indexOn": [
+        "seen"
+      ],
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.uid === $uid",
+        ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.uid === $uid && (newData.exists() || auth.token.auth_time * 1000 >= now - 300000)",
+        ".validate": "newData.hasChildren(['created','seen','bytes'])",
+        "created": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now && (!data.exists() || newData.val() === data.val())"
+        },
+        "seen": {
+          ".validate": "newData.isNumber() && (newData.val() === now || newData.val() === data.val())"
+        },
+        "bytes": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1073741824 && newData.val() % 1 === 0"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "reports100": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'owner@example.test'",
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.uid === $uid",
+        ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.uid === $uid && !newData.exists() && auth.token.auth_time * 1000 >= now - 300000",
+        "$slot": {
+          ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.uid === $uid && $slot.matches(/^[0-9]$/) && newData.exists() && (!data.exists() || data.child('closed').val() === true) && newData.child('closed').val() === false && newData.child('at').val() === now",
+          ".validate": "newData.hasChildren(['at','qid','kind','detail','closed','mode'])",
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "qid": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+          },
+          "kind": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
+          },
+          "mode": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
+          },
+          "detail": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 900"
+          },
+          "closed": {
+            ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email === 'owner@example.test' && newData.isBoolean() && data.exists()",
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "rooms100": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (auth.uid === $uid || (data.child('created').val() > now - 3600000 && data.hasChild('seat') && data.child('seat').child(data.child('code').val()).val() === auth.uid))",
+        ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.uid === $uid && (!newData.exists() || (newData.child('created').val() === now && !newData.hasChild('seat')) || (data.child('created').val() > now - 3600000 && newData.child('code').val() === data.child('code').val() && newData.child('created').val() === data.child('created').val() && newData.child('seat').child(data.child('code').val()).val() === data.child('seat').child(data.child('code').val()).val()))",
+        ".validate": "newData.hasChildren(['code','created','mode','start','turn','cue','grade','spoken'])",
+        "created": {
+          ".validate": "newData.isNumber()"
+        },
+        "code": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{32}$/)"
+        },
+        "mode": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
+        },
+        "start": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999 && newData.val() % 1 === 0"
+        },
+        "turn": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
+        },
+        "cue": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
+        },
+        "grade": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
+        },
+        "spoken": {
+          ".validate": "newData.isBoolean()",
+          ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && data.parent().child('created').val() > now - 3600000 && data.parent().hasChild('seat') && data.parent().child('seat').child(data.parent().child('code').val()).val() === auth.uid && newData.val() === true"
+        },
+        "seat": {
+          "$code": {
+            ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.uid !== $uid && $code === data.parent().parent().child('code').val() && ((!data.exists() && newData.val() === auth.uid && data.parent().parent().child('created').val() > now - 3600000) || (!newData.exists() && data.val() === auth.uid))",
+            ".validate": "newData.isString() && $code === newData.parent().parent().child('code').val()"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

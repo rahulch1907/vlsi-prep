@@ -1,0 +1,12 @@
+PDK Development Engineer|PDK development,PDK architecture,Technology files,Layer maps,Kit integration,CDF and netlisting,Model libraries,PDK qualification
+Physical Verification Engineer|DRC,LVS,ERC,Antenna,Density and DFM,Calibre Pegasus and ICV,Hierarchical verification,Device extraction
+DRC Rule-deck Developer|DRC,Rule decks,SVRF,PVL,ICV RS,Density and DFM,Antenna,Layer maps
+LVS Rule-deck Developer|LVS,Device extraction,Hierarchical verification,Rule decks,Calibre Pegasus and ICV,SVRF,PVL,ICV RS
+PCell Developer|PCells,SKILL,CDF and netlisting,Technology files,Device extraction,Layer maps,Matching
+CAD/EDA Engineer|EDA integration,Installation,Kit integration,Linux,Shell,Tcl,Git,Regression
+PDK Automation Engineer|Python,Tcl,Perl,Regex,Shell,Regression,Git,Layer maps
+Device Modeling Engineer|SPICE model validation,Model libraries,MOS operation,Short-channel effects,Small signal,Corners and temperature,Noise and mismatch,Junctions and passives
+Analog Layout Engineer|Matching,Common centroid and orientation,Floorplanning,Layout parasitics,Substrate and isolation,Shielding,Electromigration,IR drop
+PDK Qualification Engineer|PDK qualification,Qualification,Regression,Release decisions,Release and migration,Kit integration,EDA integration
+Parasitic Extraction Engineer|PEX,Layout parasitics,Capacitance,Technology files,IR drop,Shielding,Corners and temperature
+Foundry Interface Engineer|Release and migration,Release decisions,PDK qualification,Technology files,Rule decks,Reliability,PDK development,Communication

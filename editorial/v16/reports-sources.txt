@@ -1,0 +1,25 @@
+Technical checks for the 63 additional physical verification exercises
+All case logs, measurements, rules, thresholds, device classes and flow settings are synthetic. Vendor names identify illustrative wrapper outputs. No commercial default, endorsement or observed defect is implied. Verification covered the dataset and worked examples. No commercial tool execution was used.
+
+KLayout documentation on comparison, device extraction and connectivity
+https://www.klayout.de/doc/manual/lvs_compare.html
+https://www.klayout.de/doc/manual/lvs_device_extractors.html
+https://www.klayout.de/0.27/doc/manual/lvs_connect.html
+
+KLayout documentation on DRC geometry, Boolean operations and hierarchical checks
+https://www.klayout.de/doc/manual/drc_basic.html
+https://www.klayout.de/doc/about/drc_ref_layer.html
+
+OpenROAD extraction and antenna documentation
+https://openroad.readthedocs.io/en/latest/main/openroad/rcx/README.html
+https://openroad.readthedocs.io/en/latest/main/openroad/ant/README.html
+
+SkyWater antenna definitions
+https://skywater-pdk.readthedocs.io/en/main/rules/antenna.html
+
+GF180MCU examples of fill windows, exclusions and well contacts
+https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_13_3.html
+https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_14_3_4.html
+
+Siemens background on voltage-aware checks and electrical path tracing
+https://blogs.sw.siemens.com/calibre/2018/01/09/tiny-chips-big-challenges-full-chip-electrical-reliability/

@@ -1,0 +1,2900 @@
+[
+  {
+    "title": "Green badge after an interrupted run",
+    "sub": "LVS",
+    "brief": "The build page reports a match after a worker restart.",
+    "files": [
+      {
+        "name": "intent.txt",
+        "text": "Publish only completed top comparisons\nJob 82 requested TOP"
+      },
+      {
+        "name": "compare.rpt",
+        "text": "Job 82 CELL_A PASS\nTOP started\nWorker lost\nParser accepts any PASS"
+      }
+    ],
+    "question": "Which status should automation publish?",
+    "choices": [
+      "Incomplete",
+      "Match",
+      "Mismatch",
+      "Waived"
+    ],
+    "correct": 0,
+    "why": [
+      "TOP has no final record.",
+      "Only CELL_A finished.",
+      "No discrepancy was recorded.",
+      "No waiver was applied."
+    ],
+    "fix": "Require successful completion and a final result for the requested top and job.",
+    "proof": "Replay interrupted, mismatched and clean logs through the parser.",
+    "trap": "Missing results can look like zero errors.",
+    "follow": [
+      [
+        "Retry scope?",
+        "Run the complete requested comparison."
+      ],
+      [
+        "Why track job IDs?",
+        "An older summary could survive."
+      ],
+      [
+        "What to retain?",
+        "Exit status and raw log."
+      ]
+    ]
+  },
+  {
+    "title": "A vanished ECO failure",
+    "sub": "LVS",
+    "brief": "The dashboard stays green after a pin edit.",
+    "files": [
+      {
+        "name": "intent.txt",
+        "text": "Current job uses layout B\nReference S unchanged"
+      },
+      {
+        "name": "compare.rpt",
+        "text": "Cache key TOP+S\nHit from layout A\nComparator launches 0"
+      }
+    ],
+    "question": "Where did evidence for layout B disappear?",
+    "choices": [
+      "Pin comparison",
+      "Cache lookup",
+      "Reference export",
+      "Waiver filter"
+    ],
+    "correct": 1,
+    "why": [
+      "The comparator never ran.",
+      "Layout identity never enters the key.",
+      "S stayed fixed.",
+      "A cached verdict already existed."
+    ],
+    "fix": "Key results by all input digests, tool build and effective options.",
+    "proof": "Force B once and compare against the repaired cache on repeat.",
+    "trap": "Reusing a cell name says nothing about its contents.",
+    "follow": [
+      [
+        "What else can change?",
+        "Included deck files."
+      ],
+      [
+        "How to test invalidation?",
+        "Mutate one dependency at a time."
+      ],
+      [
+        "Would B fail?",
+        "Only a fresh run can tell."
+      ]
+    ]
+  },
+  {
+    "title": "Two bias faults become one ticket",
+    "sub": "LVS",
+    "brief": "Triage loses an owner after combining branch results.",
+    "files": [
+      {
+        "name": "intent.txt",
+        "text": "TOP.A.M7 body expected VA\nTOP.B.M7 body expected VB"
+      },
+      {
+        "name": "compare.rpt",
+        "text": "A.M7 actual GND\nB.M7 actual GND\nTicket key M7+body\nRows written 1"
+      }
+    ],
+    "question": "Which key preserves both findings?",
+    "choices": [
+      "Full instance path plus terminal and check",
+      "Local device name",
+      "Observed net plus terminal",
+      "Check class alone"
+    ],
+    "correct": 0,
+    "why": [
+      "A and B remain distinct.",
+      "Both use M7.",
+      "Both bodies reach GND.",
+      "Both report body faults."
+    ],
+    "fix": "Retain occurrence keys and group related causes separately.",
+    "proof": "Import twice and expect two stable tickets with both owners.",
+    "trap": "A shared symptom alone cannot identify a shared cause.",
+    "follow": [
+      [
+        "What could group them?",
+        "A traced common bridge."
+      ],
+      [
+        "How many raw findings?",
+        "Two."
+      ],
+      [
+        "What if the design changes?",
+        "Version the occurrence mapping."
+      ]
+    ]
+  },
+  {
+    "title": "A bus collapses in the diff",
+    "sub": "LVS",
+    "brief": "Physical probes distinguish two output bits. The name checker reports a collision.",
+    "files": [
+      {
+        "name": "intent.txt",
+        "text": "Ports DATA[0] and DATA[1]\nDistinct pin islands required"
+      },
+      {
+        "name": "compare.rpt",
+        "text": "Raw islands p and q\nConverter strips bracketed suffix\nBoth names become DATA"
+      }
+    ],
+    "question": "Which stage first loses bit identity?",
+    "choices": [
+      "Name conversion",
+      "Metal routing",
+      "Port declaration",
+      "Device reduction"
+    ],
+    "correct": 0,
+    "why": [
+      "Distinct inputs map to one string.",
+      "Two islands remain.",
+      "Both indices are explicit.",
+      "The collision occurs in port strings."
+    ],
+    "fix": "Preserve indices and reject ambiguous conversions.",
+    "proof": "Round-trip both bits and a literal unindexed DATA port.",
+    "trap": "A count of two rows can hide duplicate keys.",
+    "follow": [
+      [
+        "Is this a physical short?",
+        "The probes show separate islands."
+      ],
+      [
+        "What about angle brackets?",
+        "Use the agreed bus grammar."
+      ],
+      [
+        "Useful regression?",
+        "Mix scalar and indexed names."
+      ]
+    ]
+  },
+  {
+    "title": "A tolerance hides a bad resistor",
+    "sub": "LVS",
+    "brief": "A release run accepts a resistor rejected by manual review.",
+    "files": [
+      {
+        "name": "intent.txt",
+        "text": "Nominal 100 ohm\nAllowed absolute error 2 ohm\nNo relative allowance"
+      },
+      {
+        "name": "compare.rpt",
+        "text": "Extracted 104 ohm\nWrapper accepts error up to 2 times nominal"
+      }
+    ],
+    "question": "What explains acceptance?",
+    "choices": [
+      "Boundary rounding",
+      "Absolute allowance interpreted as a multiplier",
+      "Series reduction",
+      "Correct absolute tolerance"
+    ],
+    "correct": 1,
+    "why": [
+      "Four exceeds two by two whole ohms.",
+      "The wrapper permits 200 ohm error.",
+      "The observed value is already given.",
+      "The permitted maximum is 102 ohm."
+    ],
+    "fix": "Use typed tolerance fields and validate effective settings.",
+    "proof": "Test 98 and 102 as passes and 97 and 103 as failures.",
+    "trap": "An unlabeled tolerance field invites unit errors.",
+    "follow": [
+      [
+        "Actual relative error?",
+        "Four percent."
+      ],
+      [
+        "Why test both sides?",
+        "Catch one-sided comparisons."
+      ],
+      [
+        "What confirms the repair?",
+        "The same 104 ohm case fails."
+      ]
+    ]
+  },
+  {
+    "title": "Which mismatch came first?",
+    "sub": "LVS",
+    "brief": "A control path produces a cascade of differences after cleanup.",
+    "files": [
+      {
+        "name": "intent.txt",
+        "text": "OUT drives A.G and B.G\nTEST drives C.G only"
+      },
+      {
+        "name": "compare.rpt",
+        "text": "OUT drives A.G\nTEST drives B.G C.G\nB.G contact lands on TEST spur"
+      }
+    ],
+    "question": "Which edit targets the first proven divergence?",
+    "choices": [
+      "Join OUT and TEST",
+      "Move the B gate connection to OUT",
+      "Swap A and C",
+      "Delete B"
+    ],
+    "correct": 1,
+    "why": [
+      "That also joins A and C.",
+      "Only B changes fanout groups.",
+      "Both already match.",
+      "The source requires its gate load."
+    ],
+    "fix": "Disconnect the wrong spur and route B.G to OUT.",
+    "proof": "Trace both components and compare all three gates after DRC.",
+    "trap": "A bridge can clear one missing load while shorting two drivers.",
+    "follow": [
+      [
+        "Which gate is the control?",
+        "C stays on TEST."
+      ],
+      [
+        "Why check A?",
+        "It shares the repaired net."
+      ],
+      [
+        "Extra device needed?",
+        "All three are present."
+      ]
+    ]
+  },
+  {
+    "title": "The invisible midpoint",
+    "sub": "LVS",
+    "brief": "Two resistor branches compare equal even though a sense port disappeared.",
+    "files": [
+      {
+        "name": "intent.txt",
+        "text": "IN to MID 5k\nMID to OUT 5k\nMID is an exported sense port"
+      },
+      {
+        "name": "compare.rpt",
+        "text": "Layout IN to OUT 10k\nNormalizer ignores sense ports then folds series pairs\nMatch"
+      }
+    ],
+    "question": "What invalidates the match?",
+    "choices": [
+      "Incorrect addition",
+      "Loss of an observable node",
+      "Reversed resistor orientation",
+      "Excess layout resistance"
+    ],
+    "correct": 1,
+    "why": [
+      "The sum is 10k.",
+      "MID must remain accessible.",
+      "Orientation cannot create MID.",
+      "The end-to-end totals agree."
+    ],
+    "fix": "Protect exported taps from reduction and restore the missing midpoint in layout.",
+    "proof": "Require both 5k segments and probe the MID port.",
+    "trap": "Endpoint resistance cannot prove tap accessibility.",
+    "follow": [
+      [
+        "When could folding work?",
+        "With an unobserved unloaded junction and approved reduction."
+      ],
+      [
+        "Negative test?",
+        "Drop only MID."
+      ],
+      [
+        "Which evidence matters?",
+        "Port-to-terminal incidence."
+      ]
+    ]
+  },
+  {
+    "title": "A diode across the rails",
+    "sub": "LVS",
+    "brief": "A library update preserved device counts and changed a protection branch.",
+    "files": [
+      {
+        "name": "intent.txt",
+        "text": "DCL anode GND cathode PAD\nPositional order A K"
+      },
+      {
+        "name": "compare.rpt",
+        "text": "Layout anode GND cathode PAD\nGenerated reference DCL PAD GND\nExporter order K A"
+      }
+    ],
+    "question": "Which artifact needs correction first?",
+    "choices": [
+      "Generated reference",
+      "Physical junction",
+      "PAD label",
+      "Device count"
+    ],
+    "correct": 0,
+    "why": [
+      "It passes PAD into the anode slot.",
+      "Its polarity matches intent.",
+      "The physical cathode already reaches PAD.",
+      "One diode exists on each side."
+    ],
+    "fix": "Fix the exporter terminal order and regenerate the reference.",
+    "proof": "Read back both terminals by role and repeat LVS.",
+    "trap": "Treating a diode like a symmetric resistor hides polarity errors.",
+    "follow": [
+      [
+        "What should slot one contain?",
+        "GND."
+      ],
+      [
+        "Why keep a reversed test?",
+        "It must fail."
+      ],
+      [
+        "What else to audit?",
+        "Other instances from this exporter."
+      ]
+    ]
+  },
+  {
+    "title": "Two supplies pass as one",
+    "sub": "LVS",
+    "brief": "A macro compares cleanly with a temporary setup from bring-up.",
+    "files": [
+      {
+        "name": "intent.txt",
+        "text": "AV and DV must remain separate\nSource has two rails"
+      },
+      {
+        "name": "compare.rpt",
+        "text": "Physical trace AV DV share strap S\nDebug map combines both source rails as V\nMatch"
+      }
+    ],
+    "question": "Which setup masks a real fault?",
+    "choices": [
+      "Strict port identity",
+      "Source rail alias",
+      "Width tolerance",
+      "A missing strap"
+    ],
+    "correct": 1,
+    "why": [
+      "That would expose the split in intent.",
+      "It removes required separation.",
+      "Widths cannot distinguish rail ownership.",
+      "The trace proves S exists."
+    ],
+    "fix": "Remove the alias and separate the unintended strap without interrupting either rail.",
+    "proof": "First reproduce the mismatch without aliases, then verify two complete isolated rails.",
+    "trap": "A debug mapping can become a silent release exception.",
+    "follow": [
+      [
+        "What proves the short?",
+        "A continuous path through S."
+      ],
+      [
+        "What should happen before rerouting?",
+        "Strict comparison fails."
+      ],
+      [
+        "How to prevent recurrence?",
+        "Reject unapproved mappings in release jobs."
+      ]
+    ]
+  },
+  {
+    "title": "A decimal goes missing",
+    "sub": "LVS",
+    "brief": "One capacitor changes by three orders of magnitude only in a nightly comparison.",
+    "files": [
+      {
+        "name": "intent.txt",
+        "text": "Source 0.08 pF\nLayout report 80 fF"
+      },
+      {
+        "name": "compare.rpt",
+        "text": "Parser stores numeric part only\nSource 0.08 layout 80\nCompared as fF"
+      }
+    ],
+    "question": "What should the normalized comparison show?",
+    "choices": [
+      "Both 0.08 fF",
+      "A thousandfold layout excess",
+      "Both 80 fF",
+      "Both 80 pF"
+    ],
+    "correct": 2,
+    "why": [
+      "Only the source uses pF.",
+      "The raw units differ.",
+      "One pF equals a thousand fF.",
+      "That scales both values too high."
+    ],
+    "fix": "Convert each value using its declared unit before comparing.",
+    "proof": "Compare equivalent inputs in pF and fF, then perturb one beyond tolerance.",
+    "trap": "Stripping suffixes can fabricate property fails.",
+    "follow": [
+      [
+        "Unknown suffix?",
+        "Reject the record with context."
+      ],
+      [
+        "When to round?",
+        "Only for display."
+      ],
+      [
+        "Which raw field to keep?",
+        "Original value with unit."
+      ]
+    ]
+  },
+  {
+    "title": "The jog beside a pad",
+    "sub": "DRC",
+    "brief": "The route width is legal along both straight runs.",
+    "files": [
+      {
+        "name": "rule.txt",
+        "text": "Minimum local width 60 nm\nMeasure across metal"
+      },
+      {
+        "name": "probe.rpt",
+        "text": "Straight runs 80 nm\nInside jog to opposite edge 54 nm through metal"
+      }
+    ],
+    "question": "What triggers the marker?",
+    "choices": [
+      "External spacing",
+      "Narrow neck",
+      "Wrong pad size",
+      "Long straight run"
+    ],
+    "correct": 1,
+    "why": [
+      "The segment crosses metal.",
+      "Local width falls short by 6 nm.",
+      "No pad dimension enters this check.",
+      "Both straight widths pass."
+    ],
+    "fix": "Widen the neck with nearby clearance in view.",
+    "proof": "Remeasure the shortest internal span and run adjacent spacing checks.",
+    "trap": "Sampling centerlines misses corner constrictions.",
+    "follow": [
+      [
+        "Required increase?",
+        "At least 6 nm locally."
+      ],
+      [
+        "Which direction matters?",
+        "Across the constriction."
+      ],
+      [
+        "What might move?",
+        "The nearest exterior edge."
+      ]
+    ]
+  },
+  {
+    "title": "A slot in the shield",
+    "sub": "DRC",
+    "brief": "An engineer sees only one connected shield polygon.",
+    "files": [
+      {
+        "name": "rule.txt",
+        "text": "Minimum open notch 75 nm\nIndependent islands checked separately"
+      },
+      {
+        "name": "probe.rpt",
+        "text": "Slot mouth 100 nm\nInterior gap 66 nm\nFacing walls share a base"
+      }
+    ],
+    "question": "Which check explains the error?",
+    "choices": [
+      "Island isolation",
+      "Minimum metal width",
+      "Notch spacing",
+      "Hole area"
+    ],
+    "correct": 2,
+    "why": [
+      "Both walls belong to one island.",
+      "The measurement crosses empty space.",
+      "One island faces itself across a narrow void.",
+      "The slot opens to the exterior."
+    ],
+    "fix": "Widen the slot while preserving shield width and continuity.",
+    "proof": "Check the entire notch and both remaining arms.",
+    "trap": "The mouth can be wider than the interior.",
+    "follow": [
+      [
+        "Shortfall?",
+        "9 nm."
+      ],
+      [
+        "Would renaming help?",
+        "Connectivity stays fixed."
+      ],
+      [
+        "What closes the slot?",
+        "Joining the tips creates a hole."
+      ]
+    ]
+  },
+  {
+    "title": "A valid pitch fails",
+    "sub": "DRC",
+    "brief": "The array pitch stayed fixed when larger cuts replaced standard ones.",
+    "files": [
+      {
+        "name": "rule.txt",
+        "text": "Equal square cuts\nMinimum edge gap 50 nm"
+      },
+      {
+        "name": "probe.rpt",
+        "text": "Center pitch 120 nm\nOld side 60 nm\nNew side 80 nm"
+      }
+    ],
+    "question": "What is the new edge gap?",
+    "choices": [
+      "60 nm",
+      "80 nm",
+      "120 nm",
+      "40 nm"
+    ],
+    "correct": 3,
+    "why": [
+      "That uses the old width.",
+      "That is the cut side.",
+      "That measures centers.",
+      "Subtract two half widths from pitch."
+    ],
+    "fix": "Increase pitch to at least 130 nm or use approved smaller cuts.",
+    "proof": "Measure horizontal and vertical gaps and recheck landings.",
+    "trap": "Pitch alone omits cut dimensions.",
+    "follow": [
+      [
+        "Old margin?",
+        "10 nm."
+      ],
+      [
+        "Why check enclosure?",
+        "Outer cuts may move outward."
+      ],
+      [
+        "Can cuts be removed freely?",
+        "Check required current capacity first."
+      ]
+    ]
+  },
+  {
+    "title": "The corner of a keepout",
+    "sub": "DRC",
+    "brief": "A via sits diagonally beyond a rectangular exclusion region.",
+    "files": [
+      {
+        "name": "rule.txt",
+        "text": "Minimum Euclidean distance 55 nm\nNearest point pair governs"
+      },
+      {
+        "name": "probe.rpt",
+        "text": "Closest corners differ by 30 nm in x and 40 nm in y"
+      }
+    ],
+    "question": "Which measurement controls?",
+    "choices": [
+      "70 nm",
+      "40 nm",
+      "30 nm",
+      "50 nm"
+    ],
+    "correct": 3,
+    "why": [
+      "That sums projections.",
+      "That keeps only the larger offset.",
+      "That drops the vertical offset.",
+      "The diagonal is the square root of 2500."
+    ],
+    "fix": "Move the via and landings until the nearest distance reaches 55 nm.",
+    "proof": "Recompute all closest pairs against the keepout and rerun DRC.",
+    "trap": "Adding offsets overestimates diagonal distance.",
+    "follow": [
+      [
+        "Shortfall?",
+        "5 nm radially."
+      ],
+      [
+        "At fixed x would y equal 45 suffice?",
+        "No, the squared distance is only 2925."
+      ],
+      [
+        "What else can fail?",
+        "Landing enclosure."
+      ]
+    ]
+  },
+  {
+    "title": "A thin patch on a power rail",
+    "sub": "DRC",
+    "brief": "A correction rectangle passes a standalone area calculation but creates a marker.",
+    "files": [
+      {
+        "name": "rule.txt",
+        "text": "Minimum exposed edge length 35 nm after union"
+      },
+      {
+        "name": "probe.rpt",
+        "text": "Patch side 100 nm\nCovered by rail along 80 nm from one end\nRemaining edge 20 nm"
+      }
+    ],
+    "question": "Which feature fails?",
+    "choices": [
+      "Full patch edge",
+      "Rail overlap",
+      "Total patch area",
+      "Residual boundary segment"
+    ],
+    "correct": 3,
+    "why": [
+      "100 exceeds 35.",
+      "No minimum overlap is specified here.",
+      "The rule checks length.",
+      "The union exposes only 20 nm."
+    ],
+    "fix": "Align the patch with the rail edge or extend the exposed segment legally.",
+    "proof": "Inspect merged contours for short edges and verify intended coverage.",
+    "trap": "Internal seams are absent from the merged boundary.",
+    "follow": [
+      [
+        "How much longer?",
+        "15 nm if the segment remains."
+      ],
+      [
+        "What to display?",
+        "The merged outer contour."
+      ],
+      [
+        "Why recheck neighbors?",
+        "An extension consumes space."
+      ]
+    ]
+  },
+  {
+    "title": "The slotted plate",
+    "sub": "DRC",
+    "brief": "A rectangular void clears width checks but fails another rule.",
+    "files": [
+      {
+        "name": "rule.txt",
+        "text": "Each enclosed hole requires 0.05 µm²"
+      },
+      {
+        "name": "probe.rpt",
+        "text": "Plate 4 by 4 µm\nSingle closed rectangular void 0.1 by 0.4 µm"
+      }
+    ],
+    "question": "Which area should the reviewer compare?",
+    "choices": [
+      "0.04 µm²",
+      "16 µm²",
+      "15.96 µm²",
+      "0.5 µm²"
+    ],
+    "correct": 0,
+    "why": [
+      "Multiply the two void dimensions.",
+      "That is the outer footprint.",
+      "That is remaining metal.",
+      "Adding lengths cannot give area."
+    ],
+    "fix": "Resize the void within slotting constraints and preserve surrounding metal width.",
+    "proof": "Measure all enclosed voids and check plate density again.",
+    "trap": "A large plate can contain an undersized hole.",
+    "follow": [
+      [
+        "Minimum length at fixed width?",
+        "0.5 µm."
+      ],
+      [
+        "Is this an open notch?",
+        "The contour is closed."
+      ],
+      [
+        "What if resized?",
+        "Review remaining ligament widths."
+      ]
+    ]
+  },
+  {
+    "title": "Rotated contact array",
+    "sub": "DRC",
+    "brief": "Only one orientation of an elongated contact fails inside a bus.",
+    "files": [
+      {
+        "name": "rule.txt",
+        "text": "Horizontal bus requires cut long axis parallel to bus\nAllowed footprint 90 by 50 nm in x,y"
+      },
+      {
+        "name": "probe.rpt",
+        "text": "Master 90 by 50 nm\nPlaced with quarter turn\nBus still horizontal"
+      }
+    ],
+    "question": "What changed?",
+    "choices": [
+      "Cut area",
+      "Cut alignment",
+      "Bus direction",
+      "Master dimensions"
+    ],
+    "correct": 1,
+    "why": [
+      "Rotation preserves area.",
+      "Its 90 nm side now points vertically.",
+      "It remains horizontal.",
+      "The source footprint is correct."
+    ],
+    "fix": "Use the approved orientation for the horizontal landing.",
+    "proof": "Check placed x and y spans and both metal enclosures.",
+    "trap": "A legal master may fail a directional placement rule.",
+    "follow": [
+      [
+        "Placed x span?",
+        "50 nm."
+      ],
+      [
+        "Would a half turn preserve alignment?",
+        "Yes."
+      ],
+      [
+        "Which view matters?",
+        "Top-level orientation."
+      ]
+    ]
+  },
+  {
+    "title": "The rule at the exact threshold",
+    "sub": "DRC",
+    "brief": "Viewer rounding makes two tapered wire tips look identical.",
+    "files": [
+      {
+        "name": "rule.txt",
+        "text": "Report tip gaps strictly below 0.080 µm\nOne database unit equals 1 nm"
+      },
+      {
+        "name": "probe.rpt",
+        "text": "Tip A 79 units\nTip B 80 units\nViewer displays 0.08 µm for both"
+      }
+    ],
+    "question": "Which tips should be marked?",
+    "choices": [
+      "Only B",
+      "Both",
+      "Only A",
+      "Neither"
+    ],
+    "correct": 2,
+    "why": [
+      "Equality passes.",
+      "The comparison is strict.",
+      "79 is below 80.",
+      "A rounds upward for display."
+    ],
+    "fix": "Increase the A clearance to at least 80 units.",
+    "proof": "Sweep 79, 80 and 81 units and expect only the first to fail.",
+    "trap": "Screen precision can hide a one-unit error.",
+    "follow": [
+      [
+        "B margin?",
+        "Zero."
+      ],
+      [
+        "What to archive?",
+        "Integer edge coordinates."
+      ],
+      [
+        "Should the rule change?",
+        "Its boundary matches the specification."
+      ]
+    ]
+  },
+  {
+    "title": "A long guard line passes in pieces",
+    "sub": "DRC",
+    "brief": "Three abutting segments run beside one signal.",
+    "files": [
+      {
+        "name": "rule.txt",
+        "text": "Require 100 nm gap for continuous parallel overlap above 1 µm\nOtherwise require 70 nm"
+      },
+      {
+        "name": "probe.rpt",
+        "text": "Collinear guard segments 0.4 µm each\nNo gaps or jogs\nSignal spans all three at 85 nm"
+      }
+    ],
+    "question": "Which spacing applies?",
+    "choices": [
+      "70 nm",
+      "85 nm",
+      "No spacing",
+      "100 nm"
+    ],
+    "correct": 3,
+    "why": [
+      "That treats stored objects separately.",
+      "That is the observed gap.",
+      "The two lines remain distinct.",
+      "The continuous overlap is 1.2 µm."
+    ],
+    "fix": "Separate the runs by at least another 15 nm.",
+    "proof": "Measure the merged projection and run both spacing branches on controls.",
+    "trap": "Object boundaries need not interrupt a run.",
+    "follow": [
+      [
+        "What if overlap equals 1 µm?",
+        "The 70 nm branch applies."
+      ],
+      [
+        "What should a split test show?",
+        "Identical results after fracturing."
+      ],
+      [
+        "Which geometry matters?",
+        "Continuous facing edges."
+      ]
+    ]
+  },
+  {
+    "title": "The narrow opening between domains",
+    "sub": "DRC",
+    "brief": "Two conductors labeled RET receive a different-net spacing marker.",
+    "files": [
+      {
+        "name": "rule.txt",
+        "text": "Same connected net minimum 40 nm\nOther minimum 90 nm\nNo name-based joins"
+      },
+      {
+        "name": "probe.rpt",
+        "text": "Gap 65 nm\nLeft RET island 7\nRight RET island 9\nSeparate returns intended"
+      }
+    ],
+    "question": "Which spacing decision is justified?",
+    "choices": [
+      "Apply 40 nm",
+      "Merge returns",
+      "Ignore both rules",
+      "Apply 90 nm"
+    ],
+    "correct": 3,
+    "why": [
+      "Shared text gives no physical path.",
+      "Intent requires isolation.",
+      "Both conductors are in scope.",
+      "Distinct islands require the wider gap."
+    ],
+    "fix": "Increase spacing while preserving the domain boundary.",
+    "proof": "Verify separate components and at least 90 nm clearance.",
+    "trap": "Repeated text can suggest a false same-net exception.",
+    "follow": [
+      [
+        "Shortfall?",
+        "25 nm."
+      ],
+      [
+        "What disambiguates names?",
+        "Full domain paths."
+      ],
+      [
+        "What would a bridge cause?",
+        "An unintended return short."
+      ]
+    ]
+  },
+  {
+    "title": "A waiver crosses a boundary",
+    "sub": "Rule decks",
+    "brief": "A long wire has one bad end outside a protected region.",
+    "files": [
+      {
+        "name": "spec.txt",
+        "text": "Suppress only markers wholly inside IP"
+      },
+      {
+        "name": "trace.log",
+        "text": "Marker spans x 8 to 12\nIP ends at x 10\nAny overlap suppresses marker"
+      }
+    ],
+    "question": "Which predicate needs repair?",
+    "choices": [
+      "Wire width",
+      "Containment",
+      "IP presence",
+      "Marker generation"
+    ],
+    "correct": 1,
+    "why": [
+      "The marker already exists.",
+      "Partial overlap currently removes an external error.",
+      "The boundary was read correctly.",
+      "Suppression happens downstream."
+    ],
+    "fix": "Require full marker containment for this waiver.",
+    "proof": "Test internal, crossing and external markers and suppress only the first.",
+    "trap": "Testing the centroid also loses crossing markers.",
+    "follow": [
+      [
+        "Which object is tested?",
+        "The violation marker."
+      ],
+      [
+        "What should be logged?",
+        "Suppressed IDs and waiver scope."
+      ],
+      [
+        "How to audit?",
+        "Compare raw and filtered sets."
+      ]
+    ]
+  },
+  {
+    "title": "A missing gate class",
+    "sub": "Rule decks",
+    "brief": "A new selector drops ordinary core devices.",
+    "files": [
+      {
+        "name": "spec.txt",
+        "text": "Keep gates outside both IO and TEST"
+      },
+      {
+        "name": "trace.log",
+        "text": "Gate G outside IO and TEST\nCode keeps gates inside IO or TEST\nG rejected"
+      }
+    ],
+    "question": "Which set is required?",
+    "choices": [
+      "Union alone",
+      "Subtract only their intersection",
+      "All gates minus the union of IO and TEST gates",
+      "IO minus TEST"
+    ],
+    "correct": 2,
+    "why": [
+      "That selects exclusions.",
+      "That retains IO-only gates.",
+      "This keeps neither excluded class.",
+      "That excludes ordinary cores."
+    ],
+    "fix": "Build both excluded sets and subtract their union from all gates.",
+    "proof": "Run the four membership combinations and keep only outside both.",
+    "trap": "A single outside example cannot prove both exclusions work.",
+    "follow": [
+      [
+        "What about dual membership?",
+        "Exclude it once."
+      ],
+      [
+        "Which case catches intersection logic?",
+        "IO only."
+      ],
+      [
+        "What defines the universe?",
+        "All recognized gates."
+      ]
+    ]
+  },
+  {
+    "title": "A spacing test goes silent",
+    "sub": "Rule decks",
+    "brief": "One region vanishes between two diagnostic snapshots.",
+    "files": [
+      {
+        "name": "spec.txt",
+        "text": "Check M1 against M2 within die boundary"
+      },
+      {
+        "name": "trace.log",
+        "text": "M1 nonempty M2 nonempty\nRegion built as M1 intersection M2\nParallel disjoint test wires gap 20 nm\nLimit 50 nm"
+      }
+    ],
+    "question": "What removes the failing pair?",
+    "choices": [
+      "The 50 nm limit",
+      "Missing M2",
+      "Intersection before spacing",
+      "Die clipping"
+    ],
+    "correct": 2,
+    "why": [
+      "20 lies below it.",
+      "The trace shows geometry.",
+      "Separated shapes have no common area.",
+      "Both wires are inside the die."
+    ],
+    "fix": "Restrict each layer to the intended scope and compare their edges directly.",
+    "proof": "Retest disjoint pairs below, at and above the minimum.",
+    "trap": "Overlap extraction cannot supply separated edge pairs.",
+    "follow": [
+      [
+        "Expected markers at 50?",
+        "Zero for a minimum of 50."
+      ],
+      [
+        "What to inspect?",
+        "Both operands immediately before spacing."
+      ],
+      [
+        "Why add a far pair?",
+        "Detect overreporting."
+      ]
+    ]
+  },
+  {
+    "title": "A doubled process bias",
+    "sub": "Rule decks",
+    "brief": "A calibration rectangle gains too much width.",
+    "files": [
+      {
+        "name": "spec.txt",
+        "text": "Move each side out 5 nm once"
+      },
+      {
+        "name": "trace.log",
+        "text": "Input width 100 nm\nShared preparation 110 nm\nRule preparation 120 nm"
+      }
+    ],
+    "question": "What caused the final width?",
+    "choices": [
+      "Correct one-sided bias",
+      "Shrink then expand",
+      "Repeated expansion",
+      "Unchanged input"
+    ],
+    "correct": 2,
+    "why": [
+      "One side adds only 5 nm.",
+      "That would cancel equal steps.",
+      "Both stages add 10 nm.",
+      "The trace shows two changes."
+    ],
+    "fix": "Assign expansion to one stage and document its input.",
+    "proof": "Check 110 nm output plus a narrow gap between two expanded bars.",
+    "trap": "A per-edge bias changes both sides of a rectangle.",
+    "follow": [
+      [
+        "What happens to a 30 nm gap?",
+        "It becomes 20 nm after one expansion."
+      ],
+      [
+        "Which stage diverges?",
+        "Rule preparation."
+      ],
+      [
+        "Why test two bars?",
+        "Detect accidental merging."
+      ]
+    ]
+  },
+  {
+    "title": "A marker disappears at a tile seam",
+    "sub": "Rule decks",
+    "brief": "Flat checking catches a pair missed by a tiled run.",
+    "files": [
+      {
+        "name": "spec.txt",
+        "text": "Compare across a 100 nm neighborhood\nOwn result by left edge"
+      },
+      {
+        "name": "trace.log",
+        "text": "Left edge 10 nm before seam\nRight edge 60 nm beyond seam\nLeft tile reads 40 nm beyond seam"
+      }
+    ],
+    "question": "Which dependency is missing?",
+    "choices": [
+      "Ownership rule",
+      "Flat result validity",
+      "Right neighbor geometry",
+      "Duplicate suppression"
+    ],
+    "correct": 2,
+    "why": [
+      "The left edge has a defined owner.",
+      "70 nm is inside the search radius.",
+      "The left worker cannot see the second edge.",
+      "The owner lacks a candidate before output."
+    ],
+    "fix": "Read enough context for the full dependency distance while retaining unique ownership.",
+    "proof": "Shift the seam across the pair and compare tiled and flat marker sets.",
+    "trap": "Overlapping outputs without ownership can double count.",
+    "follow": [
+      [
+        "Pair gap?",
+        "70 nm."
+      ],
+      [
+        "Is 60 nm context generally enough?",
+        "Other pairs may need 100 nm."
+      ],
+      [
+        "What if geometry grows first?",
+        "Include that dependency too."
+      ]
+    ]
+  },
+  {
+    "title": "Mixed units in a generated deck",
+    "sub": "Rule decks",
+    "brief": "A converted check reports thousands of ordinary wires.",
+    "files": [
+      {
+        "name": "spec.txt",
+        "text": "Intended width minimum 70 nm\nGenerated field expects µm"
+      },
+      {
+        "name": "trace.log",
+        "text": "Generator writes 70\nSample width 0.20 µm flagged"
+      }
+    ],
+    "question": "Which value belongs in the field?",
+    "choices": [
+      "70",
+      "0.70",
+      "0.070",
+      "0.007"
+    ],
+    "correct": 2,
+    "why": [
+      "That means 70 µm.",
+      "That is 700 nm.",
+      "Seventy nanometers is 0.070 µm.",
+      "That is 7 nm."
+    ],
+    "fix": "Convert units at the output boundary and validate dimensions.",
+    "proof": "Test 69 and 70 nm plus the original 200 nm wire.",
+    "trap": "Changing report display units leaves the comparison unchanged.",
+    "follow": [
+      [
+        "Which test should fail?",
+        "69 nm."
+      ],
+      [
+        "Scale error?",
+        "A factor of one thousand."
+      ],
+      [
+        "What to retain?",
+        "Source units and emitted value."
+      ]
+    ]
+  },
+  {
+    "title": "The disabled option still runs",
+    "sub": "Rule decks",
+    "brief": "A technology variant excludes a thick-metal check.",
+    "files": [
+      {
+        "name": "spec.txt",
+        "text": "Enable only when option value equals ON"
+      },
+      {
+        "name": "trace.log",
+        "text": "Option present with value OFF\nCondition tests whether key exists\nThick check executed"
+      }
+    ],
+    "question": "What must change?",
+    "choices": [
+      "Delete input metal",
+      "Invert existence",
+      "Evaluate the option value",
+      "Hide output"
+    ],
+    "correct": 2,
+    "why": [
+      "That alters the test geometry.",
+      "ON and OFF would both skip.",
+      "Presence is true even for OFF.",
+      "The unwanted branch would still execute."
+    ],
+    "fix": "Parse the documented values explicitly and reject invalid selections.",
+    "proof": "Exercise ON, OFF and invalid input with a known failing witness.",
+    "trap": "A silent branch cannot prove correct variant selection.",
+    "follow": [
+      [
+        "How to observe execution?",
+        "Record active checks."
+      ],
+      [
+        "What about absent values?",
+        "Follow the declared default or reject if required."
+      ],
+      [
+        "What stays identical?",
+        "The witness layout."
+      ]
+    ]
+  },
+  {
+    "title": "The exclusion creates a fake tip",
+    "sub": "Rule decks",
+    "brief": "A long trace crossing an exception boundary gains a line-end marker.",
+    "files": [
+      {
+        "name": "spec.txt",
+        "text": "Check original tips then discard tips within EX"
+      },
+      {
+        "name": "trace.log",
+        "text": "Trace extends through EX\nDeck removes EX metal then finds tips\nNew tip lies at cut boundary"
+      }
+    ],
+    "question": "What changes the geometry under test?",
+    "choices": [
+      "Incorrect tip coordinates",
+      "Missing exclusion",
+      "Duplicate originals",
+      "Clipping before tip detection"
+    ],
+    "correct": 3,
+    "why": [
+      "The new endpoint exists on the clipped shape.",
+      "EX caused the cut.",
+      "The original trace is continuous.",
+      "Subtraction introduces endpoints."
+    ],
+    "fix": "Find tips on intact geometry and filter original tip locations.",
+    "proof": "Cross EX with a through-line and add real tips inside and outside.",
+    "trap": "Boolean subtraction can create the feature a check seeks.",
+    "follow": [
+      [
+        "Which real tip survives?",
+        "The external one."
+      ],
+      [
+        "Which intermediate helps?",
+        "Original versus clipped endpoints."
+      ],
+      [
+        "Why test a through-line?",
+        "It has no tip at the boundary."
+      ]
+    ]
+  },
+  {
+    "title": "A resistor with no ends",
+    "sub": "Device extraction",
+    "brief": "The extractor sees the resistor body but emits no device.",
+    "files": [
+      {
+        "name": "geometry.txt",
+        "text": "Body between two end contacts\nLeft contact drawing\nRight contact drawing"
+      },
+      {
+        "name": "extract.rpt",
+        "text": "Body count 1\nTerminal input selects contact labels\nTerminal shapes 0\nTwo end shapes required"
+      }
+    ],
+    "question": "Which operand needs correction?",
+    "choices": [
+      "Body input",
+      "Terminal input",
+      "Resistance tolerance",
+      "Contact placement"
+    ],
+    "correct": 1,
+    "why": [
+      "One body is present.",
+      "It reads labels instead of contact shapes.",
+      "No device reaches comparison.",
+      "Both drawn ends are present."
+    ],
+    "fix": "Map the physical end shapes to the terminal input.",
+    "proof": "Extract one resistor and trace each end to its expected wire.",
+    "trap": "Body recognition alone does not establish terminals.",
+    "follow": [
+      [
+        "Negative control?",
+        "Remove one end in a test copy."
+      ],
+      [
+        "Expected terminal count?",
+        "Two."
+      ],
+      [
+        "What comes after recognition?",
+        "Connectivity and value checks."
+      ]
+    ]
+  },
+  {
+    "title": "A plate overhang changes value",
+    "sub": "Device extraction",
+    "brief": "The top plate grows beyond the lower plate.",
+    "files": [
+      {
+        "name": "geometry.txt",
+        "text": "Top area 15 µm²\nBottom area 12 µm²\nCommon area 9 µm²"
+      },
+      {
+        "name": "extract.rpt",
+        "text": "Model uses overlap only at 2 fF per µm²\nChecker predicts 30 fF\nExtractor reports 18 fF"
+      }
+    ],
+    "question": "Which calculation fits the model?",
+    "choices": [
+      "Double the top area",
+      "Double the bottom area",
+      "Add both areas",
+      "Double the common area"
+    ],
+    "correct": 3,
+    "why": [
+      "Overhang contributes nothing here.",
+      "Part of it is uncovered.",
+      "That counts nonoverlapping surfaces.",
+      "Nine times two gives 18 fF."
+    ],
+    "fix": "Compute the plate intersection in the reference checker.",
+    "proof": "Extend only the overhang and require unchanged value, then increase overlap.",
+    "trap": "This simple model omits fringe effects.",
+    "follow": [
+      [
+        "What if overlap grows by one square micron?",
+        "Add 2 fF."
+      ],
+      [
+        "Maximum overlap here?",
+        "12 µm²."
+      ],
+      [
+        "Which layers to inspect?",
+        "Both conductive plates."
+      ]
+    ]
+  },
+  {
+    "title": "A transistor turns sideways",
+    "sub": "Device extraction",
+    "brief": "The property script inverts dimensions for a rotated device.",
+    "files": [
+      {
+        "name": "geometry.txt",
+        "text": "Gate touches source and drain along two 2 µm edges\nSeparation across channel 0.18 µm"
+      },
+      {
+        "name": "extract.rpt",
+        "text": "Convention W follows each interface and L spans channel\nScript W 0.18 L 2 after rotation"
+      }
+    ],
+    "question": "Which dimensions should survive rotation?",
+    "choices": [
+      "W 0.18 and L 2",
+      "W 2 and L 0.18",
+      "W 4 and L 0.18",
+      "W 2 and L 2"
+    ],
+    "correct": 1,
+    "why": [
+      "The script follows fixed axes.",
+      "Roles follow interfaces.",
+      "Opposite interfaces are counted twice.",
+      "Channel spacing is much shorter."
+    ],
+    "fix": "Derive orientation from the channel interfaces.",
+    "proof": "Compare both properties under rotation and reflection.",
+    "trap": "A bounding box has no terminal roles.",
+    "follow": [
+      [
+        "Aspect ratio W over L?",
+        "About 11.1."
+      ],
+      [
+        "Which edges define width?",
+        "Each gate to diffusion interface."
+      ],
+      [
+        "Why keep a rectangular witness?",
+        "A square hides the exchange."
+      ]
+    ]
+  },
+  {
+    "title": "An extra channel at a crossing",
+    "sub": "Device extraction",
+    "brief": "One gate route crosses a diffusion island outside the intended transistor.",
+    "files": [
+      {
+        "name": "geometry.txt",
+        "text": "Poly P spans active islands A and B\nNo exclusion on B\nB should be untouched"
+      },
+      {
+        "name": "extract.rpt",
+        "text": "Each complete poly crossing creates a channel\nTwo channels before reduction"
+      }
+    ],
+    "question": "Where is the extra device created?",
+    "choices": [
+      "Inside A twice",
+      "During parallel reduction",
+      "At B",
+      "At a metal label"
+    ],
+    "correct": 2,
+    "why": [
+      "Only one crossing spans A.",
+      "The two channels already exist.",
+      "The route crosses a second eligible island.",
+      "The recipe uses poly and active."
+    ],
+    "fix": "Reroute P away from B using a permitted interconnect.",
+    "proof": "Inspect the gate intersection and compare raw device counts before LVS.",
+    "trap": "Merging devices can obscure an unintended channel.",
+    "follow": [
+      [
+        "What must remain?",
+        "The crossing at A."
+      ],
+      [
+        "Why recheck B?",
+        "Its continuity may change."
+      ],
+      [
+        "Best diagnostic layer?",
+        "Poly intersected with eligible active."
+      ]
+    ]
+  },
+  {
+    "title": "A shared source looks like a short",
+    "sub": "Device extraction",
+    "brief": "Two adjacent transistor gates share a diffusion stripe.",
+    "files": [
+      {
+        "name": "geometry.txt",
+        "text": "Physical sequence D1 G1 S G2 D2\nGates fully cross active"
+      },
+      {
+        "name": "extract.rpt",
+        "text": "Two devices recognized\nConnectivity uses uncut active\nD1 S D2 all on one island"
+      }
+    ],
+    "question": "Which extraction mistake joins the terminals?",
+    "choices": [
+      "Continuous active used for conduction",
+      "Shared middle diffusion",
+      "Gate recognition missing",
+      "D1 and D2 labels equal"
+    ],
+    "correct": 0,
+    "why": [
+      "It bypasses both channels.",
+      "Only S should be common.",
+      "Two devices were recognized.",
+      "Their labels differ."
+    ],
+    "fix": "Use the approved source and drain regions split at channels for connectivity.",
+    "proof": "Probe three separate diffusion islands and one shared S terminal pair.",
+    "trap": "The recognition layer can differ from the conducting layer.",
+    "follow": [
+      [
+        "How many channels?",
+        "Two."
+      ],
+      [
+        "What should G1 separate?",
+        "D1 and S."
+      ],
+      [
+        "What else to trace?",
+        "Metal straps across the device."
+      ]
+    ]
+  },
+  {
+    "title": "A mirror sends the probe left",
+    "sub": "Hierarchical verification",
+    "brief": "An exported coordinate lands outside the suspected instance.",
+    "files": [
+      {
+        "name": "master.txt",
+        "text": "Local marker x 30 y 10 nm\nReflect x to negative x before translation"
+      },
+      {
+        "name": "top.rpt",
+        "text": "Origin 200 100 nm\nViewer selects 230 110 nm"
+      }
+    ],
+    "question": "Where should the marker land?",
+    "choices": [
+      "170 110",
+      "230 110",
+      "170 90",
+      "Negative 230 and 110"
+    ],
+    "correct": 0,
+    "why": [
+      "Subtract local x and add local y.",
+      "That omits reflection.",
+      "That reverses both axes.",
+      "That reflects after translation."
+    ],
+    "fix": "Compose transforms in placement order from leaf to top.",
+    "proof": "Probe the transformed polygon and round-trip to local coordinates.",
+    "trap": "A symmetric marker at the origin hides mirror errors.",
+    "follow": [
+      [
+        "Which axis is unchanged before translation?",
+        "Y."
+      ],
+      [
+        "How far off is the viewer?",
+        "60 nm horizontally."
+      ],
+      [
+        "What about nested instances?",
+        "Compose every ancestor transform."
+      ]
+    ]
+  },
+  {
+    "title": "An empty macro boundary",
+    "sub": "Hierarchical verification",
+    "brief": "A seam check passes only when the abstract view is selected.",
+    "files": [
+      {
+        "name": "master.txt",
+        "text": "Full macro metal ends at x 98 nm\nAbstract omits internal metal\nBoundary x 100 nm"
+      },
+      {
+        "name": "top.rpt",
+        "text": "Top neighbor starts x 130 nm\nAligned edges require 50 nm\nAbstract passes full fails"
+      }
+    ],
+    "question": "What explains the difference?",
+    "choices": [
+      "A 50 nm gap exists",
+      "The boundary adds clearance",
+      "Full view double counts",
+      "The abstract omits a facing edge"
+    ],
+    "correct": 3,
+    "why": [
+      "The measured endpoints disagree.",
+      "A cell outline contributes no gap.",
+      "One failing pair is sufficient.",
+      "The physical gap is 32 nm."
+    ],
+    "fix": "Move the neighbor or revise the approved boundary contract.",
+    "proof": "Run the full seam check and qualify the abstract against it.",
+    "trap": "An empty boundary view cannot prove clearance.",
+    "follow": [
+      [
+        "Minimum new neighbor x?",
+        "148 nm."
+      ],
+      [
+        "Which edge is absent?",
+        "Macro metal at 98 nm."
+      ],
+      [
+        "What should the abstract carry?",
+        "Approved obstruction or boundary geometry."
+      ]
+    ]
+  },
+  {
+    "title": "Two libraries export a cell called TAP",
+    "sub": "Hierarchical verification",
+    "brief": "A merge changes one block while placements remain fixed.",
+    "files": [
+      {
+        "name": "master.txt",
+        "text": "ANALOG TAP has two contacts\nDIGITAL TAP has four contacts"
+      },
+      {
+        "name": "top.rpt",
+        "text": "Merge key cell name only\nDIGITAL loaded last\nBoth paths resolve to four contacts"
+      }
+    ],
+    "question": "What corrupted the analog instance?",
+    "choices": [
+      "Definition collision",
+      "Instance rotation",
+      "Missing digital definition",
+      "Extra placements"
+    ],
+    "correct": 0,
+    "why": [
+      "The last TAP replaced the first.",
+      "It preserves contact count.",
+      "Four contacts match DIGITAL.",
+      "Both existing paths changed resolution policy."
+    ],
+    "fix": "Use unique qualified names and update references consistently.",
+    "proof": "Resolve each path to its original geometry fingerprint.",
+    "trap": "A surviving cell count can hide replaced contents.",
+    "follow": [
+      [
+        "Expected analog count?",
+        "Two."
+      ],
+      [
+        "What if import order reverses?",
+        "The other definition could win."
+      ],
+      [
+        "What should the merger reject?",
+        "Conflicting definitions under one key."
+      ]
+    ]
+  },
+  {
+    "title": "An incremental pass misses an abutment",
+    "sub": "Hierarchical verification",
+    "brief": "A changed child passes its cached parent check.",
+    "files": [
+      {
+        "name": "master.txt",
+        "text": "Revision A right edge 90 nm\nRevision B right edge 110 nm"
+      },
+      {
+        "name": "top.rpt",
+        "text": "Neighbor starts 155 nm\nMinimum gap 55 nm\nCache validates parent placement only"
+      }
+    ],
+    "question": "Why must the parent rerun?",
+    "choices": [
+      "Neighbor moved",
+      "Child geometry changed the seam",
+      "Master B fails in isolation",
+      "Gap remains legal"
+    ],
+    "correct": 1,
+    "why": [
+      "Its coordinate stayed fixed.",
+      "The gap fell from 65 to 45 nm.",
+      "The failure requires a neighbor.",
+      "45 is below 55."
+    ],
+    "fix": "Invalidate affected ancestor contexts when child geometry changes.",
+    "proof": "Compare incremental and full results on both revisions.",
+    "trap": "An unchanged placement can expose a new boundary shape.",
+    "follow": [
+      [
+        "New shortfall?",
+        "10 nm."
+      ],
+      [
+        "What else to invalidate?",
+        "Other placements of the modified master."
+      ],
+      [
+        "How to limit reruns?",
+        "Track geometry dependencies and check reach."
+      ]
+    ]
+  },
+  {
+    "title": "A valid leaf has no matching parent pin",
+    "sub": "Hierarchical verification",
+    "brief": "A child passes local LVS but fails in a wrapper.",
+    "files": [
+      {
+        "name": "master.txt",
+        "text": "Leaf ports P N B\nWrapper contract exports all three\nBody bias B must remain independent"
+      },
+      {
+        "name": "top.rpt",
+        "text": "Wrapper exposes P N\nLeaf B wired internally to N\nReference exports B"
+      }
+    ],
+    "question": "What was lost in integration?",
+    "choices": [
+      "Leaf terminal B",
+      "Independent body access",
+      "Positive terminal P",
+      "Leaf device model"
+    ],
+    "correct": 1,
+    "why": [
+      "The leaf still defines it.",
+      "The wrapper locally ties B to N.",
+      "P is exported.",
+      "The discrepancy is in wrapper wiring."
+    ],
+    "fix": "Export B separately and remove the unintended tie.",
+    "proof": "Verify wrapper pin incidence and trace B through every parent.",
+    "trap": "Leaf equivalence leaves parent wiring unchecked.",
+    "follow": [
+      [
+        "Expected wrapper port count?",
+        "Three."
+      ],
+      [
+        "Which pair must be isolated?",
+        "B and N."
+      ],
+      [
+        "Would renaming N suffice?",
+        "It would keep the tie."
+      ]
+    ]
+  },
+  {
+    "title": "Matching totals hide a location swap",
+    "sub": "Calibre Pegasus and ICV",
+    "brief": "Two synthetic wrapper exports agree on totals for the same geometry.",
+    "files": [
+      {
+        "name": "fixture.txt",
+        "text": "Rule SP checks sites A B C\nMinimum 40 nm\nGaps A 32 B 39 C 50 nm"
+      },
+      {
+        "name": "wrappers.log",
+        "text": "Calibre export A B\nPegasus export A C\nICV export A B\nEach lists two sites"
+      }
+    ],
+    "question": "What should the reviewer investigate?",
+    "choices": [
+      "B missing and C extra in the Pegasus export",
+      "Only B missing",
+      "A is spurious",
+      "Nothing differs"
+    ],
+    "correct": 0,
+    "why": [
+      "Independent gaps establish both differences.",
+      "C also exceeds the expected marker set.",
+      "32 violates the rule.",
+      "Equal totals hide membership changes."
+    ],
+    "fix": "Trace B and C through raw markers and site mapping before changing a deck.",
+    "proof": "Require both directional set differences to be empty against A B.",
+    "trap": "A majority vote does not localize the cause.",
+    "follow": [
+      [
+        "What if raw markers agree?",
+        "Debug export mapping."
+      ],
+      [
+        "Why keep C?",
+        "It tests false positives."
+      ],
+      [
+        "Is this a proven engine bug?",
+        "The export alone cannot establish that."
+      ]
+    ]
+  },
+  {
+    "title": "A thousandfold displacement",
+    "sub": "Calibre Pegasus and ICV",
+    "brief": "Cross-probing selects empty space in one synthetic comparison.",
+    "files": [
+      {
+        "name": "fixture.txt",
+        "text": "Same top frame and physical marker\nCalibre export in µm\nPegasus export in nm\nICV export in 2 nm units"
+      },
+      {
+        "name": "wrappers.log",
+        "text": "Calibre 0.8 1.2\nPegasus 800 1200\nICV 400 600\nImporter assumes nm everywhere"
+      }
+    ],
+    "question": "Which physical point reconciles all three?",
+    "choices": [
+      "400 600 nm",
+      "0.8 1.2 nm",
+      "800 1200 nm",
+      "Three distinct points"
+    ],
+    "correct": 2,
+    "why": [
+      "ICV values need scaling.",
+      "Calibre values are in micrometers.",
+      "Each pair converts to that point.",
+      "The units explain the difference."
+    ],
+    "fix": "Convert using each export header before spatial matching.",
+    "proof": "Round-trip the point in each native unit and check another asymmetric point.",
+    "trap": "A large matching radius can hide unit errors.",
+    "follow": [
+      [
+        "What factor applies to ICV here?",
+        "Two."
+      ],
+      [
+        "What if header units are absent?",
+        "Hold the result until confirmed."
+      ],
+      [
+        "What remains to correlate?",
+        "Rule and marker geometry."
+      ]
+    ]
+  },
+  {
+    "title": "A count stops at one hundred",
+    "sub": "Calibre Pegasus and ICV",
+    "brief": "Three wrappers process a seeded set of independent failing sites.",
+    "files": [
+      {
+        "name": "fixture.txt",
+        "text": "Known failures 137\nAll sites in scope\nCompare complete site sets"
+      },
+      {
+        "name": "wrappers.log",
+        "text": "ICV report 100 with truncated flag\nCalibre 137\nPegasus 137\nICV wrapper export limit 100"
+      }
+    ],
+    "question": "How should the ICV result be classified?",
+    "choices": [
+      "Incomplete export",
+      "Exactly 37 engine misses",
+      "Fully equivalent",
+      "137 duplicate markers"
+    ],
+    "correct": 0,
+    "why": [
+      "The stated cap and flag prevent a full comparison.",
+      "Omitted rows may exist upstream.",
+      "The last 37 are unverified.",
+      "The seeded sites are independent."
+    ],
+    "fix": "Request an uncapped export or collect every page for the same run.",
+    "proof": "Compare all 137 unique site IDs and confirm completion.",
+    "trap": "Reaching a limit does not establish the true total.",
+    "follow": [
+      [
+        "How many sites remain unverified if the first 100 match?",
+        "37."
+      ],
+      [
+        "What else to retain?",
+        "Raw totals and truncation flags."
+      ],
+      [
+        "What if rerun inputs changed?",
+        "Restart correlation on matched inputs."
+      ]
+    ]
+  },
+  {
+    "title": "The same gap has two names",
+    "sub": "Calibre Pegasus and ICV",
+    "brief": "A comparison script flags an entire rule family as missing.",
+    "files": [
+      {
+        "name": "fixture.txt",
+        "text": "Approved crosswalk Calibre G2 to Pegasus M2SPACE to ICV S_MET2\nAll mean simple M2 gap below 60 nm"
+      },
+      {
+        "name": "wrappers.log",
+        "text": "Same edge pair E7 E8 at 45 nm\nExports G2 E7 E8, M2SPACE E8 E7, S_MET2 E7 E8"
+      }
+    ],
+    "question": "Which normalization is defensible?",
+    "choices": [
+      "Ignore rule names entirely",
+      "Compare literal rule strings",
+      "Map approved IDs and sort this symmetric edge pair",
+      "Reverse every ordered relation"
+    ],
+    "correct": 2,
+    "why": [
+      "Unrelated checks can share edges.",
+      "The names differ by design.",
+      "All three describe the same gap.",
+      "Directional checks can lose meaning."
+    ],
+    "fix": "Use a versioned crosswalk and canonicalize only symmetric relations.",
+    "proof": "Match this pair and keep an unrelated rule on the same edges separate.",
+    "trap": "Similar names need not have equivalent thresholds.",
+    "follow": [
+      [
+        "Why sort here?",
+        "Spacing is symmetric in this fixture."
+      ],
+      [
+        "When preserve order?",
+        "Inner and outer enclosure roles."
+      ],
+      [
+        "What to compare next?",
+        "Threshold and exception cases."
+      ]
+    ]
+  },
+  {
+    "title": "A faster run skips the hard cells",
+    "sub": "Calibre Pegasus and ICV",
+    "brief": "A benchmark compares elapsed times from three trial wrappers.",
+    "files": [
+      {
+        "name": "fixture.txt",
+        "text": "Required workload TOP including memory\nEqual core budgets and identical layout"
+      },
+      {
+        "name": "wrappers.log",
+        "text": "Calibre 52 min full\nPegasus 29 min memory excluded\nICV 54 min full"
+      }
+    ],
+    "question": "What can the benchmark support?",
+    "choices": [
+      "Pegasus is fastest on full TOP",
+      "Memory costs exactly 23 minutes",
+      "The 29 minute result has narrower scope",
+      "All runs cover memory"
+    ],
+    "correct": 2,
+    "why": [
+      "Its full runtime is missing.",
+      "Different flows confound subtraction.",
+      "Memory is explicitly excluded.",
+      "The wrapper flags contradict that."
+    ],
+    "fix": "Rerun with matched coverage, resources and cache conditions.",
+    "proof": "Confirm participating cells and equivalent checks before comparing repeated timings.",
+    "trap": "A shorter job may perform less verification.",
+    "follow": [
+      [
+        "What to record besides time?",
+        "Peak memory and completion status."
+      ],
+      [
+        "Why repeat runs?",
+        "Measure timing variability."
+      ],
+      [
+        "Which scope is required?",
+        "TOP with memory included."
+      ]
+    ]
+  },
+  {
+    "title": "Two outputs share a test bus",
+    "sub": "ERC",
+    "brief": "Functional checks pass while scan mode raises an electrical error.",
+    "files": [
+      {
+        "name": "policy.txt",
+        "text": "BUS allows one active push-pull driver per state"
+      },
+      {
+        "name": "electrical.rpt",
+        "text": "Functional A drives 1 B disabled\nScan A drives 1 B drives 0"
+      }
+    ],
+    "question": "Which condition explains the scan failure?",
+    "choices": [
+      "Concurrent opposing drives",
+      "Floating bus",
+      "Functional conflict",
+      "Missing B connection"
+    ],
+    "correct": 0,
+    "why": [
+      "A and B assert different values.",
+      "Both outputs are enabled.",
+      "Only A drives there.",
+      "B reaches BUS in scan."
+    ],
+    "fix": "Correct scan enables to enforce exclusive ownership.",
+    "proof": "Check every reachable mode and handoff for overlap or an unsafe gap.",
+    "trap": "Steady functional vectors omit scan ownership.",
+    "follow": [
+      [
+        "Would both high satisfy policy?",
+        "Two enabled drivers still violate it."
+      ],
+      [
+        "What determines reachability?",
+        "The control sequence."
+      ],
+      [
+        "Which signals to trace?",
+        "Both output enables."
+      ]
+    ]
+  },
+  {
+    "title": "An overstressed gate during ramp",
+    "sub": "ERC",
+    "brief": "A low-voltage receiver passes its final bias check.",
+    "files": [
+      {
+        "name": "policy.txt",
+        "text": "Maximum absolute gate to source difference 1.2 V in all listed states"
+      },
+      {
+        "name": "electrical.rpt",
+        "text": "Start G 0 S 0\nRamp G 1.8 S 0.2\nRun G 1.8 S 0.9"
+      }
+    ],
+    "question": "Which state violates the rule?",
+    "choices": [
+      "Run",
+      "Start",
+      "Every state",
+      "Ramp"
+    ],
+    "correct": 3,
+    "why": [
+      "The difference is 0.9 V.",
+      "Both terminals are at zero.",
+      "Only one exceeds 1.2 V.",
+      "The difference reaches 1.6 V."
+    ],
+    "fix": "Review sequencing or add a qualified level interface.",
+    "proof": "Recheck terminal differences throughout allowed supply sequences.",
+    "trap": "A nominal rail label cannot establish instantaneous terminal stress.",
+    "follow": [
+      [
+        "Excess?",
+        "0.4 V."
+      ],
+      [
+        "Why use absolute difference?",
+        "Either polarity counts here."
+      ],
+      [
+        "What else to check?",
+        "Other specified terminal pairs."
+      ]
+    ]
+  },
+  {
+    "title": "The clamp returns to a dead rail",
+    "sub": "ERC",
+    "brief": "An input pad has a recognized clamp, yet the path check fails.",
+    "files": [
+      {
+        "name": "policy.txt",
+        "text": "PAD must reach VSS_A through an approved clamp in sleep"
+      },
+      {
+        "name": "electrical.rpt",
+        "text": "PAD to clamp to VSS_SW\nSleep return switch open\nNo other path to VSS_A"
+      }
+    ],
+    "question": "What is missing in sleep?",
+    "choices": [
+      "A clamp device",
+      "A pad connection",
+      "An approved return to VSS_A",
+      "An input label"
+    ],
+    "correct": 2,
+    "why": [
+      "The trace includes one.",
+      "PAD reaches the clamp.",
+      "The open switch isolates the clamp return.",
+      "The pad is identified."
+    ],
+    "fix": "Use the approved protection topology for the required return domain.",
+    "proof": "Trace the full path in each required state and repeat protection checks.",
+    "trap": "Finding a clamp device cannot establish a discharge path.",
+    "follow": [
+      [
+        "Which segment fails?",
+        "VSS_SW to VSS_A."
+      ],
+      [
+        "Can rails simply be bridged?",
+        "That could defeat isolation."
+      ],
+      [
+        "What remains after topology?",
+        "Check qualified path limits."
+      ]
+    ]
+  },
+  {
+    "title": "A tap just across the well boundary",
+    "sub": "ERC",
+    "brief": "The nearest contacted tap is closer than the stated limit.",
+    "files": [
+      {
+        "name": "policy.txt",
+        "text": "Tap within 15 µm in the same continuous well and tied to VDD_A"
+      },
+      {
+        "name": "electrical.rpt",
+        "text": "Device in W1\nTap T1 4 µm W2 VDD_A\nTap T2 19 µm W1 VDD_A"
+      }
+    ],
+    "question": "Why does the check fail?",
+    "choices": [
+      "The nearest eligible tap is 19 µm away",
+      "T1 has the wrong rail",
+      "T2 is in W2",
+      "Four micrometers exceeds the limit"
+    ],
+    "correct": 0,
+    "why": [
+      "T1 belongs to W2.",
+      "It reaches VDD_A.",
+      "It shares W1.",
+      "It meets the distance condition alone."
+    ],
+    "fix": "Provide a qualified contacted tap in W1 within reach.",
+    "proof": "Verify the well component, rail and distance together.",
+    "trap": "A global nearest-neighbor search can select the wrong well.",
+    "follow": [
+      [
+        "Which tap is eligible by topology?",
+        "T2."
+      ],
+      [
+        "How far beyond the limit?",
+        "4 µm."
+      ],
+      [
+        "Why verify after routing?",
+        "The contact must actually reach VDD_A."
+      ]
+    ]
+  },
+  {
+    "title": "A blank voltage column",
+    "sub": "ERC",
+    "brief": "Voltage-aware spacing reports no violations after a supply rename.",
+    "files": [
+      {
+        "name": "policy.txt",
+        "text": "All supply ports require a voltage\nUnknown pairs skipped and counted"
+      },
+      {
+        "name": "electrical.rpt",
+        "text": "Port VBOOST renamed VPUMP\nAnnotation still VBOOST\nSkipped pairs 42\nViolations 0"
+      }
+    ],
+    "question": "What is the immediate disposition?",
+    "choices": [
+      "Spacing clean",
+      "Forty-two violations",
+      "VPUMP is grounded",
+      "Coverage incomplete"
+    ],
+    "correct": 3,
+    "why": [
+      "Zero excludes skipped pairs.",
+      "Skipped pairs have unknown outcomes.",
+      "Missing data cannot establish zero volts.",
+      "Forty-two pairs lacked analysis."
+    ],
+    "fix": "Bind the approved voltage to VPUMP and require complete annotation.",
+    "proof": "Recheck all 42 pairs and confirm no unexpected skips.",
+    "trap": "Using zero for unknown voltage can hide a high potential difference.",
+    "follow": [
+      [
+        "What else can reveal renames?",
+        "Diff port and annotation sets."
+      ],
+      [
+        "Which counter matters?",
+        "Unclassified pairs."
+      ],
+      [
+        "How many actual failures?",
+        "Undetermined."
+      ]
+    ]
+  },
+  {
+    "title": "A via seems to disappear",
+    "sub": "PEX",
+    "brief": "One export shows fewer resistors on the same unbranched path.",
+    "files": [
+      {
+        "name": "network.txt",
+        "text": "Wire A 3 ohm\nVia 2 ohm\nWire B 5 ohm\nNo intermediate loads"
+      },
+      {
+        "name": "audit.rpt",
+        "text": "Detailed 3 + 2 + 5 ohm\nCompact 5 + 5 ohm\nFirst compact element includes via"
+      }
+    ],
+    "question": "What happened to the via resistance?",
+    "choices": [
+      "Discarded",
+      "Counted twice",
+      "Replaced by a capacitor",
+      "Merged into the first wire"
+    ],
+    "correct": 3,
+    "why": [
+      "That would leave eight total.",
+      "That would yield twelve.",
+      "The merger is explicit.",
+      "Three plus two gives five."
+    ],
+    "fix": "Compare mapped endpoint resistance and preserve internal detail where required.",
+    "proof": "Check both exports give 10 ohm and verify a branched control separately.",
+    "trap": "Matching end resistance alone cannot validate every internal node.",
+    "follow": [
+      [
+        "How many compact elements?",
+        "Two."
+      ],
+      [
+        "What could prevent merging?",
+        "A required internal probe."
+      ],
+      [
+        "Where is the extra 2 ohm?",
+        "In the first element."
+      ]
+    ]
+  },
+  {
+    "title": "A capacitor appears on both nets",
+    "sub": "PEX",
+    "brief": "A parser reports double the expected coupling between CLK and D.",
+    "files": [
+      {
+        "name": "network.txt",
+        "text": "One physical capacitor C7 joins CLK and D at 6 fF\nExport lists each incident device under both endpoints"
+      },
+      {
+        "name": "audit.rpt",
+        "text": "CLK C7 D 6\nD C7 CLK 6\nParser total 12 fF"
+      }
+    ],
+    "question": "How much physical coupling is present?",
+    "choices": [
+      "12 fF",
+      "6 fF",
+      "3 fF",
+      "Zero"
+    ],
+    "correct": 1,
+    "why": [
+      "The parser counts one device twice.",
+      "Both records identify C7.",
+      "No half-value convention applies.",
+      "The capacitor connects different nets."
+    ],
+    "fix": "Deduplicate by physical device identity while preserving distinct parallel devices.",
+    "proof": "Add C8 at the same endpoints and confirm both unique devices contribute once.",
+    "trap": "Deduplicating solely by endpoint pair can erase legitimate parallel capacitance.",
+    "follow": [
+      [
+        "What if duplicate values differ?",
+        "Flag an inconsistent export."
+      ],
+      [
+        "Which ID repeats?",
+        "C7."
+      ],
+      [
+        "What should CLK see here?",
+        "One 6 fF coupling."
+      ]
+    ]
+  },
+  {
+    "title": "A sink with zero delay",
+    "sub": "PEX",
+    "brief": "A reduced network reports a suspiciously fast remote sink.",
+    "files": [
+      {
+        "name": "network.txt",
+        "text": "Driver D to N 8 ohm\nN to S 12 ohm\nS load 20 fF"
+      },
+      {
+        "name": "audit.rpt",
+        "text": "Export contains D to N and S load\nSolver reports S unreachable\nViewer substitutes zero"
+      }
+    ],
+    "question": "What is the first defect to investigate?",
+    "choices": [
+      "Missing N to S connection",
+      "A true zero-delay route",
+      "Zero sink capacitance",
+      "A larger driver resistor"
+    ],
+    "correct": 0,
+    "why": [
+      "The exported graph isolates S.",
+      "S has no computed path.",
+      "The load is present.",
+      "D to N is retained at 8 ohm."
+    ],
+    "fix": "Locate the dropped branch and propagate unreachable status explicitly.",
+    "proof": "Require D to S reachability and 20 ohm total series resistance.",
+    "trap": "A missing timing value can be rendered as a plausible number.",
+    "follow": [
+      [
+        "Is the physical route proven open?",
+        "Only the export is known broken."
+      ],
+      [
+        "Which control helps?",
+        "Unreduced connectivity."
+      ],
+      [
+        "What should the viewer show?",
+        "Unavailable delay."
+      ]
+    ]
+  },
+  {
+    "title": "One corner leaks into another",
+    "sub": "PEX",
+    "brief": "A resistance trend reverses after a batch configuration change.",
+    "files": [
+      {
+        "name": "network.txt",
+        "text": "Same trace 10 squares\nCold table 0.08 ohm per square\nHot table 0.12 ohm per square"
+      },
+      {
+        "name": "audit.rpt",
+        "text": "Cold job loaded hot table\nHot job loaded cold table\nResults cold 1.2 hot 0.8 ohm"
+      }
+    ],
+    "question": "Which fault explains both results?",
+    "choices": [
+      "Changed wire length",
+      "Swapped table bindings",
+      "A common scale factor",
+      "Identical tables"
+    ],
+    "correct": 1,
+    "why": [
+      "The geometry is fixed.",
+      "Each result matches the opposite table.",
+      "One result is high and the other low.",
+      "The supplied values differ."
+    ],
+    "fix": "Bind each job to its approved table and record the resolved file.",
+    "proof": "Repeat the witness and expect cold 0.8 and hot 1.2 ohm.",
+    "trap": "A corner name in a folder cannot prove which table loaded.",
+    "follow": [
+      [
+        "Ratio hot to cold after repair?",
+        "1.5."
+      ],
+      [
+        "Which variable stays fixed?",
+        "Square count."
+      ],
+      [
+        "What else to audit?",
+        "Other jobs using this configuration."
+      ]
+    ]
+  },
+  {
+    "title": "A load is added twice",
+    "sub": "PEX",
+    "brief": "Two teams each supply capacitance for the same receiver.",
+    "files": [
+      {
+        "name": "network.txt",
+        "text": "Wire capacitance 12 fF\nReceiver input 4 fF included once by agreement"
+      },
+      {
+        "name": "audit.rpt",
+        "text": "Parasitic file 16 fF including receiver\nTiming library adds receiver 4 fF\nTotal 20 fF"
+      }
+    ],
+    "question": "What should the combined load be?",
+    "choices": [
+      "20 fF",
+      "12 fF",
+      "8 fF",
+      "16 fF"
+    ],
+    "correct": 3,
+    "why": [
+      "That includes the receiver twice.",
+      "That removes the receiver entirely.",
+      "That omits the wire.",
+      "Twelve plus one receiver contribution."
+    ],
+    "fix": "Assign receiver ownership to one model and regenerate the other view.",
+    "proof": "Audit a single receiver and then two independent receivers with known loads.",
+    "trap": "Removing all input capacitance underestimates load.",
+    "follow": [
+      [
+        "Excess load?",
+        "4 fF."
+      ],
+      [
+        "Wire-only export target?",
+        "12 fF."
+      ],
+      [
+        "Why test two sinks?",
+        "Check per-pin accounting."
+      ]
+    ]
+  },
+  {
+    "title": "Equal metal area, different risk",
+    "sub": "Antenna",
+    "brief": "A meander replaces a compact route of identical top area.",
+    "files": [
+      {
+        "name": "recipe.txt",
+        "text": "Sidewall ratio equals perimeter times thickness divided by gate area\nMaximum 50"
+      },
+      {
+        "name": "exposure.rpt",
+        "text": "Thickness 0.2 µm\nGate area 0.1 µm²\nOld perimeter 20 µm\nNew perimeter 30 µm"
+      }
+    ],
+    "question": "Which result follows from the recipe?",
+    "choices": [
+      "Both pass",
+      "Both fail",
+      "Equal ratios",
+      "Only the meander fails"
+    ],
+    "correct": 3,
+    "why": [
+      "The new ratio exceeds 50.",
+      "The original ratio is below 50.",
+      "Top area is absent from the formula.",
+      "The ratio rises from 40 to 60."
+    ],
+    "fix": "Reduce exposed perimeter or use an approved protection option.",
+    "proof": "Recalculate sidewall ratios at every affected stage.",
+    "trap": "Planar area cannot substitute for sidewall area.",
+    "follow": [
+      [
+        "Maximum perimeter here?",
+        "25 µm."
+      ],
+      [
+        "What stayed fixed?",
+        "Gate area and thickness."
+      ],
+      [
+        "Why inspect bends?",
+        "They can add exposed edge length."
+      ]
+    ]
+  },
+  {
+    "title": "A clean layer fails in combination",
+    "sub": "Antenna",
+    "brief": "Each partial ratio stays below its limit on a route with one gate.",
+    "files": [
+      {
+        "name": "recipe.txt",
+        "text": "Partial maximum 60\nCumulative maximum 90\nSum contributions along this path"
+      },
+      {
+        "name": "exposure.rpt",
+        "text": "M1 contribution 42\nM2 contribution 53\nNo credits or other branches"
+      }
+    ],
+    "question": "Which check fails?",
+    "choices": [
+      "Partial at M1",
+      "Partial at M2",
+      "Cumulative at M2",
+      "No check"
+    ],
+    "correct": 2,
+    "why": [
+      "42 is below 60.",
+      "53 is below 60.",
+      "The sum is 95.",
+      "The cumulative limit also applies."
+    ],
+    "fix": "Reduce qualified exposure along the path or add approved protection.",
+    "proof": "Verify both partial values and the new cumulative value.",
+    "trap": "Looking only at the largest partial hides a cumulative excess.",
+    "follow": [
+      [
+        "Required reduction?",
+        "At least five ratio units."
+      ],
+      [
+        "First stage cumulative?",
+        "42."
+      ],
+      [
+        "What if the path branches?",
+        "Use the specified path accounting."
+      ]
+    ]
+  },
+  {
+    "title": "An extra gate joins too late",
+    "sub": "Antenna",
+    "brief": "A manual ratio divides by both final loads.",
+    "files": [
+      {
+        "name": "recipe.txt",
+        "text": "Use only gate area connected at the measured stage\nMaximum ratio 100"
+      },
+      {
+        "name": "exposure.rpt",
+        "text": "Exposed area 12 µm²\nG1 0.08 µm² connected now\nG2 0.12 µm² connects at next metal"
+      }
+    ],
+    "question": "Which ratio governs now?",
+    "choices": [
+      "60",
+      "100",
+      "12",
+      "150"
+    ],
+    "correct": 3,
+    "why": [
+      "That uses both final loads.",
+      "That uses only the future G2.",
+      "That drops the denominator.",
+      "Only G1 contributes to the denominator."
+    ],
+    "fix": "Reduce early exposure or arrange an approved earlier connection consistent with intent.",
+    "proof": "Trace each fabrication stage and recompute using then-connected gates.",
+    "trap": "A final fanout report can overstate early gate area.",
+    "follow": [
+      [
+        "Manual denominator?",
+        "0.20 µm²."
+      ],
+      [
+        "Allowed exposure now?",
+        "8 µm²."
+      ],
+      [
+        "Would later compliance erase this failure?",
+        "The early check remains required."
+      ]
+    ]
+  },
+  {
+    "title": "A redundant cut adds a violation",
+    "sub": "Antenna",
+    "brief": "A reliability edit adds cuts without changing the wire polygons.",
+    "files": [
+      {
+        "name": "recipe.txt",
+        "text": "Cut ratio equals total connected cut area divided by gate area\nMaximum 3"
+      },
+      {
+        "name": "exposure.rpt",
+        "text": "Four cuts at 0.02 µm² each\nGate area 0.02 µm²\nPreviously two cuts"
+      }
+    ],
+    "question": "Which change matters?",
+    "choices": [
+      "Cut contribution doubles",
+      "Gate area doubles",
+      "Ratio stays constant",
+      "Only wire perimeter matters"
+    ],
+    "correct": 0,
+    "why": [
+      "The ratio rises from two to four.",
+      "It stays at 0.02 µm².",
+      "Cut count enters total area.",
+      "This recipe checks cuts."
+    ],
+    "fix": "Review routing or qualified protection while retaining required via capacity.",
+    "proof": "Rerun cut and metal antenna checks plus via reliability rules.",
+    "trap": "Deleting redundancy can violate a separate requirement.",
+    "follow": [
+      [
+        "Current cut area?",
+        "0.08 µm²."
+      ],
+      [
+        "Maximum area here?",
+        "0.06 µm²."
+      ],
+      [
+        "What controls qualification?",
+        "The stated cut recipe."
+      ]
+    ]
+  },
+  {
+    "title": "A protection cell gets no credit",
+    "sub": "Antenna",
+    "brief": "A diode appears in the extracted netlist and is connected at the right stage.",
+    "files": [
+      {
+        "name": "recipe.txt",
+        "text": "Only recognized class AD qualifies\nMaximum 80 without credit or 140 with AD"
+      },
+      {
+        "name": "exposure.rpt",
+        "text": "Ratio 108\nConnected diode class IO_D\nRecognized AD count 0"
+      }
+    ],
+    "question": "Which limit applies?",
+    "choices": [
+      "80",
+      "140",
+      "108",
+      "Unlimited"
+    ],
+    "correct": 0,
+    "why": [
+      "IO_D does not qualify in this recipe.",
+      "No AD instance is present.",
+      "That is the measured ratio.",
+      "A connected diode alone grants no exemption."
+    ],
+    "fix": "Verify classification and use an approved protection cell if needed.",
+    "proof": "Confirm credited class and stage, then recheck antenna and LVS.",
+    "trap": "Changing a model alias can fabricate protection credit.",
+    "follow": [
+      [
+        "Uncredited excess?",
+        "28."
+      ],
+      [
+        "What if a valid AD is installed?",
+        "108 would meet 140 if exposure stays fixed."
+      ],
+      [
+        "What else to review?",
+        "Added capacitance and placement."
+      ]
+    ]
+  },
+  {
+    "title": "The window between two passing windows",
+    "sub": "Density and DFM",
+    "brief": "A quick density scan misses a sparse strip.",
+    "files": [
+      {
+        "name": "window.txt",
+        "text": "Window 100 µm wide at 50 µm steps\nMinimum 30 percent"
+      },
+      {
+        "name": "fill.rpt",
+        "text": "Windows starting at x 0, 50, 100 µm give 36, 24, 38 percent\nQuick scan uses 100 µm steps"
+      }
+    ],
+    "question": "Which result was skipped?",
+    "choices": [
+      "The 36 percent window",
+      "The 38 percent window",
+      "The 24 percent window",
+      "All three"
+    ],
+    "correct": 2,
+    "why": [
+      "The scan starts at zero.",
+      "Its origin is on the quick grid.",
+      "Its origin falls between quick samples.",
+      "Two origins coincide."
+    ],
+    "fix": "Restore the specified step and fill eligible sparse areas.",
+    "proof": "Rescan every required origin and inspect neighboring upper limits.",
+    "trap": "Passing disjoint windows cannot establish sliding-window coverage.",
+    "follow": [
+      [
+        "Deficit?",
+        "Six percentage points."
+      ],
+      [
+        "Which origin fails?",
+        "50 µm."
+      ],
+      [
+        "What else defines the grid?",
+        "Its anchor."
+      ]
+    ]
+  },
+  {
+    "title": "A corner window looks empty",
+    "sub": "Density and DFM",
+    "brief": "A die corner fails in a local spreadsheet.",
+    "files": [
+      {
+        "name": "window.txt",
+        "text": "Use only in-die area as denominator\nMinimum 25 percent"
+      },
+      {
+        "name": "fill.rpt",
+        "text": "Full window 10000 µm²\nIn-die area 4000 µm²\nMetal inside die 1200 µm²\nSheet reports 12 percent"
+      }
+    ],
+    "question": "What does the specified policy yield?",
+    "choices": [
+      "30 percent",
+      "12 percent",
+      "40 percent",
+      "20 percent"
+    ],
+    "correct": 0,
+    "why": [
+      "1200 divided by 4000 passes.",
+      "That divides by the full window.",
+      "That measures die coverage.",
+      "That divides by the outside area."
+    ],
+    "fix": "Clip the denominator to the die and measure metal over the same region.",
+    "proof": "Compare a corner, edge and interior window against hand calculations.",
+    "trap": "Edge policies can differ across check definitions.",
+    "follow": [
+      [
+        "Outside area?",
+        "6000 µm²."
+      ],
+      [
+        "Passing margin?",
+        "Five percentage points."
+      ],
+      [
+        "What if no die overlaps?",
+        "Skip or classify per policy before division."
+      ]
+    ]
+  },
+  {
+    "title": "Double credit for stacked records",
+    "sub": "Density and DFM",
+    "brief": "Two overlapping rectangles describe one metal region on one layer.",
+    "files": [
+      {
+        "name": "window.txt",
+        "text": "Count physical union area once\nWindow area 1000 µm²\nMinimum 35 percent"
+      },
+      {
+        "name": "fill.rpt",
+        "text": "Rectangle areas 210 and 180 µm²\nIntersection 80 µm²\nScript reports 39 percent"
+      }
+    ],
+    "question": "Which density is correct?",
+    "choices": [
+      "39 percent",
+      "31 percent",
+      "23 percent",
+      "8 percent"
+    ],
+    "correct": 1,
+    "why": [
+      "That counts the overlap twice.",
+      "Subtract the shared 80 once.",
+      "That removes the overlap entirely.",
+      "That keeps only the intersection."
+    ],
+    "fix": "Union same-layer geometry before accumulation and address the deficit.",
+    "proof": "Fracture the same region into nonoverlapping pieces and reproduce 31 percent.",
+    "trap": "Record counts and physical coverage differ.",
+    "follow": [
+      [
+        "Unique area?",
+        "310 µm²."
+      ],
+      [
+        "Missing area?",
+        "40 µm²."
+      ],
+      [
+        "What if the shapes were on separate layers?",
+        "Evaluate each layer under its own rule."
+      ]
+    ]
+  },
+  {
+    "title": "A local fill fix breaks the next window",
+    "sub": "Density and DFM",
+    "brief": "A new fill patch clears the low-density marker and creates an upper-limit error.",
+    "files": [
+      {
+        "name": "window.txt",
+        "text": "Adjacent overlapping windows each 1000 µm²\nAllowed 30 to 70 percent"
+      },
+      {
+        "name": "fill.rpt",
+        "text": "Before A 280 B 690 µm²\nAdd 30 µm² entirely within shared empty region"
+      }
+    ],
+    "question": "What happens after fill?",
+    "choices": [
+      "Both pass",
+      "A passes and B fails high",
+      "A remains low",
+      "Only A changes"
+    ],
+    "correct": 1,
+    "why": [
+      "B exceeds 70 percent.",
+      "A reaches 31 and B reaches 72 percent.",
+      "310 exceeds 300.",
+      "The patch lies in both windows."
+    ],
+    "fix": "Place at least 20 µm² in legal A-only space if available and remove the shared patch.",
+    "proof": "Verify both windows and every other intersected window after regeneration.",
+    "trap": "A fill candidate can affect multiple density constraints.",
+    "follow": [
+      [
+        "Initial B headroom?",
+        "10 µm²."
+      ],
+      [
+        "Could shared fill alone solve this?",
+        "A needs more area than B can accept."
+      ],
+      [
+        "Fallback if space is blocked?",
+        "Review redistribution with the layout owner."
+      ]
+    ]
+  },
+  {
+    "title": "A perfectly dense keepout",
+    "sub": "Density and DFM",
+    "brief": "After fill insertion the density map passes but an RF exclusion check fails.",
+    "files": [
+      {
+        "name": "window.txt",
+        "text": "No fill inside RF exclusion or within 2 µm outside it"
+      },
+      {
+        "name": "fill.rpt",
+        "text": "Fill F1 inside exclusion\nFill F2 outside at 1 µm\nF3 outside at 3 µm"
+      }
+    ],
+    "question": "Which shapes violate this policy?",
+    "choices": [
+      "F1 alone",
+      "F2 and F3",
+      "All three",
+      "F1 and F2"
+    ],
+    "correct": 3,
+    "why": [
+      "F2 is too close.",
+      "F3 clears the margin.",
+      "F3 is beyond 2 µm.",
+      "The prohibited area includes the surrounding margin."
+    ],
+    "fix": "Remove prohibited fill and regenerate with the required exclusion margin.",
+    "proof": "Check exclusion clearance and all affected density windows.",
+    "trap": "A density pass leaves independent fill restrictions unresolved.",
+    "follow": [
+      [
+        "F2 shortfall?",
+        "1 µm."
+      ],
+      [
+        "Which shape can remain under this rule?",
+        "F3."
+      ],
+      [
+        "Why revisit extraction?",
+        "Nearby metal changes can alter parasitics."
+      ]
+    ]
+  }
+]

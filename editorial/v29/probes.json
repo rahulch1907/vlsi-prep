@@ -1,0 +1,422 @@
+[
+  {
+    "sub": "PDK architecture",
+    "question": "The new kit draws a resistor and simulates it, but extraction reports zero resistors. Where do you start?",
+    "answer": "I’d trace one resistor from its drawn layers through the stream map to the recognition layers. A working model only establishes the simulation path.",
+    "challenge": "The recognition layer contains the resistor. What evidence do you request next?",
+    "reply": "I’d display both terminal regions and their nets, then check whether reduction removed or merged the device."
+  },
+  {
+    "sub": "Technology files",
+    "question": "A library grid is 10 nm. A contact array has a 65 nm pitch. Why do alternate columns move on snapping?",
+    "answer": "Each step advances six and a half grid spaces. With the first center on grid, every odd step lands between legal positions.",
+    "challenge": "Can you just round each pitch to 70 nm?",
+    "reply": "I’d confirm the allowed pitch and array envelope first. Ten intervals would gain 50 nm and could move the last cut beyond its landing."
+  },
+  {
+    "sub": "Layer maps",
+    "question": "Drawing and pin purposes both export to the same stream pair. Can an importer recover them from that pair alone?",
+    "answer": "No. I’d export one shape of each purpose in isolation and show that the two records lose the distinction. We need a distinct encoding or another reliable source.",
+    "challenge": "The maps are now distinct, yet port labels still disappear. What else could be lost?",
+    "reply": "I’d inspect text records, their text types and attachment rules separately. A polygon round trip cannot establish label preservation."
+  },
+  {
+    "sub": "PCells",
+    "question": "A four-finger generator divides a requested total width of 1.02 µm equally on a 10 nm width grid. What would you flag?",
+    "answer": "Each finger would need 255 nm, halfway between legal widths. I’d apply the documented rounding or rejection policy and report the realized total.",
+    "challenge": "The geometry rounds to 260 nm per finger, but simulation still uses 1.02 µm total. Why care?",
+    "reply": "The layout now implements 1.04 µm. I’d trace the effective parameter into the model call and check how the device convention handles fingers."
+  },
+  {
+    "sub": "CDF and netlisting",
+    "question": "The form shows 500 nm, but the netlist passes 500u. What comparison would isolate a unit conversion bug?",
+    "answer": "I’d inspect the stored value, the netlisting callback output and the final token. The two lengths differ by a factor of a thousand.",
+    "challenge": "Old instances are correct and only newly placed ones fail. Where do you look?",
+    "reply": "I’d compare the stored types and default expressions on fresh and legacy instances, including which edit triggers the conversion callback."
+  },
+  {
+    "sub": "Model libraries",
+    "question": "Two model files define the same device name. A corner switch changes the file list but leaves current unchanged. How do you investigate?",
+    "answer": "I’d inspect the resolved model definition and selected section, then run each definition alone at a bias where their reference curves differ.",
+    "challenge": "The curves agree at that bias but have different slopes. What measurement helps?",
+    "reply": "I’d sweep the gate on either side and compare the local current slopes while holding the other terminals and temperature fixed."
+  },
+  {
+    "sub": "Installation",
+    "question": "A kit passes from the installation directory but fails from a project directory. What do you inspect?",
+    "answer": "I’d record the first unresolved include and its resolved path under both working directories. A relative path may depend on where the process starts.",
+    "challenge": "The include is repaired. How would you test relocation?",
+    "reply": "I’d move a clean copy to a second root, launch from an unrelated directory and verify all loaded files resolve inside the intended release or declared dependencies."
+  },
+  {
+    "sub": "Qualification",
+    "question": "The qualification matrix lists three stacks and two device options. Only five combinations ran. Can you sign off?",
+    "answer": "I’d identify the absent pair and check the approved compatibility matrix. If supported, it needs results. An unsupported pair needs a documented exclusion.",
+    "challenge": "The missing pair is unsupported, but the setup accepts it silently. What should the test expect?",
+    "reply": "I’d add a negative setup case that selects the pair and requires an explicit rejection before any misleading verification result is published."
+  },
+  {
+    "sub": "Regression",
+    "question": "Two deck revisions each report 17 violations. Only 12 marker identities match. How do you summarize the delta?",
+    "answer": "With one-to-one identity matching, five old markers disappeared and five new ones appeared. I’d review both groups by rule and location.",
+    "challenge": "One old marker is split into three polygons by the new writer. How does that affect comparison?",
+    "reply": "I’d compare normalized covered regions within each rule and hierarchy context before deciding whether the split changed the violation footprint."
+  },
+  {
+    "sub": "Release and migration",
+    "question": "A migrated library opens cleanly but a regenerated cell has an extra terminal. How do you isolate the migration risk?",
+    "answer": "I’d preserve the original instance and compare its pin names, terminal order and generated call against a regenerated copy with explicit parameters.",
+    "challenge": "The new pin is optional and tied internally by default. Is that enough for compatibility?",
+    "reply": "I’d run a legacy call and an explicit new call through netlisting and extraction. Both must preserve the intended default connection without shifting positional arguments."
+  },
+  {
+    "sub": "DRC",
+    "question": "An 80 nm minimum gap applies to facing edges. The vertical projections overlap and the x coordinates are 380 and 459 nm. What should happen?",
+    "answer": "The horizontal gap is 79 nm, so I’d expect a marker along the facing segment. I’d keep an 80 nm control beside it.",
+    "challenge": "The projections no longer overlap after a jog. Does the same calculation decide the result?",
+    "reply": "No. I’d check whether the rule measures only projected edges or also checks corner distance, then construct the appropriate corner control."
+  },
+  {
+    "sub": "LVS",
+    "question": "Both netlists contain eight devices, but the source has six nets and extraction has seven. What is your first hypothesis?",
+    "answer": "A split connection could create an extra net. I’d compare terminal groups for one source net distributed over two extracted islands.",
+    "challenge": "The extra net terminates only on a new probe pin. Would you add a wire?",
+    "reply": "I’d first compare interface scope and probe handling. An intentionally exported terminal needs a consistent comparison policy before changing geometry."
+  },
+  {
+    "sub": "ERC",
+    "question": "A block passes its active-state checks. During sleep, an output drives 1.2 V into an unpowered receiver. What evidence matters?",
+    "answer": "I’d inspect the sleep-state supply values, isolation behavior and receiver terminal limits. The active-state result cannot establish safe behavior during shutdown.",
+    "challenge": "Isolation clamps low in sleep, yet a transient flag remains. What interval deserves attention?",
+    "reply": "I’d align the isolation enable edge with the rail collapse and inspect the interval before the clamp becomes effective."
+  },
+  {
+    "sub": "PEX",
+    "question": "A 20 fF mutual capacitor joins two nodes. The first rises by 1 V while the other stays fixed. What charge change occurs on the first plate?",
+    "answer": "The differential voltage rises by 1 V, so the first plate gains 20 fC in this linear model.",
+    "challenge": "Both nodes now rise by the same 1 V waveform. How does the mutual contribution change?",
+    "reply": "The voltage difference stays constant. This mutual capacitor contributes no incremental charge, although capacitance to ground still matters."
+  },
+  {
+    "sub": "Antenna",
+    "question": "A synthetic antenna rule limits exposed conductor area divided by gate area to 100. The stage sees 12 µm² of metal and 0.10 µm² of gate. What do you report?",
+    "answer": "The ratio is 120, above the limit. I’d identify the conductor connected at this fabrication stage before proposing a routing change.",
+    "challenge": "A second 0.05 µm² gate joins the net only at a later stage. Can you count it now?",
+    "reply": "No. At the failing stage the denominator remains 0.10 µm². I’d evaluate the later connectivity independently."
+  },
+  {
+    "sub": "Density and DFM",
+    "question": "A 100 µm square window contains 3,000 µm² of routing and 800 µm² of fill. They overlap by 200 µm². Does it meet 37% minimum union density?",
+    "answer": "The union is 3,600 µm² out of 10,000, or 36%. It needs 100 µm² more unique coverage.",
+    "challenge": "Why might an extra 100 µm² of fill still leave a violation?",
+    "reply": "Some fill may lie outside the window or overlap existing coverage. I’d clip the union to each affected window and recalculate."
+  },
+  {
+    "sub": "Rule decks",
+    "question": "A check reports zero markers after an exclusion layer is added. How do you tell suppression from an empty input?",
+    "answer": "I’d inspect the candidate region before and after exclusion and place a known failure outside the exclusion. That failure must survive.",
+    "challenge": "A partially excluded polygon disappears in full. What operator distinction would you examine?",
+    "reply": "I’d compare subtracting the overlap area with rejecting any whole polygon that touches the exclusion. A straddling rectangle distinguishes the two."
+  },
+  {
+    "sub": "Device extraction",
+    "question": "Both layouts have two gate crossings. One extracts two devices and the other a single wider device. How do you explain it?",
+    "answer": "I’d compare the raw devices before reduction, including all terminals and model identities. Parallel reduction may combine the two if the configured equivalence conditions hold.",
+    "challenge": "Disabling reduction still gives one raw device. Where would you look next?",
+    "reply": "I’d inspect whether the derived gate regions merged or one crossing lost its active or recognition layer before device formation."
+  },
+  {
+    "sub": "Hierarchical verification",
+    "question": "A child passes alone but fails in only one of twenty placements. What is the smallest reproduction?",
+    "answer": "I’d preserve the failing instance transform and nearby parent shapes, then compare it with a passing occurrence of the same child.",
+    "challenge": "The error disappears when you crop around the failing instance. What might the crop remove?",
+    "reply": "I’d restore parent connectivity, boundary context or the full measurement window as required by that check. The crop must retain the original preconditions."
+  },
+  {
+    "sub": "Calibre Pegasus and ICV",
+    "question": "Three verification engines report 8, 8 and 16 markers. How do you decide whether the third found extra defects?",
+    "answer": "I’d normalize coordinates, rule IDs and instance paths, then compare footprints. A reporting convention might emit two edge markers for each physical gap.",
+    "challenge": "All three report the same sites, but one misses a deliberately bad control. Can the port be accepted?",
+    "reply": "I’d keep that check open. Agreement on the production sample cannot establish sensitivity to the missing control."
+  },
+  {
+    "sub": "MOS operation",
+    "question": "For a long-channel NMOS, the gate is at 1.0 V, source at 0.2 V and threshold at 0.4 V. Is VDS of 0.3 V enough for ideal saturation?",
+    "answer": "The overdrive is 0.4 V. With 0.3 V across drain and source, the ideal device is still in the linear region.",
+    "challenge": "The drain is held at 0.5 V and the source rises to 0.3 V. Does saturation follow if threshold stays fixed?",
+    "reply": "The new overdrive is 0.3 V and VDS is 0.2 V. It still falls short by 0.1 V."
+  },
+  {
+    "sub": "Short-channel effects",
+    "question": "At the same threshold extraction current, increasing VDS from 0.1 to 0.9 V lowers the required gate voltage by 48 mV. Estimate DIBL magnitude.",
+    "answer": "I’d divide the 48 mV shift by the 0.8 V drain change. The result is 60 mV/V for this extraction method.",
+    "challenge": "A second device has twice the width. What could distort a comparison made at the same absolute current?",
+    "reply": "The current criterion corresponds to a different current per width. I’d apply a consistent geometry-normalized criterion before comparing the shifts."
+  },
+  {
+    "sub": "Capacitance",
+    "question": "A 40 µA source raises a node by 0.5 V in 2 ns. Estimate the effective capacitance.",
+    "answer": "The supplied charge is 80 fC. Dividing by 0.5 V gives 160 fF if all source current charges the node.",
+    "challenge": "A constant 10 µA also leaks away during the ramp. What changes?",
+    "reply": "Only 30 µA reaches the capacitor. That gives 60 fC and an effective capacitance of 120 fF."
+  },
+  {
+    "sub": "Junctions and passives",
+    "question": "A 10 µm by 2 µm resistor uses a 20 Ω per square film. Two end contacts add 3 Ω each. What resistance would you expect?",
+    "answer": "The film has five squares, giving 100 Ω. Adding both contacts gives 106 Ω in this series model.",
+    "challenge": "Doubling the width leaves each contact unchanged. Why does the measured total exceed half the original?",
+    "reply": "The film drops to 50 Ω, but the contacts still add 6 Ω. The total is 56 Ω."
+  },
+  {
+    "sub": "Small signal",
+    "question": "A common-source stage has gm of 2 mS, output resistance of 20 kΩ and a 20 kΩ load. Estimate low-frequency gain with the source AC grounded.",
+    "answer": "The parallel load is 10 kΩ. Multiplying by gm and accounting for inversion gives about −20 V/V.",
+    "challenge": "A second 10 kΩ load is added in parallel. Can the same gain be assumed?",
+    "reply": "The effective load becomes 5 kΩ, so I’d expect about −10 V/V if the operating point stays fixed."
+  },
+  {
+    "sub": "Noise and mismatch",
+    "question": "Two independent input-referred noise contributions are 3 and 4 µV RMS over the same band. What total should I use?",
+    "answer": "Independent mean-square contributions add. The square root of 9 plus 16 gives 5 µV RMS.",
+    "challenge": "Both disturbances now come from the same source and arrive perfectly in phase. What value follows?",
+    "reply": "With perfect positive correlation the amplitudes add directly, so I’d expect 7 µV RMS."
+  },
+  {
+    "sub": "Corners and temperature",
+    "question": "At nominal supply the warm delay is 85 ps and the cold delay is 79 ps. At reduced supply they become 112 and 119 ps. Which case sets the maximum?",
+    "answer": "The reduced-supply cold case is slowest at 119 ps. The ordering reverses with voltage, so I’d retain both temperatures in the sweep.",
+    "challenge": "The cold run used twice the load. Can you still attribute the reversal to temperature?",
+    "reply": "I’d repeat at identical load, slew and measurement thresholds. The original comparison mixes load and temperature effects."
+  },
+  {
+    "sub": "SPICE model validation",
+    "question": "A simulated transistor gives 105 µA against 100 µA measured at one bias, and 10 µA against 5 µA at another. Why could an absolute tolerance mislead?",
+    "answer": "Both errors are 5 µA, but the relative errors are 5% and 100%. I’d evaluate each against a tolerance appropriate to its operating region.",
+    "challenge": "How would you handle a measured current near the instrument noise floor?",
+    "reply": "I’d define an absolute floor using the measurement uncertainty and flag low-confidence points. A relative percentage near zero can be unstable."
+  },
+  {
+    "sub": "Matching",
+    "question": "Two matched devices each carry 100 µA. One source route is 15 Ω longer electrically. What differential voltage does that introduce?",
+    "answer": "At equal current the extra drop is 1.5 mV. I’d compare that systematic difference with the input offset budget and inspect the extracted routes.",
+    "challenge": "Both routes now have equal DC resistance. What transient asymmetry could remain?",
+    "reply": "Unequal capacitance or coupling can move the source nodes differently during switching. I’d compare their settling under the same stimulus."
+  },
+  {
+    "sub": "Common centroid and orientation",
+    "question": "Four identical units sit at x positions −3, −1, 1 and 3. A takes the outer two and B takes the inner two. How do they respond to a linear gradient?",
+    "answer": "Both groups have mean x equal to zero. With equal weighting, the first-order spatial term cancels in their average difference.",
+    "challenge": "The error now varies with x squared. Do the groups still match?",
+    "reply": "The outer units average 9 in squared position and the inner units average 1. The quadratic term survives despite the shared centroid."
+  },
+  {
+    "sub": "Shielding",
+    "question": "A clock shield lowers mutual capacitance from 12 to 3 fF but raises capacitance to ground by 18 fF. How do you evaluate it?",
+    "answer": "I’d measure injected noise for a clock transition and settling for a signal transition separately. Lower mutual coupling can come with a heavier load.",
+    "challenge": "The far end of the shield is floating after extraction. What additional test do you need?",
+    "reply": "I’d inspect shield continuity and impedance to its reference over the edge bandwidth. A weakly held shield can move with the aggressor."
+  },
+  {
+    "sub": "Layout parasitics",
+    "question": "A route has 30 Ω of series resistance feeding 100 fF concentrated at its far end. What time constant does that simple model predict?",
+    "answer": "With an ideal driver the product is 3 ps. I’d use that as a check on the lumped model.",
+    "challenge": "Half the capacitance moves to the ideal driver side. How does the far-end pole change?",
+    "reply": "Only 50 fF now charges through the route resistance, so the far-end time constant drops to 1.5 ps."
+  },
+  {
+    "sub": "Floorplanning",
+    "question": "Two floorplans give bias route lengths of 60 and 100 µm. The shorter path crosses a clock bus. How would you choose?",
+    "answer": "I’d compare extracted reference settling and coupled ripple while toggling the bus. The shorter path wins only if it meets the noise and settling budgets.",
+    "challenge": "A new macro blocks the quiet corridor. What options would you evaluate before moving the bias generator?",
+    "reply": "I’d compare a layer change, extra separation and a properly referenced shield, checking return continuity and the added capacitance."
+  },
+  {
+    "sub": "Substrate and isolation",
+    "question": "A quiet amplifier shows a spur synchronous with a digital divider. How do you separate supply coupling from a substrate path in simulation?",
+    "answer": "I’d hold switching activity fixed, stiffen the supply and return paths, then compare runs with the substrate network enabled and disabled.",
+    "challenge": "The spur survives ideal supplies and removal of the substrate network. What next?",
+    "reply": "I’d inspect direct capacitive coupling between the clock routes and sensitive nodes, then suppress that coupling in a controlled comparison."
+  },
+  {
+    "sub": "Electromigration",
+    "question": "A 12 mA path uses four vias rated at 4 mA each in this exercise. Does the total rating prove the array passes?",
+    "answer": "No. Equal sharing would give 3 mA each, but I’d inspect individual branch currents for crowding at the feed edge.",
+    "challenge": "The measured branch currents are 5, 3, 2 and 2 mA. How would you correct the failure?",
+    "reply": "The first via exceeds its limit by 1 mA. I’d spread the feed or change the array and rerun current sharing at the required conditions."
+  },
+  {
+    "sub": "IR drop",
+    "question": "A 30 mA block has 0.3 Ω on its supply and 0.2 Ω on its return. What local rail separation remains from 1.0 V?",
+    "answer": "The supply loses 9 mV and the return rises 6 mV. The block sees 0.985 V across its rails.",
+    "challenge": "Another block draws 10 mA through the same return only. What happens to the first block?",
+    "reply": "The return now carries 40 mA and rises 8 mV. The first block’s local voltage falls to 0.983 V if its own current stays constant."
+  },
+  {
+    "sub": "Reliability",
+    "question": "A device allows 1.0 V gate-to-source magnitude. During startup the gate reaches 1.2 V while its source is at 0.1 V. What gets flagged?",
+    "answer": "The instantaneous magnitude is 1.1 V, exceeding the stated limit by 0.1 V. I’d record the interval and both terminal waveforms.",
+    "challenge": "The specification separately permits up to 1.15 V for 5 ns. Is an 8 ns event covered?",
+    "reply": "No. The event meets the temporary amplitude bound but exceeds its duration. I’d review the sequence or clamp timing."
+  },
+  {
+    "sub": "Python",
+    "question": "A Python report reader turns cell ID 0012 into 12 and merges it with cell 12. What would you change?",
+    "answer": "I’d keep identifiers as strings and convert only explicit numeric measurement fields. A fixture with both IDs must produce two keys.",
+    "challenge": "The input now includes records with a missing ID. How do you avoid merging them into one fake cell?",
+    "reply": "I’d reject those records into a separate list with their line numbers and reconcile accepted plus rejected records against the input count."
+  },
+  {
+    "sub": "Tcl",
+    "question": "A Tcl wrapper sets a variable to the literal text $corner instead of its value. The script used set tag {$corner}. What happened?",
+    "answer": "Braces suppress substitution here. I’d use set tag $corner when I want the current value and verify the result with a known corner name.",
+    "challenge": "The corner is named slow hot. How do you preserve it as one element while adding it to a list?",
+    "reply": "I’d use lappend corners $corner. The variable is passed as one argument and lappend maintains the list structure."
+  },
+  {
+    "sub": "Perl",
+    "question": "A Perl script reports a missing marker count when the recorded value is 0. How would you correct the condition?",
+    "answer": "I’d check key existence and definedness explicitly. Zero is a valid count even though it is false in a Boolean test.",
+    "challenge": "An empty string now appears in the count field. Is a definedness check sufficient?",
+    "reply": "No. I’d validate the entire field as a nonnegative integer before conversion and report the malformed record with its source line."
+  },
+  {
+    "sub": "Shell",
+    "question": "A Bash loop over $(cat runs.txt) processes one path containing spaces as three jobs. What is the fault?",
+    "answer": "Unquoted command substitution splits words. I’d read one record at a time with IFS= read -r and quote the path wherever I pass it.",
+    "challenge": "The final record has no newline and disappears. How would you handle it?",
+    "reply": "I’d process a nonempty final buffer even when read reports end of input, then test files with and without the trailing newline."
+  },
+  {
+    "sub": "Linux",
+    "question": "A Linux job gets a permission error in a writable-looking output folder. The owner can create files there but a teammate cannot. What do you compare?",
+    "answer": "I’d compare effective group membership, directory permissions, ACLs and search permission on each parent component for the two users.",
+    "challenge": "Both users can create files, yet one cannot replace an existing report. What changed?",
+    "reply": "I’d identify whether the tool opens the file in place or renames a replacement. File write permission and directory replacement rules differ, especially with a sticky directory."
+  },
+  {
+    "sub": "Regex",
+    "question": "A parser accepts M12x7 when the intended token is M12.7. What pattern error is likely?",
+    "answer": "An unescaped dot matches any single character. I’d use a literal dot between digit groups and require a full-field match.",
+    "challenge": "A line now carries two layer tokens separated by a comma. How do you prevent a partial success?",
+    "reply": "I’d split the list under the declared grammar and validate every element independently. An invalid second token must be reported even if the first is valid."
+  },
+  {
+    "sub": "SKILL",
+    "question": "A SKILL utility changes five selected instances, then stops on a sixth with an unsupported parameter. How would you reduce partial edits?",
+    "answer": "I’d first inspect all selected objects and parameters, build a proposed edit list and report unsupported cases before applying changes.",
+    "challenge": "An instance is deleted between preview and apply. What must the utility recheck?",
+    "reply": "I’d revalidate object references, the cell view and the original parameter values. A stale preview should trigger a fresh review."
+  },
+  {
+    "sub": "Git",
+    "question": "A parser works at the latest commit on one machine and fails at the same commit on another. What do you check before bisecting?",
+    "answer": "I’d compare working-tree changes, untracked configuration, submodule revisions, dependency versions and the exact test input. A commit alone does not freeze the environment.",
+    "challenge": "Both machines now reproduce the failure, but an intermediate revision cannot build. How do you handle that point?",
+    "reply": "I’d mark that revision untestable during the bisect and report any remaining candidate range rather than labeling a build failure as the parser defect."
+  },
+  {
+    "sub": "EDA integration",
+    "question": "A launcher returns success in one second while the verification job normally runs for an hour. What does that status establish?",
+    "answer": "It may confirm only job submission. I’d retain the job ID and wait for the scheduler’s terminal state plus a matching completed verification report.",
+    "challenge": "The scheduler reports completion but the shared result directory is still empty. How do you classify it?",
+    "reply": "I’d allow a bounded publication delay, then mark evidence missing and preserve the job logs. An empty directory cannot establish a clean verification result."
+  },
+  {
+    "sub": "Regression",
+    "question": "A dashboard counts 100 result files for 100 scheduled jobs. Two jobs were retried and two never ran. Which check catches this?",
+    "answer": "I’d reconcile unique scheduled IDs against reported IDs and retain attempt numbers. Equal file counts can conceal both absent jobs and retries.",
+    "challenge": "One retry passes after a failure with identical inputs. Which status do you publish?",
+    "reply": "I’d show the latest result alongside the failed attempt and flag instability for review under the agreed retry policy."
+  },
+  {
+    "sub": "Internship stories",
+    "question": "You built a script that exports layer names and numbers. How do you explain its value without claiming a complete stream map?",
+    "answer": "I’d describe the repeatable lookup it provides and show a synthetic input and its two-column output. I’d say explicitly that purposes and datatypes remain outside that export.",
+    "challenge": "The interviewer asks how many hours you saved, but you never timed the manual method. What do you say?",
+    "reply": "I’d say I did not measure the saving. I can demonstrate the workflow and propose timing both methods on the same cases, including review and corrections."
+  },
+  {
+    "sub": "Communication",
+    "question": "A manager asks whether a new deck is ready. Nine tests pass, but the tenth is blocked by a missing reference. Give a brief update.",
+    "answer": "Nine checks passed. The last check needs the approved reference, so its scope remains unverified. I’d name the reference owner and agree on the next update time.",
+    "challenge": "The reference arrives five minutes before the meeting and the rerun takes thirty minutes. How do you revise the message?",
+    "reply": "I’d confirm the blocker has cleared, give the expected completion and review time, and keep the decision open until the new evidence is available."
+  },
+  {
+    "sub": "Learning from errors",
+    "question": "You discovered your script dropped the last row of every report. How do you describe your recovery in an interview?",
+    "answer": "I’d explain how I reproduced the boundary error, identified affected outputs, corrected the parser and regenerated results. I’d show a test retaining both the first and last rows.",
+    "challenge": "A downstream team has already reviewed those incomplete outputs. What else do you own?",
+    "reply": "I’d notify them which revisions were affected, supply a corrected delta and confirm whether any previous decisions need to be reopened."
+  },
+  {
+    "sub": "Project ownership",
+    "question": "Your parser is complete, but three ambiguous declarations need a domain owner. How do you define what is finished?",
+    "answer": "I’d separate verified parsing behavior from unresolved mapping decisions. I’d give the owner three reduced examples, track them explicitly and label the affected export incomplete.",
+    "challenge": "The domain owner selects a policy that changes existing CSV rows. How do you close the loop?",
+    "reply": "I’d encode the policy as tests, regenerate the affected rows and ask downstream consumers to verify the documented difference."
+  },
+  {
+    "sub": "Teamwork",
+    "question": "Two teammates report 18 and 21 LVS mismatches for the same input. How do you run the first joint review?",
+    "answer": "I’d ask each person to show one raw mismatch and how it enters their count. Then we can reconcile the three differences by identity and counting rule.",
+    "challenge": "Both counts are legitimate because one tracks unique causes and the other affected instances. Which should the dashboard show?",
+    "reply": "I’d show both with explicit units and a link from a cause to its affected instances. The two views support different decisions."
+  },
+  {
+    "sub": "Hiring",
+    "question": "A candidate finds a seeded open quickly but cannot propose a confirming test. How would you score the exercise?",
+    "answer": "I’d record diagnosis and verification separately against the same rubric used for all candidates. I’d give credit for locating the open and probe for evidence before rating validation.",
+    "challenge": "Another candidate reaches the right result with a different tool. How do you maintain consistency?",
+    "reply": "I’d apply the same observable criteria to the trace, expected outcome and controls, allowing an equivalent method where tool syntax is outside the assessment."
+  },
+  {
+    "sub": "Mentoring",
+    "question": "An intern copies a known fix into every failing cell without checking the cause. What coaching exercise would you give?",
+    "answer": "I’d provide two similar symptoms, one caused by geometry and one by a layer map. I’d ask for a distinguishing test and prediction before any edit.",
+    "challenge": "They now diagnose both correctly but struggle to explain them. How do you measure improvement?",
+    "reply": "I’d ask for a one-minute handoff covering symptom, decisive evidence and proposed action. A peer should be able to reproduce the check from it."
+  },
+  {
+    "sub": "Conflict",
+    "question": "One engineer calls a changed marker a deck bug and another blames the layout. What test would you agree on together?",
+    "answer": "I’d run old and new layouts against old and new decks with other inputs fixed. The four results show whether the change follows the layout, deck or combination.",
+    "challenge": "Only the new layout with the new deck fails. Who owns the issue?",
+    "reply": "I’d treat it as an interaction, reduce the triggering geometry and have both owners compare it with the approved rule intent before assigning a fix."
+  },
+  {
+    "sub": "Prioritization",
+    "question": "You have one available run slot. A mandatory corner has no result and an optional experiment may improve runtime. What goes first?",
+    "answer": "I’d schedule the mandatory corner because it can block approval. I’d reserve the experiment for the next available slot and document the decision.",
+    "challenge": "The mandatory corner cannot start until tomorrow because its model is unavailable. Do you leave the slot idle?",
+    "reply": "I’d run the optional work if it can finish or be interrupted before the model arrives, while assigning someone to resolve the dependency."
+  },
+  {
+    "sub": "Release risk",
+    "question": "A hotfix resolves one customer defect but changes a primitive shared by five process options. What evidence gates release?",
+    "answer": "I’d reproduce the original failure, verify the correction and test the shared primitive across all five options with passing and failing controls. I’d document the rollback revision.",
+    "challenge": "Two options cannot be tested before the deadline. Is a limited release possible?",
+    "reply": "Only if distribution and configuration can reliably isolate the verified scope and the responsible approvers accept the restriction. Otherwise I’d defer the change."
+  },
+  {
+    "sub": "Stakeholders",
+    "question": "A foundry-facing reviewer needs rule evidence while a project lead needs a delivery date. How do you communicate one unresolved discrepancy?",
+    "answer": "I’d use one issue record with the minimal failing case and measured delta for engineering, plus the affected milestone, owner and next decision time for planning.",
+    "challenge": "The discrepancy is waived for one design only. How do you prevent broader reliance on it?",
+    "reply": "I’d record the approved design revision, rule, sites, expiration and owner. Other projects must see the original issue unless they have their own approval."
+  },
+  {
+    "sub": "Capacity",
+    "question": "Eight equal regression jobs each require one license for 30 minutes. Three licenses are available. What is the shortest makespan under ideal conditions?",
+    "answer": "I’d plan three waves of three, three and two jobs. That gives 90 minutes with no setup cost or contention.",
+    "challenge": "One job now takes 90 minutes while seven still take 30. How do you schedule it?",
+    "reply": "I’d start the long job immediately. Two remaining slots complete six short jobs in 90 minutes. The seventh finishes at 120 minutes, which is optimal for these durations."
+  },
+  {
+    "sub": "Quality",
+    "question": "A regression dashboard shows 99% passes across 1,000 checks. Ten failures all target one mandatory feature. Is that strong release evidence?",
+    "answer": "I’d report the uncovered mandatory feature separately and hold its approval. The aggregate pass rate hides concentrated risk.",
+    "challenge": "The ten failures are duplicate reports of a single defect. Does deduplication change your decision?",
+    "reply": "It changes the defect count and investigation workload. The mandatory feature still fails, so I’d require the repair and a verified rerun."
+  }
+]

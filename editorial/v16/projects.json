@@ -1,0 +1,1802 @@
+[
+  {
+    "title": "Recover missing LVS results",
+    "area": "LVS automation",
+    "brief": "Build a log reader that produces one verdict per started cell. Only a matching END record closes a run.",
+    "files": [
+      {
+        "name": "compare.log",
+        "text": "BEGIN inv\nEND inv MATCH\nBEGIN adc\nEND adc MISMATCH\nBEGIN pll\nWARN slow\n"
+      }
+    ],
+    "checks": [
+      "Report inv as clean and adc as failed.",
+      "Mark pll incomplete and return nonzero overall.",
+      "Reject an END for a different cell with its line number."
+    ],
+    "probe": "Why keep incomplete separate from mismatch?",
+    "hint": "Track the active cell and finalize it at EOF."
+  },
+  {
+    "title": "Audit supply aliases",
+    "area": "LVS automation",
+    "brief": "Write a preflight check for proposed layout aliases. Flag any layout net mapped to multiple schematic supplies.",
+    "files": [
+      {
+        "name": "alias.csv",
+        "text": "layout,source\npwr,VDD\ngnd,VSS\npwr,AVDD\ngnd,VSS\n"
+      }
+    ],
+    "checks": [
+      "Block pwr and list AVDD and VDD.",
+      "Export only gnd → VSS once as safe.",
+      "Reject a blank source before grouping."
+    ],
+    "probe": "When would global aliasing hide a short?",
+    "hint": "Accumulate a set of source names per layout net."
+  },
+  {
+    "title": "Repair a macro pin order",
+    "area": "LVS automation",
+    "brief": "Generate a wrapper call in layout order from a source instance. The first two lines declare ordered pin names.",
+    "files": [
+      {
+        "name": "macro.txt",
+        "text": "source A B Y VSS\nlayout VSS B A Y\nX7 in1 in2 out gnd\n"
+      }
+    ],
+    "checks": [
+      "Emit X7 gnd in2 in1 out.",
+      "Report the one-based permutation 4,2,1,3.",
+      "Stop if either declaration repeats a pin or omits Y."
+    ],
+    "probe": "Why preserve a separate wrapper?",
+    "hint": "Bind source pins to actual nets before reordering."
+  },
+  {
+    "title": "Diagnose opens and shorts",
+    "area": "LVS automation",
+    "brief": "Build an open and short triage report from pins matched across the two views. Treat each nonempty net as connected in its own view.",
+    "files": [
+      {
+        "name": "pins.csv",
+        "text": "pin,sch,lay\na,N1,L1\nb,N1,L2\nc,N2,L3\nd,N3,L3\n"
+      }
+    ],
+    "checks": [
+      "Identify N1 split across L1 and L2.",
+      "Show L3 joining N2 and N3 with pins c and d.",
+      "Reject a pin assigned twice with different nets."
+    ],
+    "probe": "How would you rank a many-to-many conflict?",
+    "hint": "Index both directions and retain witness pins."
+  },
+  {
+    "title": "Compare matched MOS widths",
+    "area": "LVS automation",
+    "brief": "Write a width checker in nm. Allow an absolute difference up to the larger of 3 nm and 2% of source width.",
+    "files": [
+      {
+        "name": "pairs.csv",
+        "text": "pair,source,layout\nM1,100,103\nM2,500,510\nM3,200,205\n"
+      }
+    ],
+    "checks": [
+      "Pass M1 and M2 at their limits.",
+      "Fail M3 by 1 nm beyond tolerance.",
+      "Reject a zero source width."
+    ],
+    "probe": "How should rounding interact with acceptance?",
+    "hint": "Compare integer hundredths of a nanometer."
+  },
+  {
+    "title": "Constrain terminal swaps",
+    "area": "LVS automation",
+    "brief": "Create a comparator for drain, gate, source and bulk tuples. Permit only drain/source exchange on devices marked symmetric.",
+    "files": [
+      {
+        "name": "mos.csv",
+        "text": "id,symmetric,sch_DGSB,lay_DGSB\na,yes,x:g:y:b,y:g:x:b\nb,no,x:g:y:b,y:g:x:b\nc,yes,x:g:y:b,x:b:y:g\n"
+      }
+    ],
+    "checks": [
+      "Accept a as swapped.",
+      "Flag b for orientation and c for gate and bulk errors.",
+      "Reject incomplete terminal tuples."
+    ],
+    "probe": "What evidence would justify a symmetry flag?",
+    "hint": "Compare fixed pins first and generate at most two allowed orientations."
+  },
+  {
+    "title": "Locate the first failing block",
+    "area": "LVS automation",
+    "brief": "Build a hierarchy debugger. A local fault propagates to every ancestor. Return deepest failed paths as initial debug targets.",
+    "files": [
+      {
+        "name": "tree.csv",
+        "text": "path,status\nT,FAIL\nT/A,FAIL\nT/A/U,FAIL\nT/A/V,PASS\nT/B,FAIL\n"
+      }
+    ],
+    "checks": [
+      "Select T/A/U and T/B.",
+      "Exclude T and T/A while retaining their failure trails.",
+      "Report inconsistent input if T/A passes while U fails."
+    ],
+    "probe": "What independent ancestor faults could this miss?",
+    "hint": "Propagate failed descendants in postorder."
+  },
+  {
+    "title": "Check black-box contracts",
+    "area": "LVS automation",
+    "brief": "Build a release check for abstract cells. Compare pin sets and exact revision tags independently. Pin order is irrelevant here.",
+    "files": [
+      {
+        "name": "boxes.csv",
+        "text": "cell,approved,seen,expected_pins,seen_pins\nram,r4,r4,A:D:EN,D:A:EN\npll,r2,r1,I:O:V,I:O\n"
+      }
+    ],
+    "checks": [
+      "Accept ram.",
+      "Block pll for both stale r1 and missing V.",
+      "Treat a missing approval as unverified."
+    ],
+    "probe": "What failures remain invisible inside a black box?",
+    "hint": "Compute set differences even after a version failure."
+  },
+  {
+    "title": "Reconcile device inventories",
+    "area": "LVS automation",
+    "brief": "Implement a count delta exporter. Combine layout classes using the declared aliases and report layout minus schematic by class.",
+    "files": [
+      {
+        "name": "counts.txt",
+        "text": "alias nf_lvt n\nalias nf_std n\nsch n 8\nlay nf_lvt 3\nlay nf_std 4\nlay cap 2\n"
+      }
+    ],
+    "checks": [
+      "Report n at −1.",
+      "Report cap at +2 with zero source devices.",
+      "Fail on conflicting mappings for nf_std."
+    ],
+    "probe": "Why can zero count delta coexist with LVS errors?",
+    "hint": "Aggregate each side separately and take the union of keys."
+  },
+  {
+    "title": "Collapse duplicate mismatch traces",
+    "area": "LVS automation",
+    "brief": "Create a triage index grouped by cell master, mismatch kind and local pin. Keep affected occurrence paths in sorted order.",
+    "files": [
+      {
+        "name": "trace.csv",
+        "text": "master,path,kind,pin\ninv,T/B,open,Y\ninv,T/A,open,Y\ninv,T/A,open,Y\ninv,T/C,short,Y\n"
+      }
+    ],
+    "checks": [
+      "Produce two issue groups from four rows.",
+      "List T/A and T/B once each for the open.",
+      "Quarantine a row without an occurrence path."
+    ],
+    "probe": "When would grouping by master hide context?",
+    "hint": "Use a tuple key and a set of paths per issue."
+  },
+  {
+    "title": "Stitch tiled DRC results",
+    "area": "DRC automation",
+    "brief": "Create a marker merger. Deduplicate equal rule and rectangle coordinates across tiles. Preserve every contributing tile.",
+    "files": [
+      {
+        "name": "tiles.csv",
+        "text": "tile,rule,x1,y1,x2,y2\nA,W,9,2,11,4\nB,W,9,2,11,4\nB,S,9,2,11,4\n"
+      }
+    ],
+    "checks": [
+      "Keep two distinct markers.",
+      "Attach tiles A and B to W and only B to S.",
+      "Reject rectangles with reversed corners."
+    ],
+    "probe": "What changes if tiles clip markers?",
+    "hint": "Separate marker identity from provenance."
+  },
+  {
+    "title": "Enforce waiver expiry",
+    "area": "DRC automation",
+    "brief": "Build a filter for exact rule and cell waivers. Evaluate on 2026-04-10, including the final valid day. Print all dispositions.",
+    "files": [
+      {
+        "name": "waive.txt",
+        "text": "waiver W inv 2026-04-10\nwaiver S ram 2026-04-09\nhit W inv\nhit S ram\nhit W buf\n"
+      }
+    ],
+    "checks": [
+      "Waive only W on inv.",
+      "Label S on ram expired and W on buf unmatched.",
+      "Keep hits active on invalid waiver dates and log the error."
+    ],
+    "probe": "Who should review renewals and why?",
+    "hint": "Parse calendar dates before joining on both fields."
+  },
+  {
+    "title": "Plan an incremental rerun",
+    "area": "DRC automation",
+    "brief": "Write a clip planner. Expand the edit interval by 6 units on each side and select tiles with positive overlap.",
+    "files": [
+      {
+        "name": "window.txt",
+        "text": "edit 18 24\ntile A 0 12\ntile B 12 22\ntile C 22 32\ntile D 32 44\n"
+      }
+    ],
+    "checks": [
+      "Output the expanded interval 12 through 30.",
+      "Schedule B and C only.",
+      "Fail if tile coverage leaves a gap in the expanded interval."
+    ],
+    "probe": "Which checks could require a full rerun?",
+    "hint": "Intersect intervals and merge selected coverage before submission."
+  },
+  {
+    "title": "Route markers to owners",
+    "area": "DRC automation",
+    "brief": "Implement a dispatcher that assigns each point to the smallest containing block. Use half-open rectangles and send unowned points to TOP.",
+    "files": [
+      {
+        "name": "owners.txt",
+        "text": "block CPU 0 0 20 20\nblock ALU 2 2 8 8\npoint p 3 4\npoint q 8 3\npoint r 20 1\n"
+      }
+    ],
+    "checks": [
+      "Assign p to ALU and q to CPU.",
+      "Route r to TOP.",
+      "Flag ties between equally small blocks for review."
+    ],
+    "probe": "How should shared boundaries be assigned?",
+    "hint": "Test containment before comparing areas."
+  },
+  {
+    "title": "Identify truncated reports",
+    "area": "DRC automation",
+    "brief": "Create a completeness gate for DRC reports with a marker limit. An explicit overflow flag makes the count a lower bound even when the total is small.",
+    "files": [
+      {
+        "name": "totals.csv",
+        "text": "rule,count,overflow\nW,12,no\nS,100,yes\nV,0,no\n"
+      }
+    ],
+    "checks": [
+      "Report at least 112 markers overall.",
+      "Request an uncapped rerun of S only.",
+      "Treat a missing overflow flag as unknown completeness."
+    ],
+    "probe": "When is a lower bound sufficient to block release?",
+    "hint": "Carry a completeness bit alongside each sum."
+  },
+  {
+    "title": "Bundle nearby violations",
+    "area": "DRC automation",
+    "brief": "Generate review packets for same-rule points connected by chains of Manhattan distance at most 4. List members and bounding boxes.",
+    "files": [
+      {
+        "name": "hits.csv",
+        "text": "id,rule,x,y\na,W,0,1\nb,W,3,2\nc,W,6,3\nd,S,3,2\ne,W,11,3\n"
+      }
+    ],
+    "checks": [
+      "Group a,b,c with bounds (0,1) to (6,3).",
+      "Keep d and e in separate singletons.",
+      "Reject duplicate point IDs."
+    ],
+    "probe": "How can you limit overlong chains?",
+    "hint": "Use a spatial index for candidate pairs and union connected points."
+  },
+  {
+    "title": "Map markers into top coordinates",
+    "area": "DRC automation",
+    "brief": "Build a coordinate converter. Negate the local x coordinate if flagged, then translate by dx and dy. Emit normalized top rectangles.",
+    "files": [
+      {
+        "name": "xform.csv",
+        "text": "inst,flipX,dx,dy,x1,y1,x2,y2\nU1,1,100,10,2,3,7,9\nU2,0,5,2,2,3,7,9\n"
+      }
+    ],
+    "checks": [
+      "Map U1 to (93,13)–(98,19).",
+      "Map U2 to (7,5)–(12,11).",
+      "Reject flip flags other than 0 or 1."
+    ],
+    "probe": "How would you compose nested transforms?",
+    "hint": "Transform corners before ordering their extrema."
+  },
+  {
+    "title": "Build a density hotspot map",
+    "area": "DRC automation",
+    "brief": "Create a tile heatmap data file from covered and eligible areas. Mark coverage outside the inclusive 30–70% interval.",
+    "files": [
+      {
+        "name": "fill.csv",
+        "text": "tile,covered,eligible\nA,30,100\nB,15,60\nC,36,45\nD,0,0\n"
+      }
+    ],
+    "checks": [
+      "Classify A as legal and B as low at 25%.",
+      "Mark C high at 80% and D unevaluable.",
+      "Reject covered area larger than eligible area."
+    ],
+    "probe": "How would partial edge tiles bias a summary?",
+    "hint": "Keep zero denominators separate and compare exact ratios."
+  },
+  {
+    "title": "Verify rule selection",
+    "area": "DRC automation",
+    "brief": "Audit a DRC invocation against its required checks. A skipped rule has no coverage, even if the marker total is zero.",
+    "files": [
+      {
+        "name": "coverage.txt",
+        "text": "required M1.W M1.S V1.E\nran M1.W 0\nskipped M1.S\nran DUMMY 0\n"
+      }
+    ],
+    "checks": [
+      "Report M1.S skipped and V1.E absent.",
+      "Show DUMMY as extra and coverage as 1/3.",
+      "Reject conflicting ran and skipped records."
+    ],
+    "probe": "Should exploratory checks count toward completion?",
+    "hint": "Track run state separately from marker count."
+  },
+  {
+    "title": "Generate minimal debug clips",
+    "area": "DRC automation",
+    "brief": "Write a clip exporter. Pad each marker box by 3 units, clamp to the die, then merge positively overlapping clips into bounding rectangles until stable.",
+    "files": [
+      {
+        "name": "clip.txt",
+        "text": "die 0 0 40 40\na 1 1 4 4\nb 8 2 10 5\nc 35 35 39 39\n"
+      }
+    ],
+    "checks": [
+      "Export one clip (0,0)–(13,8) for a and b.",
+      "Export (32,32)–(40,40) for c.",
+      "Report an entirely off-die marker before padding."
+    ],
+    "probe": "What extra context could a clipped run lose?",
+    "hint": "Restart the overlap search after each merge."
+  },
+  {
+    "title": "Pair displaced markers",
+    "area": "Tool correlation",
+    "brief": "Build a one-to-one cross-tool matcher on a line. Maximize pairs within 2 nm, then minimize total displacement. Emit unmatched IDs.",
+    "files": [
+      {
+        "name": "points.csv",
+        "text": "tool,id,x_nm\nA,a,3\nA,b,6\nB,c,1\nB,d,4\nB,e,12\n"
+      }
+    ],
+    "checks": [
+      "Pair a with c and b with d.",
+      "Report 4 nm total displacement and e unmatched.",
+      "Reject duplicate IDs within one tool."
+    ],
+    "probe": "Why can nearest-first matching fail here?",
+    "hint": "Compare skipping a point with pairing it in a sorted-prefix dynamic program."
+  },
+  {
+    "title": "Normalize database units",
+    "area": "Tool correlation",
+    "brief": "Write a coordinate audit that converts integer ticks to exact nm using each tool’s ticks per µm. Flag offsets greater than 0.25 nm.",
+    "files": [
+      {
+        "name": "units.csv",
+        "text": "id,a_ticks,a_per_um,b_ticks,b_per_um\nu,125,1000,250,2000\nv,91,1000,183,2000\n"
+      }
+    ],
+    "checks": [
+      "Align u at 125 nm.",
+      "Flag v with B minus A equal to +0.5 nm.",
+      "Reject a nonpositive scale."
+    ],
+    "probe": "When should coordinate snapping occur?",
+    "hint": "Use rational arithmetic until display."
+  },
+  {
+    "title": "Crosswalk split rule names",
+    "area": "Tool correlation",
+    "brief": "Create a comparison table using the declared many-to-one mappings. Sum disjoint raw categories and isolate unknown rules.",
+    "files": [
+      {
+        "name": "map.txt",
+        "text": "map a.w WIDTH\nmap b.narrow WIDTH\nmap b.end WIDTH\nA a.w 7\nB b.narrow 4\nB b.end 2\nB b.misc 1\n"
+      }
+    ],
+    "checks": [
+      "Show WIDTH totals 7 versus 6.",
+      "Quarantine b.misc with count 1.",
+      "Reject a raw name mapped to two categories."
+    ],
+    "probe": "When could adding subcategories double count?",
+    "hint": "Validate mappings before aggregating disjoint counts."
+  },
+  {
+    "title": "Compare hierarchical and flat counts",
+    "area": "Tool correlation",
+    "brief": "Expand tool A’s per-master marker counts by occurrence count. Compare against tool B’s flat totals at each master.",
+    "files": [
+      {
+        "name": "masters.csv",
+        "text": "master,copies,A_per_copy,B_flat\ninv,8,2,16\nbuf,3,1,5\ntap,4,0,0\n"
+      }
+    ],
+    "checks": [
+      "Match inv and tap.",
+      "Show buf excess of 2 in B and overall totals 19 versus 21.",
+      "Reject fractional multiplicities."
+    ],
+    "probe": "What would invalidate identical-copy expansion?",
+    "hint": "Retain master-level deltas after weighting."
+  },
+  {
+    "title": "Measure systematic coordinate drift",
+    "area": "Tool correlation",
+    "brief": "Estimate a translation from paired landmarks using the median of B minus A on each axis. Flag residuals over 1 nm on either axis.",
+    "files": [
+      {
+        "name": "landmarks.csv",
+        "text": "id,ax,ay,bx,by\np,0,2,5,0\nq,8,1,13,-1\nr,0,4,9,3\n"
+      }
+    ],
+    "checks": [
+      "Recover a translation of (+5,−2) nm.",
+      "Isolate r with residual (+4,+1) nm.",
+      "Do not estimate from fewer than three pairs."
+    ],
+    "probe": "How would a rotation appear in residuals?",
+    "hint": "Subtract the median shift before thresholding."
+  },
+  {
+    "title": "Score a hand-labeled test deck",
+    "area": "Tool correlation",
+    "brief": "Produce a confusion matrix, precision and recall for each tool using 1 as a reported violation.",
+    "files": [
+      {
+        "name": "labels.csv",
+        "text": "case,truth,A,B\nx,1,1,0\ny,1,1,1\nz,0,1,0\nw,0,0,0\n"
+      }
+    ],
+    "checks": [
+      "Report A with 2 TP, 1 FP, 1 TN, precision 2/3 and recall 1.",
+      "Report B with 1 TP, 1 FN, 2 TN, precision 1 and recall 1/2.",
+      "Return undefined for a zero denominator."
+    ],
+    "probe": "Which metric matters most when screening signoff changes?",
+    "hint": "Count each tool against truth independently."
+  },
+  {
+    "title": "Compare parasitic capacitances",
+    "area": "Tool correlation",
+    "brief": "Build a per-net comparison in fF. Convert B from pF and flag absolute differences above 0.2 fF. Report signed total drift.",
+    "files": [
+      {
+        "name": "caps.csv",
+        "text": "net,A_fF,B_pF\nclk,12,0.0121\nq,5,0.0046\nrst,0,0.0002\n"
+      }
+    ],
+    "checks": [
+      "Flag q alone at −0.4 fF.",
+      "Show total B minus A of −0.1 fF.",
+      "Report an absent measurement as missing rather than zero."
+    ],
+    "probe": "How can aggregate drift obscure a problem?",
+    "hint": "Scale B by 1000 and use decimal differences."
+  },
+  {
+    "title": "Detect inconsistent effective settings",
+    "area": "Tool correlation",
+    "brief": "Write a configuration differ for chronological setting changes. Last assignment wins per tool. Show sources of overrides.",
+    "files": [
+      {
+        "name": "options.log",
+        "text": "A default flatten off\nA cli flatten on\nB default flatten off\nA deck grid 5\nB cli grid 5\n"
+      }
+    ],
+    "checks": [
+      "Report flatten on for A versus off for B.",
+      "List the overridden A default and show grid agreement.",
+      "Reject an unknown setting origin outside default, cli and deck."
+    ],
+    "probe": "Why compare effective settings before outputs?",
+    "hint": "Retain a history per tool and option."
+  },
+  {
+    "title": "Compare rule coverage fairly",
+    "area": "Tool correlation",
+    "brief": "Build a common-rule scoreboard. Compare counts only where both tools ran. A dash means unsupported.",
+    "files": [
+      {
+        "name": "runs.csv",
+        "text": "rule,A,B\nENC,3,3\nW,0,1\nS,-,4\nD,0,-\n"
+      }
+    ],
+    "checks": [
+      "Report exact agreement on 1 of 2 shared rules.",
+      "List S as B-only and D as A-only.",
+      "Treat a blank field as invalid, distinct from a dash."
+    ],
+    "probe": "How would you display the effect of missing coverage?",
+    "hint": "Partition support before calculating agreement."
+  },
+  {
+    "title": "Find a mode-dependent disagreement",
+    "area": "Tool correlation",
+    "brief": "Generate a matrix of matched test outcomes by hierarchy and fill flags. Identify the smallest flag condition explaining all disagreements.",
+    "files": [
+      {
+        "name": "modes.csv",
+        "text": "hier,fill,A,B\n0,0,3,3\n0,1,5,5\n1,0,3,3\n1,1,5,4\n"
+      }
+    ],
+    "checks": [
+      "Isolate hier=1 and fill=1 with B lower by 1.",
+      "Show that either flag alone includes a matching case.",
+      "Flag an absent combination as untested."
+    ],
+    "probe": "What extra case would help distinguish cause from coincidence?",
+    "hint": "Enumerate one-flag predicates before conjunctions."
+  },
+  {
+    "title": "Check a stepped spacing rule",
+    "area": "Rule writing",
+    "brief": "Implement a spacing predicate and violation table in nm. Require 12 nm if either width is at least 40 nm and parallel run is over 60 nm. Otherwise require 8 nm.",
+    "files": [
+      {
+        "name": "edges.csv",
+        "text": "id,w1,w2,run,gap\na,40,20,61,11\nb,55,10,60,8\nc,20,40,90,12\n"
+      }
+    ],
+    "checks": [
+      "Flag only a, short by 1 nm.",
+      "Apply limits of 8 to b and 12 to c.",
+      "Reject negative run lengths."
+    ],
+    "probe": "How would you test both width orderings?",
+    "hint": "Evaluate the larger width and preserve the strict run comparison."
+  },
+  {
+    "title": "Test asymmetric via enclosure",
+    "area": "Rule writing",
+    "brief": "Write a directional enclosure checker. A cut needs at least 4 nm on both horizontal sides and 2 nm on both vertical sides. Margin columns are in nm.",
+    "files": [
+      {
+        "name": "cuts.csv",
+        "text": "id,left,right,bottom,top\na,4,4,2,2\nb,3,5,2,1\nc,8,3,5,5\n"
+      }
+    ],
+    "checks": [
+      "Accept a at every limit.",
+      "Report left and top failures for b and right for c.",
+      "Flag a negative margin as a protruding cut."
+    ],
+    "probe": "Why would a total-width check miss c?",
+    "hint": "Compute a signed deficit for each side independently."
+  },
+  {
+    "title": "Distinguish notches from spacing",
+    "area": "Rule writing",
+    "brief": "Build a facing-edge classifier for positive gaps in nm. On one polygon require 6 nm for a notch. Between polygons require 9 nm.",
+    "files": [
+      {
+        "name": "gaps.csv",
+        "text": "id,poly1,poly2,gap\nu,A,A,5\nv,A,B,6\nw,B,B,6\n"
+      }
+    ],
+    "checks": [
+      "Report u as a notch and v as a spacing error.",
+      "Pass w exactly at the notch limit.",
+      "Treat touching edges as a topology review case."
+    ],
+    "probe": "What happens if polygon identity changes after merging?",
+    "hint": "Classify the edge pair before applying a threshold."
+  },
+  {
+    "title": "Check end-of-line spacing",
+    "area": "Rule writing",
+    "brief": "Implement a wire-tip rule in nm. For tip width below 20 and lateral offset magnitude at most 5, require forward gap at least 14.",
+    "files": [
+      {
+        "name": "tips.csv",
+        "text": "id,width,offset,gap\nx,19,-5,13\ny,20,1,9\nz,12,6,10\nw,14,0,14\n"
+      }
+    ],
+    "checks": [
+      "Report x with a 1 nm deficit.",
+      "Exempt y and z and mark w checked and legal.",
+      "Reject negative forward gaps as overlaps."
+    ],
+    "probe": "How would you express the test for rotated wires?",
+    "hint": "Measure in a local frame aligned to the tip."
+  },
+  {
+    "title": "Compute union area before checking",
+    "area": "Rule writing",
+    "brief": "Check a minimum metal area of 20 square units per group. Rectangles within each group may overlap. Report exact covered area.",
+    "files": [
+      {
+        "name": "metal.csv",
+        "text": "group,x1,y1,x2,y2\nA,0,0,4,3\nA,2,0,6,3\nB,0,6,5,10\n"
+      }
+    ],
+    "checks": [
+      "Flag A with area 18.",
+      "Pass B with area 20.",
+      "Reject zero-area rectangles."
+    ],
+    "probe": "How would a sweep scale compared with a grid?",
+    "hint": "Split at x boundaries and union y intervals in each slab."
+  },
+  {
+    "title": "Require redundant cuts",
+    "area": "Rule writing",
+    "brief": "Build a landing checker. A pad at least 60 nm wide carrying more than 2 mA requires two unique cut centers. Others require one. A dash means no cuts.",
+    "files": [
+      {
+        "name": "pads.csv",
+        "text": "pad,width_nm,mA,centers\nP,60,2.1,1:1/1:1\nQ,70,2,4:4\nR,60,3,0:0/0:6\n"
+      }
+    ],
+    "checks": [
+      "Fail P with one distinct cut and a duplicate warning.",
+      "Pass Q with one and R with two.",
+      "Reject a malformed coordinate pair."
+    ],
+    "probe": "Why might two distinct centers still be insufficient?",
+    "hint": "Deduplicate coordinates before applying the current condition."
+  },
+  {
+    "title": "Verify minimum enclosed hole area",
+    "area": "Rule writing",
+    "brief": "Write a void filter. Enclosed voids smaller than 16 square units violate the rule. Ignore all exterior-connected regions.",
+    "files": [
+      {
+        "name": "voids.csv",
+        "text": "void,area,touches_exterior\na,15,no\nb,8,yes\nc,16,no\n"
+      }
+    ],
+    "checks": [
+      "Flag only a with deficit 1.",
+      "Exclude b and pass c.",
+      "Mark unknown exterior connectivity for review."
+    ],
+    "probe": "What connectivity choice matters at touching corners?",
+    "hint": "Separate exterior reachability from the area test."
+  },
+  {
+    "title": "Apply a conditional implant extension",
+    "area": "Rule writing",
+    "brief": "Create a gate-end checker in nm. The required implant extension is 9 for HV and 5 for LV at each end. Report deficits by end.",
+    "files": [
+      {
+        "name": "implant.csv",
+        "text": "gate,class,start,end\ng1,HV,8,7\ng2,LV,5,6\ng3,HV,10,9\n"
+      }
+    ],
+    "checks": [
+      "Show g1 deficits of 1 at start and 2 at end.",
+      "Pass g2 and g3.",
+      "Stop on unrecognized voltage classes."
+    ],
+    "probe": "How would class overlap be resolved?",
+    "hint": "Use a class table and compare each end separately."
+  },
+  {
+    "title": "Detect impossible two-color constraints",
+    "area": "Rule writing",
+    "brief": "Assign opposite colors to close shape pairs. Emit a conflict cycle for any unsatisfiable component and color the rest.",
+    "files": [
+      {
+        "name": "neighbors.txt",
+        "text": "A B\nB C\nC A\nD E\nE F\n"
+      }
+    ],
+    "checks": [
+      "Return the odd cycle A–B–C–A in either direction.",
+      "Assign D and F the same color opposite E.",
+      "Report self-pairs as malformed constraints."
+    ],
+    "probe": "What role could a shape split play?",
+    "hint": "Use breadth-first coloring and parent links to reconstruct conflicts."
+  },
+  {
+    "title": "Check a manufacturing grid with origins",
+    "area": "Rule writing",
+    "brief": "Build a vertex checker. Legal coordinates satisfy x = 2 + 5k and y = 1 + 5j for any integers k and j. Suggest nearest legal positions.",
+    "files": [
+      {
+        "name": "vertices.csv",
+        "text": "id,x,y\na,-3,-4\nb,6,12\nc,12,1\n"
+      }
+    ],
+    "checks": [
+      "Keep a and c unchanged.",
+      "Suggest (7,11) for b and report both axes off-grid.",
+      "Reject noninteger coordinate tokens."
+    ],
+    "probe": "Why review a snapped shape before writing it back?",
+    "hint": "Subtract each origin before computing a nearest grid index."
+  },
+  {
+    "title": "Identify channel intervals",
+    "area": "Device extraction",
+    "brief": "Extract candidate channels from positive overlaps of gate and active intervals on one axis. Report gate, endpoints and overlap length in nm.",
+    "files": [
+      {
+        "name": "crossings.txt",
+        "text": "active 10 90\ngate G1 8 14\ngate G2 55 61\ngate G3 90 94\n"
+      }
+    ],
+    "checks": [
+      "Emit G1 over 10–14 with length 4 and G2 over 55–61 with length 6.",
+      "Exclude G3 at the touching boundary.",
+      "Reject inverted gate intervals."
+    ],
+    "probe": "What extra geometry proves a channel is functional?",
+    "hint": "Intersect using the later start and earlier end."
+  },
+  {
+    "title": "Resolve transistor flavors",
+    "area": "Device extraction",
+    "brief": "Build a model selector. Choose n or p from the type column. Exactly one of low and high selects LVT or HVT. Neither selects SVT.",
+    "files": [
+      {
+        "name": "models.csv",
+        "text": "id,type,low,high\nM1,n,1,0\nM2,p,0,0\nM3,n,1,1\nM4,p,0,1\n"
+      }
+    ],
+    "checks": [
+      "Emit nLVT, pSVT and pHVT for M1, M2 and M4.",
+      "Quarantine M3 for contradictory markers.",
+      "Reject types outside n and p."
+    ],
+    "probe": "Why avoid an implicit priority between markers?",
+    "hint": "Use a four-state lookup for the marker pair."
+  },
+  {
+    "title": "Extract resistor values",
+    "area": "Device extraction",
+    "brief": "Implement a rectangular resistor extractor. Multiply sheet resistance by length divided by width and add one contact resistance at each end. Dimensions use the same unit.",
+    "files": [
+      {
+        "name": "strips.csv",
+        "text": "id,L,W,ohm_sq,ohm_end\nR1,40,4,10,2\nR2,9,6,20,1\n"
+      }
+    ],
+    "checks": [
+      "Emit R1 = 104 Ω and R2 = 32 Ω.",
+      "Show 10 and 1.5 squares respectively.",
+      "Reject zero width before division."
+    ],
+    "probe": "How would bends affect this model?",
+    "hint": "Keep the body and contact terms in separate output columns."
+  },
+  {
+    "title": "Estimate two-plate capacitance",
+    "area": "Device extraction",
+    "brief": "Emit capacitor cards with C in fF equal to 2 times overlap area plus 0.1 times overlap perimeter. Dimensions are in µm. Suppress zero overlap.",
+    "files": [
+      {
+        "name": "plates.csv",
+        "text": "id,top,bottom,w,h\nC1,a,b,3,2\nC2,c,d,0,5\nC3,x,y,1,1\n"
+      }
+    ],
+    "checks": [
+      "Emit C1 a b 13f and C3 x y 2.4f.",
+      "Omit C2 entirely.",
+      "Reject same-net plates for review."
+    ],
+    "probe": "What effects are missing from a perimeter approximation?",
+    "hint": "Check positive area before adding the edge term."
+  },
+  {
+    "title": "Join compatible MOS fingers",
+    "area": "Device extraction",
+    "brief": "Generate grouped device records. Merge only identical ordered D,G,S,B tuples with equal model and length. Sum widths in nm and keep member IDs.",
+    "files": [
+      {
+        "name": "fingers.csv",
+        "text": "id,DGSB,model,L,W\na,d:g:s:b,n,20,50\nb,d:g:s:b,n,20,60\nc,d:g:s:v,n,20,50\n"
+      }
+    ],
+    "checks": [
+      "Combine a and b into width 110 and count 2.",
+      "Keep c separate at width 50.",
+      "Reject a missing body terminal."
+    ],
+    "probe": "How could unequal finger widths affect downstream models?",
+    "hint": "Group by every invariant before summing widths."
+  },
+  {
+    "title": "Allocate shared diffusion area",
+    "area": "Device extraction",
+    "brief": "Split each region’s area among adjacent terminals in proportion to contact edge length. Report area by terminal and a conservation check.",
+    "files": [
+      {
+        "name": "diffusion.csv",
+        "text": "region,area,terminal,edge\nX,36,M1.D,2\nX,36,M2.S,4\nY,10,M1.S,1\n"
+      }
+    ],
+    "checks": [
+      "Allocate X as 12 to M1.D and 24 to M2.S.",
+      "Show total assigned area 46 including Y.",
+      "Reject inconsistent areas within a region."
+    ],
+    "probe": "What would change under equal sharing?",
+    "hint": "Count area once per region and normalize its edge weights."
+  },
+  {
+    "title": "Trace body contacts through wells",
+    "area": "Device extraction",
+    "brief": "Build a body-net resolver. Connected well IDs form one region. Collect distinct tap nets and label each device resolved, floating or connected to conflicting nets.",
+    "files": [
+      {
+        "name": "wells.txt",
+        "text": "link W1 W2\ntap W2 VSS\ntap W4 VDD\ntap W4 AVDD\nbody M1 W1\nbody M2 W3\nbody M3 W4\n"
+      }
+    ],
+    "checks": [
+      "Resolve M1 to VSS and mark M2 floating.",
+      "Show both VDD and AVDD for M3 and flag a conflict.",
+      "Reject a body assigned to two well IDs."
+    ],
+    "probe": "Why avoid choosing the closest tap?",
+    "hint": "Form connected components before indexing taps."
+  },
+  {
+    "title": "Orient junction diode cards",
+    "area": "Device extraction",
+    "brief": "Create a netlist writer for p/n junctions. The p net is first and the n net second, regardless of region order. Use model DJ.",
+    "files": [
+      {
+        "name": "junctions.csv",
+        "text": "id,left_type,left_net,right_type,right_net\nD1,n,VDD,p,A\nD2,p,B,n,VSS\nD3,n,X,n,Y\n"
+      }
+    ],
+    "checks": [
+      "Emit D1 A VDD DJ and D2 B VSS DJ.",
+      "Classify D3 as a nonjunction.",
+      "Quarantine a p/n pair on one net as shorted."
+    ],
+    "probe": "Which additional markers would qualify a model?",
+    "hint": "Determine polarity from region types before rendering."
+  },
+  {
+    "title": "Derive effective dimensions",
+    "area": "Device extraction",
+    "brief": "Export effective MOS widths and lengths in nm. Subtract twice each per-side bias from the corresponding drawn dimension. Exclude nonpositive results.",
+    "files": [
+      {
+        "name": "bias.csv",
+        "text": "id,W,L,dW,dL\na,100,24,3,2\nb,80,18,-1,1\nc,40,8,1,4\n"
+      }
+    ],
+    "checks": [
+      "Emit a as 94 by 20 and b as 82 by 16.",
+      "Reject c for zero effective length.",
+      "Report a missing bias separately from a zero bias."
+    ],
+    "probe": "How would you prevent applying the bias twice?",
+    "hint": "Keep drawn and effective values in different fields."
+  },
+  {
+    "title": "Recognize a resistor tap chain",
+    "area": "Device extraction",
+    "brief": "Split one resistive bar at contacts ordered by position. Emit one resistor per adjacent pair at 3 Ω per position unit. Preserve tap names.",
+    "files": [
+      {
+        "name": "taps.csv",
+        "text": "net,position\nOUT,30\nIN,0\nSENSE,12\n"
+      }
+    ],
+    "checks": [
+      "Emit IN–SENSE at 36 Ω and SENSE–OUT at 54 Ω.",
+      "Verify the path sum is 90 Ω.",
+      "Flag different nets at one position as a conflict."
+    ],
+    "probe": "When is a single lumped resistor acceptable?",
+    "hint": "Sort contacts and use consecutive differences."
+  },
+  {
+    "title": "Validate a layer map round trip",
+    "area": "PDK qualification",
+    "brief": "Write a qualification gate for drawing layers. Each layer and datatype pair must map back to a single name. List reversible entries and collisions.",
+    "files": [
+      {
+        "name": "layers.csv",
+        "text": "name,layer,datatype\nM1,12,0\nM1_PIN,12,1\nV1,13,0\nVIA_A,13,0\n"
+      }
+    ],
+    "checks": [
+      "Accept M1 and M1_PIN as distinct pairs.",
+      "Block V1 and VIA_A on pair (13,0).",
+      "Reject a name assigned two different pairs."
+    ],
+    "probe": "How would you support intentional aliases?",
+    "hint": "Build forward and reverse indices before emitting a map."
+  },
+  {
+    "title": "Audit model corner coverage",
+    "area": "PDK qualification",
+    "brief": "Generate the required Cartesian product of models and corners. Compare it to installed sections and emit missing and extra entries. Each model row lists its installed corners.",
+    "files": [
+      {
+        "name": "sections.txt",
+        "text": "models n p\ncorners tt ff ss\nn tt ff ss\np tt ss fs\n"
+      }
+    ],
+    "checks": [
+      "Report 5 of 6 required sections installed.",
+      "Identify p/ff missing and p/fs extra.",
+      "Flag duplicated section definitions."
+    ],
+    "probe": "When should an extra section block release?",
+    "hint": "Compare sets of ordered pairs and retain duplicate counts."
+  },
+  {
+    "title": "Qualify parameterized cell limits",
+    "area": "PDK qualification",
+    "brief": "Create boundary tests and a verdict for a width generator. Legal widths are 40 through 100 nm in steps of 10. A dash denotes rejection. Legal values must be preserved.",
+    "files": [
+      {
+        "name": "pcell.csv",
+        "text": "request_nm,generated_nm\n39,-\n40,40\n45,50\n100,90\n101,-\n"
+      }
+    ],
+    "checks": [
+      "Pass 39, 40 and 101.",
+      "Fail 45 for silent snapping and 100 for wrong output.",
+      "Treat an empty response as a generator error."
+    ],
+    "probe": "When is snapping appropriate in an editor?",
+    "hint": "Derive expected behavior from the request alone."
+  },
+  {
+    "title": "Verify library view completeness",
+    "area": "PDK qualification",
+    "brief": "Build a release manifest auditor. Core cells require layout, symbol and abstract views. Pads also require an ESD view.",
+    "files": [
+      {
+        "name": "views.csv",
+        "text": "cell,kind,views\ninv,core,layout/symbol/abstract\npad1,pad,layout/abstract\npad2,pad,layout/symbol/abstract/esd\n"
+      }
+    ],
+    "checks": [
+      "Pass inv and pad2.",
+      "Return missing symbol and esd for pad1.",
+      "Block unknown cell kinds pending policy."
+    ],
+    "probe": "What can a view inventory fail to detect?",
+    "hint": "Subtract available views from each kind’s requirements."
+  },
+  {
+    "title": "Test layout round-trip fidelity",
+    "area": "PDK qualification",
+    "brief": "Compare exported and reimported layer summaries. Require exact shape counts and area drift of at most 1 square unit. Report both causes independently.",
+    "files": [
+      {
+        "name": "stream.csv",
+        "text": "layer,n_in,n_out,a_in,a_out\nM1,12,12,150,151\nM2,8,7,90,90\nV1,9,9,36,33\n"
+      }
+    ],
+    "checks": [
+      "Pass M1 at the allowed drift.",
+      "Flag M2 for count and V1 for area drift of −3.",
+      "Report a missing reimport layer explicitly."
+    ],
+    "probe": "Can geometric changes preserve both measures?",
+    "hint": "Compute signed deltas and keep layer identity."
+  },
+  {
+    "title": "Gate a qualified tool matrix",
+    "area": "PDK qualification",
+    "brief": "Implement an installer precheck against inclusive build ranges by tool and operating system. Distinguish an unsupported platform from an out-of-range build.",
+    "files": [
+      {
+        "name": "builds.txt",
+        "text": "allow pv linux 31 35\nallow sim linux 12 14\ntry pv linux 35\ntry sim linux 15\ntry pv other 31\n"
+      }
+    ],
+    "checks": [
+      "Accept pv on linux at 35.",
+      "Reject sim 15 for range and pv on other for platform.",
+      "Reject a reversed qualification range."
+    ],
+    "probe": "How would you represent an excluded hotfix?",
+    "hint": "Index ranges by tool and platform before testing builds."
+  },
+  {
+    "title": "Reconcile manual and deck revisions",
+    "area": "PDK qualification",
+    "brief": "Produce a traceability audit. Each specification ID must have exactly one enabled implementation at its current revision. Report retired references.",
+    "files": [
+      {
+        "name": "trace.txt",
+        "text": "spec WIDTH 3\nspec SPACE 4\nspec AREA 1\non WIDTH 3\non SPACE 3\noff AREA 1\non OLD 2\n"
+      }
+    ],
+    "checks": [
+      "Mark WIDTH current and SPACE stale.",
+      "List AREA disabled and OLD without a specification.",
+      "Reject two enabled implementations of WIDTH."
+    ],
+    "probe": "What can revision equality establish about rule behavior?",
+    "hint": "Join on ID and classify enablement before comparing revisions."
+  },
+  {
+    "title": "Check documentation examples",
+    "area": "PDK qualification",
+    "brief": "Build a smoke-test verifier for example cells. Each example declares its exact expected set of rule hits. A dash denotes an empty set.",
+    "files": [
+      {
+        "name": "examples.csv",
+        "text": "cell,expected,actual\nclean,-,-\nthin,W,W\nbadvia,E,E/S\nshort,S,-\n"
+      }
+    ],
+    "checks": [
+      "Pass clean and thin.",
+      "Show unexpected S on badvia and missing S on short.",
+      "Do not accept a blank actual field as clean."
+    ],
+    "probe": "Why include intentionally failing examples?",
+    "hint": "Compare both set differences for each named example."
+  },
+  {
+    "title": "Inspect release dependency closure",
+    "area": "PDK qualification",
+    "brief": "Write a package checker starting at kit. Follow required exact versions recursively and emit full paths to unsatisfied dependencies.",
+    "files": [
+      {
+        "name": "packages.txt",
+        "text": "installed kit@2 tech@4 deck@7 models@1\nneeds kit@2 tech@4 deck@7\nneeds deck@7 models@2\nneeds tech@4 grid@1\n"
+      }
+    ],
+    "checks": [
+      "Report kit@2 → deck@7 → models@2 with installed version 1.",
+      "Report grid@1 missing through tech@4.",
+      "Detect and print a dependency cycle if introduced."
+    ],
+    "probe": "How would compatible version ranges complicate the audit?",
+    "hint": "Track an active traversal stack separately from visited nodes."
+  },
+  {
+    "title": "Qualify electrical reference sweeps",
+    "area": "PDK qualification",
+    "brief": "Implement a sweep gate. Current must be nondecreasing with voltage for each model, and each sample must lie within 2 µA of reference.",
+    "files": [
+      {
+        "name": "iv.csv",
+        "text": "model,mV,ref_uA,new_uA\nN,0,0,0\nN,400,10,12\nN,500,12,11\nP,500,20,23\n"
+      }
+    ],
+    "checks": [
+      "Flag N for a 1 µA drop from 400 to 500 mV only.",
+      "Flag P at 500 mV for +3 µA error.",
+      "Reject repeated voltages within a model."
+    ],
+    "probe": "Why test shape and pointwise error separately?",
+    "hint": "Sort by voltage per model and compare consecutive samples."
+  },
+  {
+    "title": "Classify baseline transitions",
+    "area": "Regression",
+    "brief": "Write a regression differ for P, F and absent (-) outcomes. Separate new breakage, recovery, persistent failures, additions and removals.",
+    "files": [
+      {
+        "name": "snapshot.csv",
+        "text": "test,old,new\na,P,F\nb,F,P\nc,F,F\nd,-,P\ne,P,-\n"
+      }
+    ],
+    "checks": [
+      "Identify a as broken, b recovered and c persistently failing.",
+      "List d as added and e removed.",
+      "Reject an entry absent on both sides."
+    ],
+    "probe": "How should deleted failing tests affect a trend?",
+    "hint": "Use a transition table keyed by both statuses."
+  },
+  {
+    "title": "Choose a smoke suite under budget",
+    "area": "Regression",
+    "brief": "Select tests maximizing distinct covered rules within 9 minutes. Break ties by shortest time and then lexical test IDs.",
+    "files": [
+      {
+        "name": "suite.csv",
+        "text": "id,minutes,rules\nA,6,W/S/V\nB,5,W/S\nC,4,V/E/D\nD,3,E\n"
+      }
+    ],
+    "checks": [
+      "Select B and C in 9 minutes.",
+      "Show five covered rules versus four for A and D.",
+      "Reject negative durations."
+    ],
+    "probe": "What approximation would you use on a large suite?",
+    "hint": "Enumerate feasible subsets for this fixture and union rule sets."
+  },
+  {
+    "title": "Separate flaky tests from infrastructure failures",
+    "area": "Regression",
+    "brief": "Classify repeated runs as stable pass, stable fail, mixed or inconclusive. Ignore infrastructure events for functional classification and count them separately. P means pass, F means fail and I means infrastructure error.",
+    "files": [
+      {
+        "name": "replay.csv",
+        "text": "test,history\na,PIP\nb,FPF\nc,III\nd,FFI\n"
+      }
+    ],
+    "checks": [
+      "Return a stable pass, b mixed, c inconclusive and d stable fail.",
+      "Count five infrastructure events.",
+      "Reject symbols outside P, F and I."
+    ],
+    "probe": "What threshold would justify quarantine?",
+    "hint": "Remove I before inspecting the set of functional outcomes."
+  },
+  {
+    "title": "Find the first bad deck revision",
+    "area": "Regression",
+    "brief": "Build a bisector against a recorded pass/fail oracle. Assume monotone outcomes, query endpoints first and round midpoint down. Log every query.",
+    "files": [
+      {
+        "name": "oracle.csv",
+        "text": "rev,result\n10,P\n11,P\n12,P\n13,P\n14,F\n15,F\n16,F\n17,F\n18,F\n"
+      }
+    ],
+    "checks": [
+      "Identify revision 14 as first bad.",
+      "Show query order 10,18,14,12,13.",
+      "Stop if the endpoints fail to bracket a transition."
+    ],
+    "probe": "What if a later change repairs the defect?",
+    "hint": "Keep a known pass below a known failure until adjacent."
+  },
+  {
+    "title": "Detect runtime regressions robustly",
+    "area": "Regression",
+    "brief": "Create a performance gate. Flag a new runtime when it exceeds the median historical runtime by more than 20% and the increase exceeds 5 seconds.",
+    "files": [
+      {
+        "name": "timing.csv",
+        "text": "test,history_s,new_s\nlvs,10/11/100,16\ndrc,50/52/51,62\npex,20/20/21,24\n"
+      }
+    ],
+    "checks": [
+      "Flag only drc against median 51 seconds.",
+      "Pass lvs at exactly +5 seconds and pex at +20%.",
+      "Reject a nonpositive timing sample."
+    ],
+    "probe": "Why combine an absolute and relative threshold?",
+    "hint": "Compute both deltas from the same median."
+  },
+  {
+    "title": "Minimize a reproducing layout",
+    "area": "Regression",
+    "brief": "Build a reducer over named shapes. The test fails if all members of any listed trigger remain. Find the smallest failing subset and verify each deletion.",
+    "files": [
+      {
+        "name": "reduce.txt",
+        "text": "shapes A B C D E F\ntrigger A D E\ntrigger B F\n"
+      }
+    ],
+    "checks": [
+      "Return B and F as a two-shape reproducer.",
+      "Demonstrate that deleting either clears the failure.",
+      "Reject a trigger referencing an unknown shape."
+    ],
+    "probe": "How does a one-deletion minimum differ from a global minimum?",
+    "hint": "Search subsets by size and memoize oracle results."
+  },
+  {
+    "title": "Audit random-seed reproducibility",
+    "area": "Regression",
+    "brief": "Build a replay report keyed by test, deck and seed. Compare signatures only within identical keys and mark single trials unconfirmed.",
+    "files": [
+      {
+        "name": "seeds.csv",
+        "text": "test,deck,seed,signature\ninv,r1,7,OK\ninv,r1,7,ERR\ninv,r2,7,OK\nram,r1,9,X\nram,r1,9,X\n"
+      }
+    ],
+    "checks": [
+      "Flag inv/r1/7 as inconsistent.",
+      "Mark inv/r2/7 unconfirmed and ram/r1/9 reproducible.",
+      "Reject an omitted seed."
+    ],
+    "probe": "What else should a replay manifest capture?",
+    "hint": "Group signatures and also count trials per key."
+  },
+  {
+    "title": "Validate expected failures",
+    "area": "Regression",
+    "brief": "Implement a CI gate where a failing test with an open ticket is expected. A pass with an open ticket needs review. A closed ticket grants no exemption.",
+    "files": [
+      {
+        "name": "xfail.csv",
+        "text": "test,result,ticket\na,F,open\nb,P,open\nc,F,closed\nd,P,none\n"
+      }
+    ],
+    "checks": [
+      "Mark a expected and b unexpected pass.",
+      "Block on c alone and pass d normally.",
+      "Reject unknown ticket states."
+    ],
+    "probe": "Why investigate a newly passing exception?",
+    "hint": "Evaluate observed results against current ticket state."
+  },
+  {
+    "title": "Measure mutation detection",
+    "area": "Regression",
+    "brief": "Build a harness summary for deliberately altered checks. Count a valid mutant as killed when at least one test catches it. Exclude invalid mutants.",
+    "files": [
+      {
+        "name": "mutants.csv",
+        "text": "id,build,detectors\nm1,ok,a/b\nm2,ok,-\nm3,error,-\nm4,ok,b\n"
+      }
+    ],
+    "checks": [
+      "Report a kill score of 2/3 and m2 surviving.",
+      "Show b killing two mutants and exclude m3.",
+      "Flag detectors attached to a failed build as inconsistent."
+    ],
+    "probe": "How might equivalent mutants bias the score?",
+    "hint": "Separate build validity from detector coverage."
+  },
+  {
+    "title": "Select tests from changed dependencies",
+    "area": "Regression",
+    "brief": "Implement impact analysis. Each “uses” record points from consumer to dependency. Return tests transitively affected by the changed file and a witness path.",
+    "files": [
+      {
+        "name": "uses.txt",
+        "text": "changed grid\nuses rules grid\nuses drc rules\nuses lvs models\nuses combo rules models\ntests drc lvs combo\n"
+      }
+    ],
+    "checks": [
+      "Select drc and combo through rules → grid.",
+      "Exclude lvs.",
+      "Surface a cycle reachable from the change without looping."
+    ],
+    "probe": "When would you still run the full suite?",
+    "hint": "Traverse reversed dependency edges and save predecessors."
+  },
+  {
+    "title": "Schedule jobs with license limits",
+    "area": "Flow infrastructure",
+    "brief": "Simulate two workers sharing one PV license and one SIM license. At each event, launch the earliest waiting feasible jobs in file order. All arrive at time zero.",
+    "files": [
+      {
+        "name": "queue.csv",
+        "text": "job,license,minutes\nA,PV,6\nB,PV,3\nC,SIM,4\nD,SIM,4\n"
+      }
+    ],
+    "checks": [
+      "Start A and C at 0, D at 4 and B at 6.",
+      "Finish the batch at minute 9.",
+      "Flag a request for an unavailable license type."
+    ],
+    "probe": "How would you prevent long waits for large jobs?",
+    "hint": "Release all jobs ending at an event before scanning the queue."
+  },
+  {
+    "title": "Compute a flow critical path",
+    "area": "Flow infrastructure",
+    "brief": "Build a planner for tasks with unlimited workers and finish-to-start dependencies. Emit earliest start times and a longest path in minutes.",
+    "files": [
+      {
+        "name": "dag.csv",
+        "text": "job,duration,after\nload,2,-\nextract,7,load\ncheck,5,load\npublish,3,extract/check\n"
+      }
+    ],
+    "checks": [
+      "Start extract and check at 2 and publish at 9.",
+      "Report load → extract → publish at 12 minutes.",
+      "Reject a dependency cycle and identify its members."
+    ],
+    "probe": "What changes when the two middle jobs share a worker?",
+    "hint": "Use topological order and remember the latest predecessor."
+  },
+  {
+    "title": "Design a retry state machine",
+    "area": "Flow infrastructure",
+    "brief": "Implement a runner simulator. Retry BUSY with delays of 2 then 4 seconds. Stop on OK, BAD or a third BUSY. Report final states and total waiting time.",
+    "files": [
+      {
+        "name": "attempts.csv",
+        "text": "job,responses\na,BUSY/BUSY/OK\nb,BAD/OK\nc,BUSY/BUSY/BUSY\n"
+      }
+    ],
+    "checks": [
+      "Return a success after 6 s and b failure after 0 s.",
+      "Report c exhausted after 6 s, with no fourth attempt.",
+      "Treat a depleted trace before a terminal state as incomplete."
+    ],
+    "probe": "When is replay unsafe for a job?",
+    "hint": "Consume a response only when an attempt is scheduled."
+  },
+  {
+    "title": "Invalidate a result cache",
+    "area": "Flow infrastructure",
+    "brief": "Write a cache lookup for exact deck, layout and tool revisions. Ignore timestamps. Return hit IDs and explain misses against the stored run.",
+    "files": [
+      {
+        "name": "cache.csv",
+        "text": "id,deck,layout,tool,day\nstored,r2,c3,v1,Mon\na,r2,c3,v1,Tue\nb,r2,c3,v2,Mon\nc,r1,c4,v1,Mon\n"
+      }
+    ],
+    "checks": [
+      "Reuse stored for a only.",
+      "Identify tool drift for b and deck plus layout drift for c.",
+      "Force a miss on any missing key field."
+    ],
+    "probe": "What other inputs might affect reproducibility?",
+    "hint": "Build a canonical tuple and compare individual fields for diagnostics."
+  },
+  {
+    "title": "Recover a checkpointed flow",
+    "area": "Flow infrastructure",
+    "brief": "Build a resume script generator. Stages run sequentially in file order. Reuse only the uninterrupted prefix of completed stages with present outputs.",
+    "files": [
+      {
+        "name": "state.csv",
+        "text": "stage,status,output\nread,done,yes\nextract,done,no\ncompare,done,yes\nreport,pending,no\n"
+      }
+    ],
+    "checks": [
+      "Reuse read alone.",
+      "Schedule extract, compare and report in order.",
+      "Reject duplicate stage names before planning."
+    ],
+    "probe": "Could downstream outputs ever be reused safely?",
+    "hint": "Latch a rebuild flag at the first unusable stage."
+  },
+  {
+    "title": "Reserve scratch storage",
+    "area": "Flow infrastructure",
+    "brief": "Simulate a scratch-space admission controller with a 100 GB capacity. Process requests in order, reject overcommit and release only prior grants.",
+    "files": [
+      {
+        "name": "scratch.log",
+        "text": "reserve A 60\nreserve B 45\nreserve C 30\nrelease A\nreserve D 55\n"
+      }
+    ],
+    "checks": [
+      "Reject B and admit A, C and D.",
+      "Report peak reservation of 90 GB and final balance of 15 GB free.",
+      "Reject a release for B without changing capacity."
+    ],
+    "probe": "How would you keep concurrent reservations consistent?",
+    "hint": "Maintain a ledger of active allocations keyed by job."
+  },
+  {
+    "title": "Handle worker heartbeats",
+    "area": "Flow infrastructure",
+    "brief": "Build a watchdog. A running job becomes stale after more than 10 seconds of silence at time 40. Completed jobs stay closed.",
+    "files": [
+      {
+        "name": "events.log",
+        "text": "20 A start\n23 B start\n24 C start\n28 C done\n29 A beat\n30 B beat\n"
+      }
+    ],
+    "checks": [
+      "Flag A stale after 11 seconds.",
+      "Keep B live and C complete.",
+      "Report a heartbeat before start as invalid."
+    ],
+    "probe": "How can a delayed heartbeat cause duplicate work?",
+    "hint": "Store lifecycle and last-seen time independently."
+  },
+  {
+    "title": "Balance memory-limited shards",
+    "area": "Flow infrastructure",
+    "brief": "Partition independent checks into the fewest sequential batches on an 8 GB host. Checks within a batch run together. Print one valid packing.",
+    "files": [
+      {
+        "name": "memory.csv",
+        "text": "check,GB\nA,5\nB,4\nC,4\nD,3\nE,2\n"
+      }
+    ],
+    "checks": [
+      "Use three batches, for example A+D, B+C and E.",
+      "Prove two cannot hold 18 GB.",
+      "Reject a single check above 8 GB."
+    ],
+    "probe": "What would change if run durations mattered?",
+    "hint": "Use a capacity lower bound and try descending sizes."
+  },
+  {
+    "title": "Validate artifact publication",
+    "area": "Flow infrastructure",
+    "brief": "Build a dry-run publisher. Promote a run only after all required artifacts are closed with a positive byte count. Report missing and unfinished artifacts separately.",
+    "files": [
+      {
+        "name": "outputs.txt",
+        "text": "required log results summary\nlog closed 410\nresults open 890\ndebug closed 35\n"
+      }
+    ],
+    "checks": [
+      "Keep the run unpublished.",
+      "Report summary missing and results open, ignoring debug.",
+      "Block a closed zero-byte required file."
+    ],
+    "probe": "How would readers avoid seeing a partial release?",
+    "hint": "Stage an inventory and expose one completion marker last."
+  },
+  {
+    "title": "Resolve run parameters",
+    "area": "Flow infrastructure",
+    "brief": "Write a typed configuration resolver with CLI above project above default. Required fields are positive integer threads and boolean flatten. Emit winning origins.",
+    "files": [
+      {
+        "name": "config.txt",
+        "text": "default threads 4\ndefault flatten true\nproject threads 8\ncli flatten false\nproject flatten true\n"
+      }
+    ],
+    "checks": [
+      "Resolve threads to 8 from project.",
+      "Preserve false from CLI even though project appears later.",
+      "Reject an invalid winning value instead of falling back."
+    ],
+    "probe": "When should lower-priority errors still surface?",
+    "hint": "Rank origins explicitly and parse by field type."
+  },
+  {
+    "title": "Expand hierarchical device counts",
+    "area": "Netlist analysis",
+    "brief": "Write a counter for a tiny netlist language. Each cell line gives local primitive count, then optional child:copies entries. Expand from the named top.",
+    "files": [
+      {
+        "name": "cells.txt",
+        "text": "top chip\ncell chip 1 pair:3 inv:2\ncell pair 2 inv:2\ncell inv 2\n"
+      }
+    ],
+    "checks": [
+      "Compute 6 primitives in one pair and 23 in chip.",
+      "Count 8 inv occurrences across the hierarchy.",
+      "Reject recursive instantiation with the failing path."
+    ],
+    "probe": "Why distinguish unique definitions from occurrences?",
+    "hint": "Cache totals for each definition and multiply at each use."
+  },
+  {
+    "title": "Find undriven and multiply driven nets",
+    "area": "Netlist analysis",
+    "brief": "Create a driver checker for a flat digital netlist. Each pin is a driver D or load L. Report every loaded net without exactly one driver.",
+    "files": [
+      {
+        "name": "net_pins.csv",
+        "text": "net,pin,role\na,U1.Y,D\na,U2.A,L\nb,U3.A,L\nc,U2.Y,D\nc,U3.Y,D\nc,U4.A,L\n"
+      }
+    ],
+    "checks": [
+      "Identify b as undriven at U3.A.",
+      "Report both drivers of c and clear a.",
+      "Reject contradictory roles for the same pin."
+    ],
+    "probe": "How would a tri-state bus change the policy?",
+    "hint": "Index distinct driver and load pins per net."
+  },
+  {
+    "title": "Detect combinational feedback",
+    "area": "Netlist analysis",
+    "brief": "Build a directed graph from source and destination nets. Remove edges crossing a register, then emit all cyclic components and one witness loop each.",
+    "files": [
+      {
+        "name": "arcs.csv",
+        "text": "src,dst,kind\na,b,comb\nb,c,comb\nc,a,comb\nc,d,comb\nd,c,reg\ne,e,comb\n"
+      }
+    ],
+    "checks": [
+      "Find a,b,c and the self-loop e as separate cycles.",
+      "Exclude d because its return path crosses a register.",
+      "Reject an unknown arc kind."
+    ],
+    "probe": "How would a transparent latch change this model?",
+    "hint": "Compute strongly connected components and inspect singleton self-edges."
+  },
+  {
+    "title": "Normalize passive value suffixes",
+    "area": "Netlist analysis",
+    "brief": "Parse resistor cards and print resistance in ohms. In this grammar m means 0.001, k means 1000, meg means one million and no suffix means unity.",
+    "files": [
+      {
+        "name": "res.sp",
+        "text": "R1 a b 2.2k\nR2 b c 4meg\nR3 c d 500m\nR4 d e 75\n"
+      }
+    ],
+    "checks": [
+      "Print R1 = 2200 and R2 = 4000000.",
+      "Print R3 = 0.5 and R4 = 75.",
+      "Reject unlisted suffixes, including uppercase M."
+    ],
+    "probe": "Why avoid guessing a dialect?",
+    "hint": "Match the entire numeric token and use an explicit multiplier table."
+  },
+  {
+    "title": "Trace floating DC islands",
+    "area": "Netlist analysis",
+    "brief": "Find nets with no path to ground node 0. For this simplified DC check only R cards conduct. C cards introduce nodes without connecting them.",
+    "files": [
+      {
+        "name": "network.sp",
+        "text": "R1 a 0 10\nC1 a b 2f\nR2 b c 20\nC2 c 0 5f\nR3 d a 10\n"
+      }
+    ],
+    "checks": [
+      "Report one floating island containing b and c.",
+      "Show a and d reachable from 0.",
+      "Return an unresolved-reference error when 0 is absent."
+    ],
+    "probe": "What effect would an ideal voltage source have?",
+    "hint": "Register every node, then traverse resistor edges only."
+  },
+  {
+    "title": "Rank fanout by unique receivers",
+    "area": "Netlist analysis",
+    "brief": "Build a fanout report from load pins. Count each receiving instance once per net and flag fanout above two. Preserve distinct pin counts.",
+    "files": [
+      {
+        "name": "loads.csv",
+        "text": "net,instance,pin\nclk,U1,A\nclk,U1,B\nclk,U2,A\nclk,U3,A\nrst,U2,R\nrst,U3,R\n"
+      }
+    ],
+    "checks": [
+      "Rank clk first with 3 instances and 4 pins.",
+      "Leave rst unflagged at 2 instances.",
+      "Report a repeated identical connection without increasing counts."
+    ],
+    "probe": "When is total capacitance more useful than fanout?",
+    "hint": "Track one set of instances and one of instance-pin tuples."
+  },
+  {
+    "title": "Check voltage-domain crossings",
+    "area": "Netlist analysis",
+    "brief": "Write an interface audit. Different source and destination voltages require a shifter whose ordered rating matches both domains. A dash means none.",
+    "files": [
+      {
+        "name": "paths.csv",
+        "text": "path,from_mV,to_mV,shifter\np,800,1200,800>1200\nq,1200,800,-\nr,800,800,-\ns,800,1200,1200>800\n"
+      }
+    ],
+    "checks": [
+      "Pass p and r.",
+      "Report q missing and s reversed.",
+      "Reject a malformed rating without silently accepting the path."
+    ],
+    "probe": "What else would a power-off state require?",
+    "hint": "Compare ordered voltage pairs after parsing integers."
+  },
+  {
+    "title": "Find polarity errors through buffers",
+    "area": "Netlist analysis",
+    "brief": "Trace a single chain from IN. BUF preserves polarity and INV flips it. Return polarity at each node and identify violated endpoint requirements.",
+    "files": [
+      {
+        "name": "chain.txt",
+        "text": "INV IN a\nBUF a b\nINV b c\nINV c OUT\nrequire c same\nrequire OUT same\n"
+      }
+    ],
+    "checks": [
+      "Report a and b inverted and c unchanged.",
+      "Flag only OUT after three inversions.",
+      "Stop if a node has two incoming drivers."
+    ],
+    "probe": "How would logic reconvergence affect the calculation?",
+    "hint": "Propagate one parity bit and keep a path witness."
+  },
+  {
+    "title": "Resolve positional subcircuit calls",
+    "area": "Netlist analysis",
+    "brief": "Write an elaborator for one .subckt declaration and X calls. The final call token is the cell name. Emit formal-to-actual bindings or a pin-count diagnostic.",
+    "files": [
+      {
+        "name": "calls.sp",
+        "text": ".subckt BUF A Y VDD VSS\n.ends BUF\nX1 n1 n2 vp vn BUF\nX2 n3 n4 vp BUF\n"
+      }
+    ],
+    "checks": [
+      "Bind X1 as A=n1, Y=n2, VDD=vp, VSS=vn.",
+      "Report X2 with 3 actuals against 4 formals.",
+      "Reject a call to an undefined cell."
+    ],
+    "probe": "How would named parameters be distinguished from pins?",
+    "hint": "Resolve the referenced signature before zipping tokens."
+  },
+  {
+    "title": "Simplify a ladder without losing probes",
+    "area": "Netlist analysis",
+    "brief": "Reduce consecutive resistors only across unprotected degree-two nodes. Preserve named probes and report the source cards behind each merged resistor.",
+    "files": [
+      {
+        "name": "ladder.txt",
+        "text": "probe tap\nR1 IN a 10\nR2 a tap 15\nR3 tap b 20\nR4 b OUT 30\n"
+      }
+    ],
+    "checks": [
+      "Emit IN–tap at 25 Ω from R1 and R2.",
+      "Emit tap–OUT at 50 Ω from R3 and R4.",
+      "Reject a probe naming a nonexistent node."
+    ],
+    "probe": "Why can collapsing a probe break verification?",
+    "hint": "Mark protected nodes before tracing each series chain."
+  },
+  {
+    "title": "Build a Pareto summary",
+    "area": "Reporting",
+    "brief": "Generate a ranked rule table with counts and cumulative percentages. Select the shortest prefix covering at least 80% of all hits.",
+    "files": [
+      {
+        "name": "rules.csv",
+        "text": "rule,hits\nENC,15\nW,52\nANT,5\nS,28\n"
+      }
+    ],
+    "checks": [
+      "Rank W, S, ENC, ANT with cumulative shares 52%, 80%, 95%, 100%.",
+      "Highlight W and S only.",
+      "Show an empty selection for a zero total without dividing."
+    ],
+    "probe": "How could severity change the ranking?",
+    "hint": "Sort descending and compare cumulative counts before rounding."
+  },
+  {
+    "title": "Publish a release verdict",
+    "area": "Reporting",
+    "brief": "Produce a one-page text summary. A failed mandatory check blocks release. An incomplete mandatory check also blocks it. Other failures are advisory.",
+    "files": [
+      {
+        "name": "status.csv",
+        "text": "check,required,state\nDRC,yes,pass\nLVS,yes,incomplete\nERC,no,fail\nPEX,yes,fail\n"
+      }
+    ],
+    "checks": [
+      "Print BLOCKED with LVS incomplete and PEX failed.",
+      "List ERC as advisory and DRC passed.",
+      "Refuse to issue a pass from an empty inventory."
+    ],
+    "probe": "Why report incomplete checks even after a failure?",
+    "hint": "Evaluate each row before reducing to one verdict."
+  },
+  {
+    "title": "Calculate exposure-normalized trends",
+    "area": "Reporting",
+    "brief": "Build a weekly report of active markers per square millimeter. Subtract approved waivers first and compare the latest rate with the previous rate.",
+    "files": [
+      {
+        "name": "weekly.csv",
+        "text": "week,hits,waived,mm2\nW1,120,20,10\nW2,150,30,15\n"
+      }
+    ],
+    "checks": [
+      "Report rates of 10 and 8 active markers per mm².",
+      "Show a 20% rate decrease despite 20 more active markers.",
+      "Flag a zero area or waivers exceeding hits."
+    ],
+    "probe": "What other exposure measure could improve comparability?",
+    "hint": "Compute each week’s rate before taking relative changes."
+  },
+  {
+    "title": "Create an aging queue",
+    "area": "Reporting",
+    "brief": "Build a triage queue as of 2026-05-10. Show open issues aged at least 7 calendar days, oldest first. Age is elapsed days since opening.",
+    "files": [
+      {
+        "name": "issues.csv",
+        "text": "id,opened,state\na,2026-05-03,open\nb,2026-04-30,closed\nc,2026-05-01,open\nd,2026-05-04,open\n"
+      }
+    ],
+    "checks": [
+      "List c at 9 days then a at 7 days.",
+      "Exclude closed b and younger d.",
+      "Quarantine future opening dates."
+    ],
+    "probe": "Should reopened items retain their original age?",
+    "hint": "Filter by state and compute date differences without time zones."
+  },
+  {
+    "title": "Report first-pass yield",
+    "area": "Reporting",
+    "brief": "Create a test summary from attempts in arbitrary order. Compare the first and last result for each unique design. Count a design once per metric.",
+    "files": [
+      {
+        "name": "yield_attempts.csv",
+        "text": "design,attempt,result\nA,2,P\nA,1,F\nB,1,P\nC,1,F\nC,2,F\n"
+      }
+    ],
+    "checks": [
+      "Show first-pass yield 1/3 and final yield 2/3.",
+      "Identify A as recovered and C as still failing.",
+      "Reject duplicate attempt indices for one design."
+    ],
+    "probe": "How could retries distort a release headline?",
+    "hint": "Group by design and sort numeric attempt IDs."
+  },
+  {
+    "title": "Reconcile issue backlog movement",
+    "area": "Reporting",
+    "brief": "Build a beginning-to-end backlog reconciliation. Start with the open IDs, then replay ordered open, close and reopen events. Report counts and final IDs.",
+    "files": [
+      {
+        "name": "ledger.log",
+        "text": "initial a b c\nclose b\nopen d\nclose a\nreopen b\n"
+      }
+    ],
+    "checks": [
+      "Show 3 initial, 1 new, 2 closed and 1 reopened.",
+      "End with b,c,d and net change zero.",
+      "Reject closing an issue that is already closed."
+    ],
+    "probe": "Why track gross movement alongside net change?",
+    "hint": "Keep an issue state map and verify the count equation."
+  },
+  {
+    "title": "Summarize turnaround percentiles",
+    "area": "Reporting",
+    "brief": "Write a service report using nearest-rank percentiles on completed jobs. Show the median, p90 and pending count. A dash means pending.",
+    "files": [
+      {
+        "name": "latency.csv",
+        "text": "job,minutes\na,4\nb,8\nc,3\nd,30\ne,7\nf,-\n"
+      }
+    ],
+    "checks": [
+      "Show median 7 minutes and p90 30 minutes.",
+      "Report five completed and one pending.",
+      "Return unavailable percentiles if all jobs are pending."
+    ],
+    "probe": "How could unfinished jobs skew the published figure?",
+    "hint": "Sort completed durations and use one-based rank ceil(p × n)."
+  },
+  {
+    "title": "Allocate compute costs",
+    "area": "Reporting",
+    "brief": "Produce a chargeback statement in dollars. CPU time costs 2 dollars per hour and license time costs 5 dollars per hour. Assign missing project codes to Unallocated.",
+    "files": [
+      {
+        "name": "usage.csv",
+        "text": "project,cpu_h,license_h\nA,4,1\nB,2,2\nA,1,0\n,3,1\n"
+      }
+    ],
+    "checks": [
+      "Show A at $15, B at $14 and Unallocated at $11.",
+      "Reconcile the grand total to $40.",
+      "Reject negative hours and name the offending row."
+    ],
+    "probe": "How would shared licenses affect the allocation?",
+    "hint": "Compute line costs before rolling them up by project."
+  },
+  {
+    "title": "Produce a sanitized review extract",
+    "area": "Reporting",
+    "brief": "Build a CSV exporter for external review. Keep rule and count, replace cell names with C01, C02 and so on in first-seen order, and omit owner and path.",
+    "files": [
+      {
+        "name": "private.csv",
+        "text": "cell,rule,count,owner,path\nadc,W,4,teamA,/work/a\npll,S,2,teamB,/work/b\nadc,E,1,teamA,/work/a\n"
+      }
+    ],
+    "checks": [
+      "Output C01,W,4 then C02,S,2 then C01,E,1.",
+      "Verify all three rows sum to 7 and no source names or paths remain.",
+      "Reject a blank cell instead of pooling unknown identities."
+    ],
+    "probe": "What sensitive information could the remaining counts reveal?",
+    "hint": "Use an explicit export field list and a private identity map."
+  },
+  {
+    "title": "Write an evidence index",
+    "area": "Reporting",
+    "brief": "Generate a Markdown index of failing checks and their available evidence files from a run inventory. Show absent references separately and exclude passing checks.",
+    "files": [
+      {
+        "name": "index.txt",
+        "text": "file drc.log\nfile run.txt\nfail W drc.log\nfail E via.log\npass S run.txt\nfail V drc.log\n"
+      }
+    ],
+    "checks": [
+      "Link both W and V to drc.log and omit S.",
+      "List E with missing via.log and no broken link.",
+      "Reject a file reference outside the run directory."
+    ],
+    "probe": "What would make evidence durable across reruns?",
+    "hint": "Join check references to the file set before rendering links."
+  }
+]

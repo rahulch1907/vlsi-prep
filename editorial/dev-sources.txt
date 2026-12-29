@@ -1,0 +1,25 @@
+Device physics and characterization — research register
+
+Cases 1–10, 21–30 and 41–50. MIT OpenCourseWare 6.012 on MOS capacitors, large-signal MOSFETs, subthreshold operation and the Miller approximation.
+https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/resources/mit6_012f09_lec09/
+https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/resources/mit6_012f09_lec11/
+https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/resources/mit6_012f09_lec12/
+https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-spring-2009/e6afee3d5cc0080ed7bf6f7fd9c2c223_MIT6_012S09_lec22.pdf
+
+Cases 11–20, 25, 61–62, 75 and 78. UC Berkeley BSIM compact models and BSIM4 technical documentation on DIBL and short-channel electrostatics.
+https://www.bsim.berkeley.edu/models/
+https://www.bsim.berkeley.edu/models/bsim4/
+https://www.simetrix.co.uk/supplementary/Docs/BSIM4/BSIM4_Manual.pdf
+
+Cases 31–40, 51–60 and 65. MIT OpenCourseWare diode transport, Analog Devices noise tutorials and Pelgrom et al. on paired mismatch.
+https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-spring-2009/5075c569d72924227b6a36d40ca37898_MIT6_012S09_lec15.pdf
+https://www.analog.com/media/en/training-seminars/tutorials/mt-047.pdf
+https://www.analog.com/media/en/training-seminars/tutorials/MT-048.pdf
+https://hasler.ece.gatech.edu/Courses/ECE4430/Proj4/Matching_Pelgrom.pdf
+
+Cases 61–80 and passive simulation. SkyWater device-specific operating limits and model sections. ngspice manual for units, circuit and nominal temperature, AC analysis, subcircuits, passive models, noise and convergence.
+https://skywater-pdk.readthedocs.io/en/main/rules/device-details.html
+https://ngspice.sourceforge.io/docs/ngspice-45-manual.pdf
+https://ngspice.sourceforge.io/docs/ngspice-manual.pdf
+
+The cases are original exercises. Numerical limits, coefficients and error tolerances are illustrative. Consult the relevant PDK and simulator documentation to qualify actual designs. References support the technical principles. No actual SPICE runs or proprietary measurements are represented.

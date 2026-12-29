@@ -1,0 +1,50 @@
+Recognize an LVS header|LVS followed by one space and an uppercase alphanumeric cell name|LVS [A-Z][A-Z0-9]*|LVS INV,LVS A,LVS BUF1|lvs INV,LVS 1A,LVS INV!
+Reject a partial verdict|exactly PASS or FAIL|(?:PASS|FAIL)|PASS,FAIL|FAILED,NOT PASS,pass
+Run directory identifier|run_ then exactly six digits|run_\d{6}|run_120034,run_000000,run_333333|run_12,run_0000001,run_X23456
+Physical layer name|M or VIA followed by a positive layer number without leading zeros|(?:M|VIA)[1-9]\d*|M1,VIA25,M100|M0,VIA01,m1
+Layer and purpose|M plus digits, a slash, then pin or drawing|M\d+/(?:pin|drawing)|M12/pin,M0/drawing,M7/drawing|M/drawing,M1/net,M1/DRAWING
+Hierarchical instance|at least two slash-separated X instances with uppercase alphanumeric suffixes|X[A-Z0-9]+(?:/X[A-Z0-9]+)+|XA/XB,X2/X3/X5,X0/X1|XA,/XA/XB,XA/B
+Decimal database coordinate|signed or unsigned integers with optional leading plus or minus|[+-]?\d+|0,+8,-201|1.0,--1,+
+Pin vector|uppercase letters followed by a bracketed nonnegative index|[A-Z]+\[\d+\]|A[1],DIN[15],OUT[0]|A[-1],A1,A[]
+Bus slice|an uppercase name followed by two bracketed decimal indices separated by a colon|[A-Z]+\[\d+:\d+\]|DATA[7:0],A[0:3],Q[1:1]|A[0],Q[:3],A(2:0)
+Grid resolution|nonnegative decimal syntax with digits on both sides of the dot followed by um or nm, zero allowed|\d+\.\d+(?:um|nm)|0.01um,0.10nm,2.5um|.5um,2um,2.3mm
+SPICE exponent|optional minus, integer or decimal mantissa, E or e, optional sign and integer exponent|-?\d+(?:\.\d+)?[Ee][+-]?\d+|1e-9,-3.2E+7,5e0|.2e0,1e,4n
+MOS width token|uppercase W= and a nonnegative integer or decimal syntax with lowercase n or u suffix, zero allowed|W=\d+(?:\.\d+)?[nu]|W=1u,W=0.28u,W=65n|w=1u,W=1,W=1mu
+Subcircuit directive|literal .SUBCKT, one or more spaces and an identifier starting with a letter|\.SUBCKT +[a-zA-Z]\w*|.SUBCKT inv,.SUBCKT  A_1,.SUBCKT X|xSUBCKT inv,.SUBCKT 12,.ends inv
+Device label|M, R or C plus a decimal integer, optionally suffixed by underscore and digits|[MRC]\d+(?:_\d+)?|M1,C13_2,R0|D5,M_2,M11_a
+Audit out-of-date paths|paths beginning with /pdk/ and ending in a plain .lib file, directory and file components use letters, digits and underscores|/pdk/(?:\w+/)*\w+\.lib|/pdk/a.lib,/pdk/TT/m.lib,/pdk/v1/ss/m1.lib|/pdk/.lib,/models/a.lib,/pdk/xlib
+Layout file extension|a word-character basename and extension gds, gdsii or oas with optional .gz|\w+\.(?:gds|gdsii|oas)(?:\.gz)?|a.gds,INV.oas.gz,C2.gdsii|a.zip,a.gds.bak,.gds
+Log severity|square brackets around INFO, WARN or ERROR followed by a space and a nonempty message|\[(?:INFO|WARN|ERROR)\] .+|[INFO] ok,[WARN] x,[ERROR] aborted|INFO ok,[WARN],[FATAL] x
+Tool log clock|24-hour hh:mm:ss with leading zeros|(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d|00:00:00,23:59:59,09:05:01|24:00:00,7:05:00,12:60:01
+License wait record|WAIT followed by a space then digits and ms or s|WAIT \d+(?:ms|s)|WAIT 8s,WAIT 300ms,WAIT 0s|WAIT s,WAIT 1m,wait 10s
+Corner tag|tt, ff, ss, sf or fs followed by underscore and optional minus sign, digits and C|(?:tt|ff|ss|sf|fs)_-?\d+C|tt_25C,ff_-40C,sf_0C|tt_25,FF_25C,tt_+5C
+PDK release|v plus two or three dot-separated integer components|v\d+\.\d+(?:\.\d+)?|v1.2,v10.0.3,v1.02|v1,v1x2,v1.2.3.4
+DRC rule key|uppercase metal layer, dot, uppercase rule keyword and optional underscore plus digits|M\d+\.[A-Z]+(?:_\d+)?|M1.WIDTH,M2.SPACE_3,M10.ENC|M.SPACE,M1xENC,M2.ENC_A
+Marker location|two signed decimal integers separated by a colon and wrapped in parentheses, plus sign excluded|\(-?\d+:-?\d+\)|(0:0),(-7:2),(8:-9)|0:0,(1:),(+1:3)
+Waiver identifier|WVR- followed by four digits, hyphen and two uppercase letters|WVR-\d{4}-[A-Z]{2}|WVR-2027-AA,WVR-0001-ZZ,WVR-1234-AB|WVR-2-AA,WVR-2222-A,WVR-1234-ab
+Hexadecimal mask|0x followed by exactly two, four or eight hex digits|0x(?:[a-fA-F0-9]{2}|[a-fA-F0-9]{4}|[a-fA-F0-9]{8})|0x00,0xABcd,0xFEEDfeed|0x7,0xgg,0xF125AB
+Batch job ID|job number plus optional single array index and .eda suffix|\d+(?:\[\d+\])?\.eda|23.eda,1[0].eda,001[32].eda|[5].eda,12[3],12eda
+Runtime budget|one or more digits followed by h and exactly two minute digits 00 through 59 then m|\d+h[0-5]\dm|0h00m,12h59m,122h03m|1h60m,5h3m,1h33
+Comment line|optional whitespace followed by a literal asterisk and any trailing text|\s*\*.*|* test,  * note,*|x * y,# hi,+ text
+Netlist continuation|a literal plus in column one followed by whitespace and at least one word character|\+\s+\w+|+ VDD,+  NET1,+ VSS| + VSS,+VSS,- VSS
+Unsigned unit prefix|digits optionally followed by a lowercase f, p, n, u or m|\d+[fpnum]?|0,47p,12u|-2,1K,1.1f
+Library section line|.lib, spaces and tt, ff or ss in either upper or lower case as a whole|\.lib +(?:tt|ff|ss|TT|FF|SS)|.lib tt,.lib  FF,.lib SS|.lib Ss,lib tt,.lib sf
+Report separator|at least five equal signs and nothing else|={5,}|=====,======,==========|====,---==,===x
+Exact sample count|samples= then zero or a positive integer with no leading zeros|samples=(?:0|[1-9]\d*)|samples=0,samples=3,samples=125|samples=,samples=01,samples=-1
+Engineering current|a signed integer magnitude with optional minus and one of uA, mA or A|-?\d+[um]?A|-3mA,100uA,2A|3a,5nA,+1A
+Paired node equality|two identical word-character names separated by a single equals sign|(\w+)=\1|A=A,VDD1=VDD1,X_1=X_1|A=B,GND=gnd,A=A1
+Duplicated field|the same word repeated with one or more spaces|(\w+) +\1|IN IN,Q  Q,BUF2 BUF2|A B,Q q,IN INV
+Flat pin label|one ASCII letter followed by word characters, with an optional final exclamation mark|[a-zA-Z]\w*!?|VDD!,S1,net_1|0net,A!!,net/1
+Empty comment body|a hash surrounded by optional whitespace only|\s*#\s*|#,  #,#  |#x,x#,##
+Run summary|PASS and FAIL counters separated by a single space in that order|PASS=\d+ FAIL=\d+|PASS=2 FAIL=1,PASS=0 FAIL=0,PASS=200 FAIL=10|FAIL=1 PASS=1,PASS=0,PASS=1  FAIL=0
+Result database|an alphanumeric basename, literal .rdb and optional numeric shard suffix|[A-Za-z0-9]+\.rdb(?:\.\d+)?|INV.rdb,run1.rdb.0,a.rdb.45|a.rdb.gz,a_r.rdb,bxrdb
+Supply variant|VDD or VSS with optional underscore and an uppercase alphabetic domain|V(?:DD|SS)(?:_[A-Z]+)?|VDD,VSS_IO,VDD_CORE|VDDA,VDD_1,VSS_
+Input direction|input, output or inout followed by one space and an identifier beginning with a letter|(?:input|output|inout) [A-Za-z]\w*|input A,output Q1,inout PAD|in B,input 1Q,INPUT A
+Control file include|INCLUDE followed by one space and a quoted basename ending in .inc|INCLUDE "\w+\.inc"|INCLUDE "a.inc",INCLUDE "x2.inc",INCLUDE "x_y.inc"|INCLUDE a.inc,INCLUDE "a.lib",include "x.inc"
+Instance multiplier|M= with a nonzero integer of at most three digits and no leading zero|M=[1-9]\d{0,2}|M=1,M=45,M=999|M=0,M=001,M=1000
+Process switch|a double hyphen, lowercase word, equals sign, then on or off|--[a-z]+=(?:on|off)|--erc=on,--lvs=off,--x=on|--erc=1,-lvs=on,--X=off
+Audit initials|two or three uppercase letters followed by a colon, space and a decimal ticket|[A-Z]{2,3}: \d+|AB: 1,XYZ: 004,RR: 12|R: 3,ABCD: 1,RR:7
+Hierarchy depth|exactly three nonempty word components separated by dots|\w+\.\w+\.\w+|top.u1.inv,X.Y.Z,a_b.x1.c|a.b,a..b,a.b.c.d
+Strict verdict suffix|one word, colon and one space followed by CLEAN or DIRTY|\w+: (?:CLEAN|DIRTY)|INV: CLEAN,A1: DIRTY,run: CLEAN|: CLEAN,INV:CLEAN,inv: clean
+Voltage tuple|digit, lowercase p, one or two digits then V for an encoded magnitude|\dp\d{1,2}V|1p2V,0p80V,3p30V|12p0V,1.2V,0p800V
+Bounded percentage|0 to 100 with a percent sign, no leading zeros|(?:100|[1-9]?\d)%|0%,85%,100%|101%,05%,-1%

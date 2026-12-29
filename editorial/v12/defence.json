@@ -1,0 +1,871 @@
+[
+  {
+    "title": "Your PDK internship",
+    "tags": [
+      "pdk",
+      "intern",
+      "internship",
+      "overview",
+      "experience",
+      "background",
+      "design kit",
+      "foundry"
+    ],
+    "brief": "Give a one-minute introduction that connects your work to a designer’s problem. Keep names and process details private.",
+    "turns": [
+      {
+        "label": "Your introduction",
+        "q": "What did the PDK team need help with when you joined?",
+        "cues": [
+          "Name the user of the work.",
+          "Describe one obstacle they faced.",
+          "State the task you were given."
+        ],
+        "probe": "If I were a designer, where in my day would I notice that obstacle?",
+        "trap": "A list of tools leaves the problem unclear."
+      },
+      {
+        "label": "Your week",
+        "q": "Pick a typical week. What arrived on your desk, and what did you hand back?",
+        "cues": [
+          "Identify a safe example input.",
+          "Describe a step you performed.",
+          "Name the person or role that reviewed it."
+        ],
+        "probe": "Which part could you finish without waiting for someone else?",
+        "trap": "A team routine can obscure your own work."
+      },
+      {
+        "label": "One choice",
+        "q": "Where did you have a choice in how you approached the task?",
+        "cues": [
+          "Give two realistic options.",
+          "Name the constraint that mattered.",
+          "Explain why you chose one, or who decided."
+        ],
+        "probe": "If you had twice as much time, would you make the same choice?",
+        "trap": "An instruction from your mentor needs to be credited as such."
+      },
+      {
+        "label": "Evidence",
+        "q": "How could your mentor tell that the work was ready for review?",
+        "cues": [
+          "Describe an acceptance check.",
+          "Give an expected observation.",
+          "State what the check left open."
+        ],
+        "probe": "What would have sent it back to you for another pass?",
+        "trap": "Sending a file says little about its quality."
+      },
+      {
+        "label": "Impact",
+        "q": "What changed because you were there, and what remains unfinished?",
+        "cues": [
+          "Identify an observed change or report its status.",
+          "Credit the people who put it to use.",
+          "Name one remaining limitation."
+        ],
+        "probe": "What would you say if I asked for a result you cannot share?",
+        "trap": "An estimate presented as a measured result weakens the whole story."
+      }
+    ]
+  },
+  {
+    "title": "Defend your ownership",
+    "tags": [
+      "ownership",
+      "owned",
+      "led",
+      "built",
+      "developed",
+      "implemented",
+      "responsible",
+      "designed",
+      "delivered",
+      "contribution"
+    ],
+    "brief": "Choose one verb on your résumé. Draw a clear line between your decisions, inherited work and the team’s sign-off.",
+    "turns": [
+      {
+        "label": "The claim",
+        "q": "Read the strongest verb in your project description. What exactly did you do to earn it?",
+        "cues": [
+          "Quote one safe phrase.",
+          "Point to a specific deliverable.",
+          "Identify its state when you joined."
+        ],
+        "probe": "Which word would your mentor soften, if any?",
+        "trap": "“Led” invites questions about who assigned work and made decisions."
+      },
+      {
+        "label": "Starting point",
+        "q": "What could the team already do before you started?",
+        "cues": [
+          "Describe an existing capability.",
+          "Identify a gap you were asked to close.",
+          "Credit an earlier contributor by role."
+        ],
+        "probe": "If I removed just your change, what would still work?",
+        "trap": "Omitting inherited code makes your scope hard to judge."
+      },
+      {
+        "label": "Judgment",
+        "q": "Which decision could you make independently?",
+        "cues": [
+          "Name the decision boundary.",
+          "Compare one alternative.",
+          "Explain a cost you accepted."
+        ],
+        "probe": "Who could overrule you, and on what grounds?",
+        "trap": "Treating approval authority as personal ownership can overstate your role."
+      },
+      {
+        "label": "Review trail",
+        "q": "How could a reviewer distinguish your work from everyone else’s?",
+        "cues": [
+          "Describe a change or test you authored.",
+          "Explain feedback you received or sought.",
+          "Name a way to verify the change safely."
+        ],
+        "probe": "Could you reconstruct the change with a small public example?",
+        "trap": "Internal IDs, screenshots and paths do not belong in an interview."
+      },
+      {
+        "label": "Handoff",
+        "q": "Where did your responsibility end?",
+        "cues": [
+          "State the last step you completed.",
+          "Identify the next owner by function.",
+          "Distinguish handoff, acceptance and deployment."
+        ],
+        "probe": "How would you rewrite the bullet if the work stopped at review?",
+        "trap": "Submitting a patch cannot establish that a team adopted it."
+      }
+    ]
+  },
+  {
+    "title": "LVS automation",
+    "tags": [
+      "lvs",
+      "automation",
+      "netlist",
+      "layout versus schematic",
+      "parser",
+      "automated",
+      "triage",
+      "report parsing"
+    ],
+    "brief": "Walk through one automation boundary, from an input report to an actionable result. Label any proposed design as hypothetical.",
+    "turns": [
+      {
+        "label": "Scope",
+        "q": "Which part of an LVS workflow would you automate first, and why?",
+        "cues": [
+          "Name one repeated manual operation.",
+          "Identify the input and intended user.",
+          "Separate your contribution from the comparison engine."
+        ],
+        "probe": "Which judgment would you leave with a verification engineer?",
+        "trap": "Claiming to automate all of LVS hides the actual task."
+      },
+      {
+        "label": "Input contract",
+        "q": "Suppose the summary is missing and the report ends mid-line. How should the script respond?",
+        "cues": [
+          "Identify expected completion evidence.",
+          "Keep incomplete runs distinct from clean results.",
+          "Preserve the original failure context."
+        ],
+        "probe": "What if a previous run left a clean summary in the same folder?",
+        "trap": "Silence from a parser is weak evidence of a clean comparison."
+      },
+      {
+        "label": "Failure grouping",
+        "q": "Two blocks both report a mismatch on a net called OUT. How would you group them?",
+        "cues": [
+          "Specify a key that preserves hierarchy.",
+          "Explain when repeated messages should be combined.",
+          "Keep a route back to raw evidence."
+        ],
+        "probe": "What does your key do when a path separator appears in an escaped name?",
+        "trap": "A net name alone can merge unrelated findings."
+      },
+      {
+        "label": "Testing",
+        "q": "How would you show that a parser update preserves the findings that matter?",
+        "cues": [
+          "Give a small known mismatch.",
+          "Add one clean and one incomplete input.",
+          "Compare the exact findings with reviewed expectations."
+        ],
+        "probe": "If the totals match but the flagged nets change, how would you catch it?",
+        "trap": "A total count can hide both dropped and added records."
+      },
+      {
+        "label": "Result",
+        "q": "What could you honestly say about the value of that automation today?",
+        "cues": [
+          "Identify work you actually completed.",
+          "Give a measured outcome or the current test status.",
+          "State the next check before broader use."
+        ],
+        "probe": "Could you demonstrate the same logic without sharing an internal log?",
+        "trap": "Prototype timings alone cannot establish production savings."
+      }
+    ]
+  },
+  {
+    "title": "Verification debug",
+    "tags": [
+      "debug",
+      "debugging",
+      "physical verification",
+      "drc",
+      "erc",
+      "pex",
+      "rule deck",
+      "discrepancy",
+      "root cause",
+      "mismatch"
+    ],
+    "brief": "Reconstruct a verification issue as a chain of observations, decisions and checks. Use a synthetic example if the real case is sensitive.",
+    "turns": [
+      {
+        "label": "First symptom",
+        "q": "Before you had an explanation, what was the first sign of a problem?",
+        "cues": [
+          "Name the check and visible symptom.",
+          "State what you expected.",
+          "Specify the scope of the failure."
+        ],
+        "probe": "What observation first suggested that the issue was reproducible?",
+        "trap": "Opening with the final explanation hides your reasoning."
+      },
+      {
+        "label": "Triage",
+        "q": "What two plausible explanations did you consider first?",
+        "cues": [
+          "Offer two distinct causes.",
+          "Predict an observation for each.",
+          "Explain which one you tested first."
+        ],
+        "probe": "What result would make you abandon your favorite explanation?",
+        "trap": "A long list of guesses gives me no test strategy."
+      },
+      {
+        "label": "Isolation",
+        "q": "How did you narrow the failing case while preserving the symptom?",
+        "cues": [
+          "Identify what you held constant.",
+          "Name one factor you changed.",
+          "Describe how you recognized the same failure."
+        ],
+        "probe": "What if extracting the block makes the failure disappear?",
+        "trap": "A smaller case that loses the symptom cannot confirm the cause."
+      },
+      {
+        "label": "Fix or escalation",
+        "q": "Where would you make the correction, and who has authority to approve it?",
+        "cues": [
+          "Point to the affected input or flow step.",
+          "Explain why that location fits the evidence.",
+          "Identify the review or escalation owner."
+        ],
+        "probe": "If someone asks you to suppress the marker today, what do you need first?",
+        "trap": "A disappearing marker alone does not demonstrate a valid fix."
+      },
+      {
+        "label": "Closure",
+        "q": "What evidence would let you close the issue?",
+        "cues": [
+          "Show the failure before the change.",
+          "Describe a targeted rerun and an unaffected control.",
+          "Record any residual uncertainty."
+        ],
+        "probe": "How would you catch the same failure in a later release?",
+        "trap": "One clean rerun leaves regressions elsewhere unexamined."
+      }
+    ]
+  },
+  {
+    "title": "Regression coverage",
+    "tags": [
+      "regression",
+      "coverage",
+      "nightly",
+      "qualification",
+      "test suite",
+      "test matrix",
+      "release",
+      "ci"
+    ],
+    "brief": "Defend the choice of tests and tell a release reviewer exactly what the results cover.",
+    "turns": [
+      {
+        "label": "Scope of coverage",
+        "q": "When you say “coverage,” what do you count, and what is the denominator?",
+        "cues": [
+          "Define the unit of coverage.",
+          "State the eligible population.",
+          "Identify an exclusion and its rationale."
+        ],
+        "probe": "Could all executed tests pass while a required configuration was never run?",
+        "trap": "A pass percentage can conceal missing runs."
+      },
+      {
+        "label": "Test selection",
+        "q": "A full run will miss the review deadline. Which tests do you keep?",
+        "cues": [
+          "Identify the changed area.",
+          "Select a relevant failure case and a known good control.",
+          "State which risk you defer."
+        ],
+        "probe": "If I give you one extra run, what will it tell you?",
+        "trap": "Choosing only fast cases can skip the highest-risk change."
+      },
+      {
+        "label": "Baseline",
+        "q": "How would you decide whether a difference from yesterday is a regression?",
+        "cues": [
+          "Identify an approved baseline.",
+          "Check which inputs and settings changed.",
+          "Explain how expected changes are reviewed."
+        ],
+        "probe": "What if the baseline itself contains a known failure?",
+        "trap": "Blindly accepting a refreshed baseline can erase evidence."
+      },
+      {
+        "label": "Unstable runs",
+        "q": "One case fails once and passes on retry. How does it appear in your summary?",
+        "cues": [
+          "Retain both attempts.",
+          "Check the execution environment and run identity.",
+          "State the condition for escalating the inconsistency."
+        ],
+        "probe": "Would ten passing retries change what you report about the first run?",
+        "trap": "A retry that overwrites the first failure hides uncertainty."
+      },
+      {
+        "label": "Release advice",
+        "q": "What would you tell the release owner if a required test is still blocked?",
+        "cues": [
+          "State the blocked area and possible impact.",
+          "Give a recovery action and owner.",
+          "Separate your recommendation from final approval."
+        ],
+        "probe": "Which single result would change your recommendation?",
+        "trap": "A green total with an unexplained gap can mislead the reviewer."
+      }
+    ]
+  },
+  {
+    "title": "Model and device validation",
+    "tags": [
+      "model",
+      "device",
+      "spice",
+      "simulation",
+      "mosfet",
+      "characterization",
+      "corner",
+      "curve",
+      "validation"
+    ],
+    "brief": "Defend a device comparison with a controlled test and a clear boundary on what the data can support.",
+    "turns": [
+      {
+        "label": "Comparison",
+        "q": "Which device behavior would you compare, and what would serve as a reference?",
+        "cues": [
+          "Name one observable and its units.",
+          "Identify the source of the reference.",
+          "Specify the condition being compared."
+        ],
+        "probe": "What claim is still out of reach if both curves came from simulations?",
+        "trap": "Agreement between simulations alone cannot demonstrate silicon correlation."
+      },
+      {
+        "label": "Test conditions",
+        "q": "What must match before you interpret a difference between two curves?",
+        "cues": [
+          "Specify device geometry and terminal connections.",
+          "Identify the bias range and temperature.",
+          "Check model selection and units."
+        ],
+        "probe": "How would you detect that the wrong model section was loaded?",
+        "trap": "A familiar curve shape can distract from a setup mismatch."
+      },
+      {
+        "label": "Discrepancy",
+        "q": "A mismatch appears only at one end of the sweep. What do you check first?",
+        "cues": [
+          "Locate the affected range.",
+          "Propose a setup check and a model-related hypothesis.",
+          "Predict how one controlled rerun separates them."
+        ],
+        "probe": "What if changing only the sweep step moves the apparent onset?",
+        "trap": "Changing several inputs together makes the result ambiguous."
+      },
+      {
+        "label": "Acceptance",
+        "q": "How would you decide whether the deviation is acceptable?",
+        "cues": [
+          "Identify who defines the criterion.",
+          "Describe the error measure and units.",
+          "Address points near a zero reference."
+        ],
+        "probe": "What if the average error is small but one operating region is far outside tolerance?",
+        "trap": "Quoting a convenient threshold without its source invites doubt."
+      },
+      {
+        "label": "Report",
+        "q": "What would you send the modeling team if the discrepancy persisted?",
+        "cues": [
+          "Describe a minimal reproducible test.",
+          "Summarize the affected and unaffected conditions.",
+          "State the limits of your conclusion."
+        ],
+        "probe": "How would you explain that finding in an interview without exposing model parameters?",
+        "trap": "A single comparison cannot qualify a complete model library."
+      }
+    ]
+  },
+  {
+    "title": "Compare verification tools",
+    "tags": [
+      "calibre",
+      "pegasus",
+      "icv",
+      "tool comparison",
+      "cross-tool",
+      "correlation",
+      "porting",
+      "signoff"
+    ],
+    "brief": "Explain a fair comparison between verification flows without assuming any particular tool is correct.",
+    "turns": [
+      {
+        "label": "Fair comparison",
+        "q": "Before comparing results from two tools, how would you establish a common starting point?",
+        "cues": [
+          "State the intended check and design revision.",
+          "Confirm matching top cells and input scope.",
+          "Record supported deck and tool combinations."
+        ],
+        "probe": "Which setting could silently make one run check less of the design?",
+        "trap": "A common design name alone leaves input equivalence unproven."
+      },
+      {
+        "label": "Normalization",
+        "q": "The tools report different counts. What would you compare next?",
+        "cues": [
+          "Define a common unit of comparison.",
+          "Give an example of a reporting difference.",
+          "Preserve a link to each original result."
+        ],
+        "probe": "How would you handle one marker in one report and three in the other?",
+        "trap": "Forcing totals to match can hide real discrepancies."
+      },
+      {
+        "label": "Investigation",
+        "q": "How would you isolate one difference that survives normalization?",
+        "cues": [
+          "Select one reproducible location or device.",
+          "Reduce the example while preserving its context.",
+          "Predict an outcome under each explanation."
+        ],
+        "probe": "If flattening removes the discrepancy, what context would you restore first?",
+        "trap": "Declaring a tool bug before checking setup is premature."
+      },
+      {
+        "label": "Decision boundary",
+        "q": "Which result would you trust for a release decision, and why?",
+        "cues": [
+          "Refer to the applicable qualified flow.",
+          "Identify the owner of any exception.",
+          "Document the unresolved difference."
+        ],
+        "probe": "How would you respond if two approved flows still disagree?",
+        "trap": "A majority vote among tools does not resolve a technical difference."
+      },
+      {
+        "label": "Evidence of contribution",
+        "q": "What piece of a comparison could you personally defend in a review?",
+        "cues": [
+          "Name an analysis or test you performed, if any.",
+          "Credit the people responsible for qualification.",
+          "Describe a safe artifact you could recreate."
+        ],
+        "probe": "If you only used one tool, how would you explain your proposed comparison?",
+        "trap": "A proposed methodology can sound like hands-on use if the distinction is missing."
+      }
+    ]
+  },
+  {
+    "title": "Automation architecture",
+    "tags": [
+      "architecture",
+      "script",
+      "python",
+      "tcl",
+      "perl",
+      "shell",
+      "skill",
+      "linux",
+      "software",
+      "pipeline",
+      "framework",
+      "code"
+    ],
+    "brief": "Defend a small engineering utility from input validation to maintenance. Say which parts you implemented and which are proposals.",
+    "turns": [
+      {
+        "label": "Interfaces",
+        "q": "How does one record travel through your utility?",
+        "cues": [
+          "Name the input fields.",
+          "Define the transformation and output.",
+          "Explain where invalid data is caught."
+        ],
+        "probe": "Could another engineer replace the reader without changing the reporting code?",
+        "trap": "A list of modules gives little insight into their contracts."
+      },
+      {
+        "label": "Implementation choice",
+        "q": "Why use this language and data structure for the job?",
+        "cues": [
+          "Identify a runtime or team constraint.",
+          "Compare an alternative representation.",
+          "Explain what gets harder with your choice."
+        ],
+        "probe": "What change in requirements would make you switch approaches?",
+        "trap": "Personal preference alone leaves the engineering trade-off unanswered."
+      },
+      {
+        "label": "Scale",
+        "q": "A report grows from a few megabytes to several gigabytes. What breaks first?",
+        "cues": [
+          "Identify which data remains in memory.",
+          "Relate memory growth to input size or distinct keys.",
+          "Name a measurement to confirm the limit."
+        ],
+        "probe": "If every record has a unique key, how much memory does your grouping strategy need?",
+        "trap": "Reading line by line can still leave an unbounded results table."
+      },
+      {
+        "label": "Recovery",
+        "q": "The process stops halfway through writing its output. How can a caller tell?",
+        "cues": [
+          "Distinguish partial and complete output.",
+          "Define a visible failure signal.",
+          "Explain how a retry handles old results."
+        ],
+        "probe": "What happens if two runs write to the same destination?",
+        "trap": "A readable file may still be incomplete or stale."
+      },
+      {
+        "label": "Handoff",
+        "q": "How could a teammate change the format safely six months later?",
+        "cues": [
+          "Describe one small test fixture.",
+          "Specify an expected output and a failure check.",
+          "Name the compatibility rule you would document."
+        ],
+        "probe": "How would you catch an accidental change to a field consumed downstream?",
+        "trap": "A successful manual run covers only one input and one consumer."
+      }
+    ]
+  },
+  {
+    "title": "Defend your numbers",
+    "tags": [
+      "metrics",
+      "reduced",
+      "improved",
+      "faster",
+      "saved",
+      "percent",
+      "runtime",
+      "time savings",
+      "efficiency",
+      "performance",
+      "speedup"
+    ],
+    "brief": "Take one quantitative résumé claim apart. If no measured result is available, defend a narrower qualitative claim.",
+    "turns": [
+      {
+        "label": "The quantity",
+        "q": "What exactly did your result measure?",
+        "cues": [
+          "Name the unit.",
+          "Define the start and end points.",
+          "Distinguish elapsed time from hands-on effort."
+        ],
+        "probe": "If the tool kept running while you did other work, how did you count that time?",
+        "trap": "A shorter task for the operator may leave machine runtime unchanged."
+      },
+      {
+        "label": "Baseline",
+        "q": "What was the comparison point, and who chose it?",
+        "cues": [
+          "Describe the earlier workflow.",
+          "Check that both methods performed the same work.",
+          "Identify a possible source of bias."
+        ],
+        "probe": "What happens if the original method is run by an experienced engineer?",
+        "trap": "A deliberately weak baseline inflates the improvement."
+      },
+      {
+        "label": "Calculation",
+        "q": "For a hypothetical change from 20 minutes to 15, how would you describe the improvement?",
+        "cues": [
+          "State the five-minute difference.",
+          "Use the original 20 minutes as the denominator.",
+          "Explain why a 25% time reduction differs from a speedup factor."
+        ],
+        "probe": "If I process twice as many reports next week, can I double the savings estimate?",
+        "trap": "Mixing a time reduction with a throughput increase changes the claim."
+      },
+      {
+        "label": "Robustness",
+        "q": "How do you know the result was typical?",
+        "cues": [
+          "Describe the sample size or acknowledge missing records.",
+          "Identify variation across workloads.",
+          "Explain how failures and retries were handled."
+        ],
+        "probe": "If one unusually slow baseline run drives the average, what else would you report?",
+        "trap": "A single favorable run cannot establish a typical saving."
+      },
+      {
+        "label": "Credible wording",
+        "q": "How would you defend this bullet without revealing confidential numbers?",
+        "cues": [
+          "State a permitted outcome or remove the number.",
+          "Describe how it was checked.",
+          "Limit the claim to the tested scope."
+        ],
+        "probe": "If the measurement came from a teammate, whose result would you call it?",
+        "trap": "Rounding a restricted figure may still disclose it."
+      }
+    ]
+  },
+  {
+    "title": "A mistake you corrected",
+    "tags": [
+      "mistake",
+      "failure",
+      "incorrect",
+      "bug",
+      "lesson",
+      "missed",
+      "learned",
+      "feedback",
+      "rework"
+    ],
+    "brief": "Describe a real, shareable mistake in a project, lab or review. Keep the focus on your decisions and what changed afterward.",
+    "turns": [
+      {
+        "label": "The decision",
+        "q": "What did you personally get wrong?",
+        "cues": [
+          "Identify a specific action.",
+          "State the assumption behind it.",
+          "Say what you knew at the time."
+        ],
+        "probe": "What warning sign did you overlook?",
+        "trap": "A disguised strength rarely explains an actual mistake."
+      },
+      {
+        "label": "Discovery",
+        "q": "How did the mistake come to light?",
+        "cues": [
+          "Identify the first observable clue.",
+          "Credit whoever noticed it.",
+          "Describe how you checked the affected scope."
+        ],
+        "probe": "How did you distinguish your mistake from an unrelated failure?",
+        "trap": "Claiming discovery credit for a reviewer’s finding erodes trust."
+      },
+      {
+        "label": "Containment",
+        "q": "What did you do before trying to fix it?",
+        "cues": [
+          "Name an immediate step to limit impact.",
+          "Identify who needed to know.",
+          "Explain what evidence you preserved."
+        ],
+        "probe": "If someone had already used the output, how would you reach them?",
+        "trap": "Quietly replacing the result can leave others relying on stale data."
+      },
+      {
+        "label": "Correction",
+        "q": "How did you establish that your change addressed the cause?",
+        "cues": [
+          "Reproduce the original problem.",
+          "Describe the smallest relevant correction.",
+          "Compare results before and after the fix."
+        ],
+        "probe": "What observation would have disproved your explanation?",
+        "trap": "A passing retry alone leaves the mechanism unexplained."
+      },
+      {
+        "label": "Prevention",
+        "q": "What did you change about the way you work afterward?",
+        "cues": [
+          "Describe a specific habit or guardrail.",
+          "Identify the failure it catches.",
+          "Give evidence of its use or state that it is proposed."
+        ],
+        "probe": "What kind of mistake could still get through that guardrail?",
+        "trap": "A promise to be careful offers no repeatable protection."
+      }
+    ]
+  },
+  {
+    "title": "Working across teams",
+    "tags": [
+      "collaboration",
+      "collaborated",
+      "coordinated",
+      "mentor",
+      "reviewer",
+      "teamwork",
+      "communication",
+      "conflict",
+      "stakeholder",
+      "team"
+    ],
+    "brief": "Pick a decision that needed input from another person. Explain how you made it easier for them to act.",
+    "turns": [
+      {
+        "label": "Shared goal",
+        "q": "What were you trying to achieve together, and what did each person need?",
+        "cues": [
+          "Name the roles involved.",
+          "Identify a concrete dependency.",
+          "Describe the shared success condition."
+        ],
+        "probe": "What would have blocked your teammate if you had done nothing?",
+        "trap": "“We worked together” gives no sense of who needed what."
+      },
+      {
+        "label": "Request for help",
+        "q": "How did you make your question easy to answer?",
+        "cues": [
+          "State the observed behavior and expectation.",
+          "Describe a check you had already tried.",
+          "Ask for one specific decision or missing detail."
+        ],
+        "probe": "If you had two sentences for a busy reviewer, what would you send?",
+        "trap": "A raw log dump shifts the investigation to the reviewer."
+      },
+      {
+        "label": "Different views",
+        "q": "When did someone see the problem differently, and how did you handle it?",
+        "cues": [
+          "Represent their reasoning fairly.",
+          "State the evidence behind your view.",
+          "Name a check that could resolve the difference."
+        ],
+        "probe": "What evidence would have changed your own position?",
+        "trap": "Winning an argument is a poor substitute for resolving the issue."
+      },
+      {
+        "label": "Escalation",
+        "q": "How did you decide when to involve someone more senior?",
+        "cues": [
+          "Identify the risk or time constraint.",
+          "Summarize options already explored.",
+          "Name the decision that required authority."
+        ],
+        "probe": "If your mentor was unavailable, what safe work could continue?",
+        "trap": "Escalating without a clear request can create another delay."
+      },
+      {
+        "label": "Closing the loop",
+        "q": "How did you know the handoff worked for the other person?",
+        "cues": [
+          "Name what you transferred.",
+          "Describe how understanding was checked.",
+          "Credit the person who completed the next step."
+        ],
+        "probe": "If there was no reply, how would you describe the outcome honestly?",
+        "trap": "Sending an update alone cannot demonstrate agreement."
+      }
+    ]
+  },
+  {
+    "title": "When access is limited",
+    "tags": [
+      "limited access",
+      "access",
+      "confidential",
+      "nda",
+      "production",
+      "observed",
+      "prototype",
+      "academic",
+      "synthetic",
+      "no experience"
+    ],
+    "brief": "Practice answering a question about work you could only observe, simulate or propose. Keep protected details out of your answer.",
+    "turns": [
+      {
+        "label": "The boundary",
+        "q": "Have you personally run this flow on a production design?",
+        "cues": [
+          "Answer directly at the level you can support.",
+          "Distinguish running, observing and reading about a flow.",
+          "Name a relevant task you did perform, if any."
+        ],
+        "probe": "Which step could you demonstrate independently today?",
+        "trap": "A vague “we used it” invites an incorrect inference about your access."
+      },
+      {
+        "label": "Transferable work",
+        "q": "What experience would help you approach the task despite that gap?",
+        "cues": [
+          "Give an actual lab, project or practice example.",
+          "Identify one transferable skill.",
+          "Name a difference that limits the comparison."
+        ],
+        "probe": "Which part of the real workflow would still be unfamiliar?",
+        "trap": "A classroom result cannot establish production readiness."
+      },
+      {
+        "label": "Safe demonstration",
+        "q": "How would you demonstrate the reasoning without using internal material?",
+        "cues": [
+          "Build a small fictional example.",
+          "State an expected output.",
+          "Add a deliberate error and predict the result."
+        ],
+        "probe": "How would you make clear that the example was created for this interview?",
+        "trap": "Changing a filename can leave confidential design details intact."
+      },
+      {
+        "label": "First authorized run",
+        "q": "What would you need before taking on a real run with supervision?",
+        "cues": [
+          "Identify the relevant access and review owner.",
+          "Ask for an approved test case and success criteria.",
+          "Describe a low-risk first check."
+        ],
+        "probe": "If someone offered an unapproved shortcut, how would you respond?",
+        "trap": "Assuming permissions can bypass the team’s review process."
+      },
+      {
+        "label": "Résumé wording",
+        "q": "How would you describe your level of experience in one sentence?",
+        "cues": [
+          "Choose a verb that matches your involvement.",
+          "Identify the environment you worked in.",
+          "State a verifiable result or current limit."
+        ],
+        "probe": "If I remove the word “production,” what evidence still supports the claim?",
+        "trap": "A planned activity phrased in the past tense sounds like completed work."
+      }
+    ]
+  }
+]

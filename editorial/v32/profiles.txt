@@ -1,0 +1,96 @@
+Synopsys|eda|IC Validator ICV RS STA PrimeTime|clock skew|ps|70|clock domains
+Cadence|eda|Pegasus PVL Virtuoso Innovus|PCell generation time|ms|160|device variants
+Siemens EDA|eda|Mentor Graphics Calibre SVRF|extraction runtime|s|220|LVS blocks
+TSMC|fab|Taiwan Semiconductor Manufacturing Company|overlay error|nm|8|mask layers
+Intel Foundry|fab|IFS backside|rail droop|mV|36|power grids
+GlobalFoundries|fab|GF photonics|waveguide width error|nm|12|photonic cells
+Samsung Foundry|fab|Samsung Electronics GAA|contact resistance|Ω|65|contact arrays
+NVIDIA|compute|GPU CUDA AI|kernel latency|µs|45|kernel configurations
+UMC|fab|United Microelectronics|metal film variation|nm|16|interconnect stacks
+Tower Semiconductor|fab|TowerJazz|resistor model error|ppm|600|resistor geometries
+SMIC|fab|Semiconductor Manufacturing International|etch bias magnitude|nm|15|antenna monitors
+VIS|fab|Vanguard International|regulator ripple|mV|25|device options
+DB HiTek|fab|Dongbu display|pixel settling time|ns|200|driver channels
+X-FAB|fab|XFAB MEMS|sensor offset magnitude|mV|25|sensor structures
+PSMC|fab|Powerchip|read latency|ns|55|memory macros
+SkyWater Technology|fab|Open PDK SKY130|scribe alignment error|nm|45|reticle fields
+Rapidus|fab|pilot wafer|film thickness error|Å|20|wafer splits
+Tata Electronics|fab|India semiconductor fab OSAT|probe contact resistance|mΩ|120|probe sites
+Silicon Labs|rf|Silicon Laboratories IoT|radio wake time|µs|85|wireless modes
+Silvaco|eda|TCAD SmartSpice|simulation residual|µV|18|mesh sizes
+Keysight|test|Agilent RF|channel delay mismatch|ps|35|calibration paths
+PDF Solutions|eda|yield manufacturing analytics|defect map processing time|s|90|yield reports
+Aldec|eda|Riviera PRO HDL|simulation runtime|s|240|assertion groups
+Real Intent|eda|CDC RDC lint|reset synchronization delay|ns|15|reset domains
+AMD|compute|Advanced Micro Devices Xilinx Radeon|chiplet round trip|ns|95|die links
+Qualcomm|compute|Snapdragon modem|modem response time|µs|75|modem modes
+Apple|compute|Apple Silicon SoC|frame processing time|ms|16|graphics workloads
+Intel|compute|CPU Altera|core clock jitter|ps|30|processor cores
+Broadcom|compute|Avago switching|switch latency|ns|300|switch ports
+MediaTek|compute|Dimensity SoC|camera pipeline delay|µs|140|camera modes
+Marvell|compute|SerDes networking|lane skew|ps|45|SerDes lanes
+Arm|ip|ARM Cortex AMBA|cache access delay|ps|250|cache configurations
+Andes Technology|ip|RISC-V CPU|interrupt latency|cycles|24|instruction classes
+SiFive|ip|RISC-V|vector issue delay|cycles|12|vector lengths
+Imagination Technologies|ip|PowerVR GPU|tile render time|µs|60|shader programs
+Tenstorrent|compute|AI accelerator RISC-V|mesh latency|cycles|32|mesh routes
+Cerebras|compute|AI wafer scale|repair map loading time|ms|150|fabric regions
+Groq|compute|AI inference|token latency|ms|28|inference workloads
+Google|compute|TPU Tensor AI|matrix execution time|µs|62|tensor shapes
+Amazon Web Services|compute|AWS Annapurna Labs Trainium Graviton|collective latency|µs|110|communication groups
+Microsoft|compute|Azure Maia Cobalt|accelerator draw|W|400|accelerator boards
+Meta|compute|Facebook MTIA|memory service time|ns|150|model partitions
+Tesla|compute|Dojo automotive|capture timestamp error|µs|80|sensor streams
+Cisco|compute|Silicon One routers|packet delay|ns|250|traffic classes
+IBM|compute|POWER mainframe|recovery latency|µs|72|recovery modes
+Lattice Semiconductor|ip|FPGA|configuration time|ms|40|bitstreams
+Achronix|ip|FPGA eFPGA|interface latency|cycles|18|bus widths
+Rambus|ip|DDR PHY|read strobe skew|ps|35|training patterns
+Texas Instruments|analog|TI Burr Brown|amplifier offset magnitude|µV|80|amplifier channels
+Analog Devices|analog|ADI Maxim Linear Technology|clock jitter|fs|125|converter modes
+Infineon|power|Cypress International Rectifier|switching loss|µJ|170|gate drive settings
+NXP|embedded|Freescale automotive|bus response time|µs|58|bus configurations
+STMicroelectronics|embedded|STM STMicro MEMS|accelerometer bias magnitude|mg|28|sensor ranges
+Renesas|embedded|Dialog automotive|oscillator startup|µs|220|oscillator settings
+Microchip|embedded|Atmel Microsemi PIC|page write latency|ms|12|page sizes
+onsemi|analog|ON Semiconductor Fairchild|dark current|pA|65|pixel groups
+Rohm|power|SiC|shunt offset magnitude|µV|45|shunt channels
+Monolithic Power Systems|power|MPS|buck converter droop|mV|50|load steps
+Skyworks|rf|Skyworks Solutions|switch leakage|nA|56|radio bands
+Qorvo|rf|RFMD TriQuint|filter frequency error|kHz|150|filter variants
+Nordic Semiconductor|rf|nRF BLE Bluetooth|sleep current|µA|12|sleep configurations
+Cirrus Logic|analog|audio codec|audio path delay|µs|82|audio paths
+Power Integrations|power|flyback|clamp dissipation|mW|360|flyback configurations
+Wolfspeed|power|Cree SiC|hot on-resistance|mΩ|88|power switches
+Vishay|power|optoelectronics|propagation delay|ns|180|optical channels
+Bosch|analog|Robert Bosch Sensortec|pressure error magnitude|Pa|250|pressure points
+Sony Semiconductor Solutions|analog|Sony imaging CIS|row readout time|µs|30|image formats
+Micron|memory|DRAM HBM|refresh occupancy|ns|380|DRAM banks
+SK hynix|memory|SKHynix HBM|stack temperature rise|°C|34|memory stacks
+Kioxia|memory|Toshiba Memory|program latency|µs|750|NAND blocks
+SanDisk|memory|Western Digital flash|write latency|ms|18|storage workloads
+Winbond|memory|NOR flash|first word latency|ns|78|flash commands
+ASML|equipment|EUV lithography|alignment error|nm|8|exposure fields
+Applied Materials|equipment|AMAT deposition|film thickness deviation|Å|22|deposition recipes
+Lam Research|equipment|etch|sidewall recess|nm|16|etch chambers
+KLA|equipment|KLA Tencor inspection|inspection time|s|115|inspection recipes
+Tokyo Electron|equipment|TEL|wafer queue time|s|85|coating tracks
+Entegris|equipment|filtration|filter pressure drop|kPa|30|filter batches
+ASM International|equipment|ASMI ALD|deposition cycle time|ms|180|surface preparations
+Teradyne|test|ATE|handler cycle time|ms|360|test sites
+Advantest|test|ATE|pattern load time|ms|280|pattern sets
+ASE|package|Advanced Semiconductor Engineering OSAT|bond resistance|mΩ|52|substrate variants
+Amkor|package|Amkor Technology OSAT|package bow|µm|65|package outlines
+JCET|package|STATS ChipPAC OSAT|bump placement error|µm|15|bump arrays
+Kaynes Semicon|package|Kaynes Technology India OSAT|die placement error|µm|12|assembly stations
+CG Semi|package|CG Power India OSAT|test voltage error|mV|22|production bins
+MosChip|design|India ASIC|reset release time|ns|32|reset paths
+eInfochips|design|Arrow India verification|verification runtime|s|350|coverage plans
+Tessolve|test|India silicon validation|current reading error|µA|66|bench stations
+Cyient Semiconductors|design|India ASIC|data path delay|ps|640|timing groups
+HCLTech|design|HCL Technologies India|tool initialization time|s|18|build profiles
+Wipro|design|India VLSI|regression duration|min|98|regression shards
+L&T Technology Services|design|LTTS Larsen Toubro India|sensor current|µA|140|power modes
+Tejas Networks|embedded|Saankhya Labs India|FIFO delay|µs|78|link profiles
+Mindgrove Technologies|embedded|India RISC-V MCU|boot time|ms|125|boot images
+Signalchip|rf|India modem|sampling jitter|ps|28|radio channels

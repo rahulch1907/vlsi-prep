@@ -1,0 +1,216 @@
+[
+{
+"title":"The vanishing pin markers",
+"sub":"Layer maps",
+"brief":"The receiver sees the right metal outline but cannot identify twelve pin markers. Trace a read-only import of a test pad array.",
+"files":[
+{"name":"interface.csv","text":"layer,datatype,meaning\n42,0,M2 drawing\n42,8,M2 pin marker"},
+{"name":"stream.counts","text":"TOP = PAD_ARRAY\n42/0   96 polygons\n42/8   12 polygons"},
+{"name":"import.audit","text":"pair   destination   received\n42/0   M2 drawing      96\n42/8   M2 drawing      12\nM2 pin marker total = 0"}
+],
+"question":"Where does the pin identity first disappear?",
+"choices":["The writer drops twelve shapes.","The importer maps both datatypes to drawing.","The reader selects the wrong top cell.","The display hides the pin layer."],
+"correct":1,
+"why":["The input stream contains all twelve markers.","Both input pairs arrive, but the importer assigns all 108 shapes to the same purpose.","No change of top explains the logged reassignment of 42/8.","A visibility setting cannot change the recorded destination."],
+"fix":"Map 42/8 to the documented pin purpose. Read the original stream again into an empty library.",
+"proof":"Count 96 drawing shapes and 12 markers, compare their coordinates with the source and verify that the downstream port reader finds the expected pins.",
+"trap":"Total shape count stays constant even when purpose information disappears.",
+"follow":[["Would you recreate the markers by hand?","No. The original stream preserves their positions and types. Reimport it with the corrected map."],["Which negative control would you add?","Use a pad with metal but no marker. Import must not invent a pin there."],["Would an export and reimport using one map settle this?","A matched pair of wrong maps can hide an interchange defect. Check raw pairs against the independent interface specification."]]
+},
+{
+"title":"A switch that never turns on",
+"sub":"CDF and netlisting",
+"brief":"The symbol connections look right, but the switch model does not respond to its control. This kit emits positional subcircuit calls.",
+"files":[
+{"name":"switch.sp","text":".subckt SW D G S B\nM1 D G S B NDEV\n.ends SW"},
+{"name":"instance.txt","text":"U7 symbol\nD = OUT   G = CTRL\nS = VSS   B = WELL\nEffective CDF export order = D S G B"},
+{"name":"generated.sp","text":"XU7 OUT VSS CTRL WELL SW"}
+],
+"question":"Which repair addresses the first demonstrated interface fault?",
+"choices":["Rebind the bulk to VSS.","Increase the gate pulse amplitude.","Change the model threshold.","Align the CDF export order with D G S B."],
+"correct":3,
+"why":["WELL already occupies the correct fourth position.","The pulse lands on S. More amplitude leaves that routing unchanged.","The listing shows a wiring error before any device parameter needs to be examined.","The second actual node is VSS, so the model gate receives VSS. The intended CTRL node occupies the source position."],
+"fix":"Correct the kit's export metadata for this view and regenerate the netlist from the original symbol instance.",
+"proof":"Check for XU7 OUT CTRL VSS WELL SW. Simulate both control states at permitted biases and verify the expected change in conduction.",
+"trap":"A symbol's visual pin arrangement does not establish its positional netlist order.",
+"follow":[["Why use distinct nets in this fixture?","Two tied terminals could hide a swap. Give every terminal a unique name in the export test."],["Why avoid editing generated text as the final fix?","Regeneration would restore the wrong order. Use a manual correction only as a controlled diagnostic."],["What else needs review before shipping?","Check every wrapper using this metadata, including older cells that may have compensated for the swap."]]
+},
+{
+"title":"The last contact hangs over the edge",
+"sub":"PCells",
+"brief":"A parameterized contact array passes at two widths but fails on the intermediate legal width. The cell must fit the greatest safe number of cuts.",
+"files":[
+{"name":"contact.rules","text":"All dimensions in nm\nCut width 40   Gap 40\nMinimum enclosure 20 on each side\nWidths step by 10"},
+{"name":"generator.txt","text":"usable = width - 40\ncount = round_nearest((usable + 40) / 80)\nCenter the cut row."},
+{"name":"sweep.csv","text":"width,cuts,left,right\n160,2,20,20\n210,3,5,5\n240,3,20,20"}
+],
+"question":"What causes the enclosure failure at 210 nm?",
+"choices":["The cut count rounds a partially available pitch up.","The first cut starts too far left.","The width is off the legal grid.","The rule checker measures the gap twice."],
+"correct":0,
+"why":["Three cuts and two gaps occupy 200 nm. The required margins raise the minimum width to 240 nm.","Both ends have only 5 nm. Translating the row cannot supply 40 nm of total enclosure.","210 is a multiple of 10.","The reported margins follow directly from the geometry."],
+"fix":"For this rule, take the integer floor of width divided by 80 nm. Reject widths below the 80 nm single-cut minimum and center the legal row.",
+"proof":"Sweep 230, 240 and 250 nm. Expect two, three and three cuts. Confirm 210 nm now gives two cuts with 45 nm enclosure on each side.",
+"trap":"Forcing a minimum of one cut can still produce illegal geometry below the valid width range.",
+"follow":[["What if pitch and enclosure change independently?","Compute floor((width − 2 × enclosure + gap) / (cut + gap)) and validate that at least one cut fits."],["Which values belong in a regression?","Include the minimum width, one step below it and both sides of each count transition."],["What if centering lands between grid points?","Snap one edge to a legal position and recompute both margins before accepting the placement."]]
+},
+{
+"title":"Six green jobs, one missing corner",
+"sub":"Qualification",
+"brief":"The release dashboard shows six passes. You own the decision to sign off the required device and corner matrix.",
+"files":[
+{"name":"qualification.plan","text":"Devices = N_CORE, P_CORE\nCorners = TT, SS, FF\nEvery pair needs a passing run on kit K8."},
+{"name":"jobs.csv","text":"id,kit,device,corner,status\n11,K8,N_CORE,TT,PASS\n12,K8,N_CORE,SS,PASS\n13,K8,N_CORE,FF,PASS\n14,K8,P_CORE,TT,PASS\n15,K8,P_CORE,SS,PASS\n16,K8,P_CORE,SS,PASS"}
+],
+"question":"What is your release recommendation?",
+"choices":["Approve because six jobs passed.","Reject the P_CORE model for failing FF.","Hold until P_CORE at FF is tested on K8.","Rerun both TT jobs to check repeatability."],
+"correct":2,
+"why":["Two jobs cover the same device and corner.","No FF result exists for P_CORE. A missing result cannot establish a device failure.","The plan requires six unique pairs. Rows 15 and 16 duplicate P_CORE at SS, leaving FF untested.","Additional TT coverage leaves the FF gap open."],
+"fix":"Schedule P_CORE at FF. Compare required and completed keys by kit, device and corner before calculating coverage.",
+"proof":"The current log must report five of six pairs. A successful K8 P_CORE FF run should close the gap. A K7 result must leave it open.",
+"trap":"A run count loses the identity of the jobs that actually ran.",
+"follow":[["What do you tell the release owner?","Five required cases have passed. One case lacks evidence. Give the owner and rerun ETA if known."],["What if two runs of one key disagree?","Keep both attempts. Flag the disagreement for investigation under the team's rerun policy."],["How would you catch an extra corner?","Compare observed and planned keys in both directions and report unexpected runs separately."]]
+},
+{
+"title":"The migrated resistor shrank",
+"sub":"Release and migration",
+"brief":"The migration must preserve physical geometry. One resistor has identical integer coordinates in both databases, yet its measured width differs.",
+"files":[
+{"name":"old.dbinfo","text":"Database unit = 0.002 um\nR7 left = 100  right = 600\nMeasured width = 1.000 um"},
+{"name":"new.dbinfo","text":"Database unit = 0.001 um\nR7 left = 100  right = 600\nMeasured width = 0.500 um"},
+{"name":"migration.log","text":"Copy integer coordinates directly\nUnit conversion disabled\nEdges moved by snapping = 0"}
+],
+"question":"Which conversion preserves the original rectangle in the new database?",
+"choices":["Keep both coordinates unchanged.","Use left 200 and right 1200.","Use left 50 and right 300.","Keep left 100 and move right to 1100."],
+"correct":1,
+"why":["One target unit represents half the original physical length.","Multiply both coordinates by 0.002 / 0.001. Their physical positions remain 0.2 and 1.2 micrometres.","Dividing by two would shrink the width to 0.25 micrometres.","That restores the width but shifts the rectangle relative to neighboring geometry."],
+"fix":"Convert through physical units once at the migration boundary. Apply the same policy to path widths, array pitches and instance origins.",
+"proof":"Overlay source and target in common physical units. Check both edge positions, then compare connectivity and the extracted resistor against the reference.",
+"trap":"Checking only width can miss a placement shift.",
+"follow":[["Could you reverse this migration losslessly?","Only coordinates representable on the coarser grid can return exactly. Query off-grid points before conversion."],["What would you do with an off-grid terminal?","Flag it, apply the approved rounding policy and check contact overlap and connectivity."],["How do you separate conversion from rule changes?","Run a unit-only conversion on a frozen test cell before applying any geometry rewrite rules."]]
+},
+{
+"title":"Two corners load one model",
+"sub":"Model libraries",
+"brief":"A timing sweep reports nearly identical TT and FF results. Check what the simulator actually read.",
+"files":[
+{"name":"model-index.txt","text":"core.lib sections\nTT  model set T2\nFF  model set F9"},
+{"name":"runner.csv","text":"job,requested,generated line\n101,TT,.lib core.lib TT\n102,FF,.lib core.lib TT"},
+{"name":"resolved.log","text":"101  section TT  set T2  25 C\n102  section TT  set T2  25 C"}
+],
+"question":"What does the evidence establish?",
+"choices":["The FF model parameters are corrupt.","The two corners are physically identical.","The library lacks an FF section.","The runner selects TT for both jobs."],
+"correct":3,
+"why":["The FF model was never loaded.","Two runs on the same set cannot characterize different model corners.","The index lists FF as F9.","The generated line and the resolved section agree on TT for the request labeled FF."],
+"fix":"Correct the request-to-section mapping. Fail the job when its resolved section disagrees with the requested one.",
+"proof":"Rerun with supply, temperature and stimulus fixed. Confirm T2 for TT and F9 for FF, then check each result against its own reference window.",
+"trap":"A faster waveform alone cannot prove that the intended model was loaded.",
+"follow":[["What if the delay values still match?","Check a more sensitive measurement and compare each run with its own expected range. Similar delay alone neither proves nor disproves the mapping."],["What if an unknown corner is requested?","Reject it and list the supported sections. An implicit TT fallback would conceal the request error."],["What identifies a reproducible model run?","Record the model file revision, selected section, resolved includes, bench, supply, temperature and simulator version."]]
+},
+{
+"title":"A stale pass survives a deck change",
+"sub":"Regression",
+"brief":"A seeded violation should trigger a new check. The cached qualification job and a clean replay disagree.",
+"files":[
+{"name":"fixture.txt","text":"Cell = GAP_CANARY  layout = G4\nGap = 90 nm\nDeck R1 minimum = 80 nm\nDeck R2 minimum = 100 nm"},
+{"name":"jobs.log","text":"Cache key = cell + layout ID\nR1  MISS  executed R1   markers 0\nR2  HIT   reused R1     markers 0\nR2  OFF   executed R2   markers 1"},
+{"name":"clean.rpt","text":"GAP_CANARY    width of gap = 90 nm\nExpected at least 100 nm\nRun complete"}
+],
+"question":"Which defect explains the misleading green result?",
+"choices":["The cache key omits the deck revision.","The seeded layout is clean under R2.","The clean replay uses an older deck.","The comparison uses the wrong length unit."],
+"correct":0,
+"why":["Both requests use the same cell and layout ID. Reusing R1 skips the new rule entirely.","The 90 nm gap is below the R2 minimum.","The replay reports the R2 threshold.","All supplied dimensions use nm and explain both executed results."],
+"fix":"Invalidate affected results. Include the resolved deck and dependencies, run switches, layout and tool build in the identity of a reusable run.",
+"proof":"Repeat R1 then R2. Expect a fresh R2 execution and one marker. Repeat R2 unchanged and verify any cache hit points to that same evidence.",
+"trap":"The new job label describes the request. Look up which deck produced the reused result.",
+"follow":[["Why keep a known failing fixture?","Its expected marker detects skipped checks that a clean cell might never reveal."],["Would a deck filename alone fix this?","A file can change under a stable name. Track immutable revisions or digests of the resolved contents."],["How far back would you investigate?","Find all releases that reused artifacts across configuration changes and prioritize decisions depending on those results."]]
+},
+{
+"title":"The overloaded via in a legal array",
+"sub":"Electromigration",
+"brief":"A 3-cut connection passes geometric checks. The exercise uses a per-cut DC limit at one specified temperature.",
+"files":[
+{"name":"exercise-limits.txt","text":"100 C, steady unidirectional DC\nV2 maximum = 0.80 mA per cut\nEvaluate each extracted cut separately."},
+{"name":"current.csv","text":"cut,current_mA\nwest,1.02\ncenter,0.58\neast,0.50"},
+{"name":"route.txt","text":"Feed enters from west.\nTotal = 2.10 mA\nDC extraction at 100 C"}
+],
+"question":"Which signoff finding follows from this report?",
+"choices":["Pass because the average is 0.70 mA.","Fail all three cuts because total current exceeds 0.80 mA.","Fail the west cut by 0.22 mA.","Pass because the array is DRC clean."],
+"correct":2,
+"why":["Averaging conceals unequal current sharing.","The stated limit applies to each cut individually.","The west cut carries 1.02 mA, which exceeds 0.80 mA by 0.22 mA. The other two are below the limit.","Legal dimensions provide no measurement of the current through each cut."],
+"fix":"Try a more symmetric feed and wider landing metal. Add legal cuts if needed, then extract the revised current distribution.",
+"proof":"At the same load and temperature, check every cut against 0.80 mA and verify the sum remains 2.10 mA. Recheck adjacent metal and voltage drop.",
+"trap":"Adding one more distant cut does not guarantee relief at the entry edge.",
+"follow":[["How much over the limit is the west cut?","The excess is 0.22 / 0.80, or 27.5% of the limit."],["Can you apply this limit to alternating current?","Only the stated DC condition is covered. Obtain the applicable waveform, duty cycle and temperature rules."],["What is your first physical hypothesis?","A short low-resistance path to the western feed could concentrate current. Compare extracted branch resistances and test a symmetric feed."]]
+},
+{
+"title":"Balanced count, unbalanced gradient",
+"sub":"Matching",
+"brief":"An analog pair uses equally weighted unit cells at uniform pitch. A synthetic process sweep introduces only a linear horizontal gradient.",
+"files":[
+{"name":"placement.csv","text":"x_pitch,0,1,2,3,4,5,6,7\nowner,A,B,A,B,A,B,A,B\nAll orientations equal."},
+{"name":"sweep.txt","text":"Unit shift = +2 mV per pitch from x=0\nGroup response = mean unit shift\nMeasured B minus A = +2 mV"}
+],
+"question":"Which change cancels this first-order contribution without changing the unit count?",
+"choices":["Reverse the original row.","Place A B B A A B B A.","Place all four A cells before the B cells.","Add equal dummy cells at both ends of the original row."],
+"correct":1,
+"why":["Reversing the row flips the sign but preserves the centroid separation.","A occupies 0, 3, 4 and 7. B occupies 1, 2, 5 and 6. Both means are 3.5 pitches.","Grouping separates the centroids by four pitches.","Both active centroids shift together. Their one-pitch separation remains."],
+"fix":"Use the balanced sequence and preserve equal orientation, comparable surroundings and symmetric routing.",
+"proof":"Before the change, A averages 3 pitches and B averages 4. Afterward, both average 3.5 and the linear model predicts zero differential shift. Reverse the gradient to cross-check.",
+"trap":"Equal counts do not establish equal spatial centroids.",
+"follow":[["Does this eliminate random mismatch?","No. Independent local variation remains. Estimate it using the relevant statistical model."],["What if the variation is quadratic?","Equal first moments are insufficient. Compare the groups’ mean squared coordinates under that model."],["How would you check routing effects separately?","Hold device parameters fixed and compare the extracted resistance, coupling and load seen by each side."]]
+},
+{
+"title":"Where the reference rail loses voltage",
+"sub":"IR drop",
+"brief":"A reference block receives too little supply under steady load. This simplified network has an ideal return path and no branches.",
+"files":[
+{"name":"dc-network.txt","text":"Ideal source = 1.000 V\nPAD to N1     0.5 ohm\nN1 to N2      4.0 ohm\nN2 to REF     0.5 ohm\nLoad at REF = 10 mA"},
+{"name":"probe.csv","text":"node,volts\nPAD,1.000\nN1,0.995\nN2,0.955\nREF,0.950"},
+{"name":"budget.txt","text":"REF must be at least 0.970 V.\nOnly N1 to N2 may change."}
+],
+"question":"At this fixed load, what is the largest allowable resistance from N1 to N2?",
+"choices":["3.0 ohms","4.0 ohms","0.5 ohm","2.0 ohms"],
+"correct":3,
+"why":["3 ohms consumes the entire rail budget before the two fixed segments.","4 ohms is the original failing section.","0.5 ohm would pass but is more restrictive than required.","30 mV at 10 mA permits 3 ohms total. The fixed sections already use 1 ohm."],
+"fix":"Widen or parallel the middle section. Target below 2 ohms to leave margin, including contacts and vias in the extracted path.",
+"proof":"At 2 ohms the drops are 5, 20 and 5 mV. REF reaches exactly 0.970 V. Recheck with extracted resistances and the required current corners.",
+"trap":"Using the entire voltage budget for a single segment overlooks losses on either side.",
+"follow":[["Which probe pair identifies the dominant loss?","N1 and N2 differ by 40 mV out of 50 mV total."],["How does the bound change at 12 mA?","30 mV divided by 12 mA gives 2.5 ohms total. Subtract the fixed 1 ohm to leave 1.5 ohms."],["Does the DC result establish transient margin?","No. Repeat with the switching waveform and relevant package, return and decoupling model."]]
+},
+{
+"title":"A flat AC response with healthy bias",
+"sub":"Small signal",
+"brief":"A common-source test bench has a nonzero operating-point transconductance but reports no AC output. The excerpt lists every independent source.",
+"files":[
+{"name":"bench.sp","text":"VDD vdd 0 DC 1.2 AC 0\nVG g 0 DC 0.65 AC 0\nRD vdd out 2k\nM1 out g 0 0 NMOD\n.ac dec 10 10 1Meg"},
+{"name":"op.txt","text":"V(g) = 0.650 V\nV(out) = 0.800 V\nId = 0.200 mA\ngm = 1.0 mS"},
+{"name":"ac.csv","text":"Hz,abs_Vg,abs_Vout\n10,0,0\n1000,0,0"}
+],
+"question":"Which single change tests the stage gain without moving its DC bias?",
+"choices":["Keep VG at DC 0.65 and set its AC magnitude to 1.","Increase VG's DC value to 1.0.","Double the drain resistor.","Set the supply's AC magnitude to 1 while leaving VG unchanged."],
+"correct":0,
+"why":["The linearized circuit has no excitation. A unit gate phasor drives the intended input while preserving the bias.","Changing DC moves the operating point and leaves AC excitation zero.","A different resistor changes the bias but still leaves every AC source at zero.","Driving the supply probes supply sensitivity rather than the requested gate gain."],
+"fix":"Use VG g 0 DC 0.65 AC 1. Evaluate the complex ratio V(out)/V(g) and confirm the input magnitude before interpreting the result.",
+"proof":"Confirm the DC values are unchanged. With a large output resistance and negligible low-frequency loading, expect approximately −gm × RD = −2 V/V.",
+"trap":"A zero output with zero input does not establish zero gain. The measured ratio is undefined.",
+"follow":[["Does AC 1 force a 1 V large-signal swing?","No. It sets the phasor magnitude for a linearized analysis. Use a transient test for clipping."],["What if the device output resistance is 2 kilohms?","The parallel load is 1 kilohm. Under the stated low-frequency assumptions the gain becomes about −1 V/V."],["How could you confirm the sign?","Inspect the complex output relative to the input. A low-frequency inverting stage has a phase difference near 180 degrees."]]
+},
+{
+"title":"The transconductance discrepancy",
+"sub":"SPICE model validation",
+"brief":"A reviewer compares the reported transistor gm with a finite difference taken in a loaded stage. Both traces use the same device and temperature with source and bulk grounded.",
+"files":[
+{"name":"op.txt","text":"VGS = 0.700 V   VDS = 0.800 V\nID = 200 uA\ngm = 1.00 mS   gds = 0.10 mS"},
+{"name":"loaded.csv","text":"VGS_V,VDS_V,ID_uA\n0.699,0.802,199.2\n0.701,0.798,200.8"},
+{"name":"clamped.csv","text":"VGS_V,VDS_V,ID_uA\n0.699,0.800,199.0\n0.701,0.800,201.0"}
+],
+"question":"Why does the loaded trace give 0.80 mS instead of the reported 1.00 mS?",
+"choices":["The nominal model has a 20% gm defect.","The denominator must use only the positive 1 mV step.","The drain bias moves and introduces a gds contribution.","The current column should be interpreted as milliamperes."],
+"correct":2,
+"why":["The fixed-drain trace gives exactly 1.00 mS at the stated precision.","The two endpoints are 2 mV apart. Dividing their current difference by 1 mV doubles the estimate.","Across the loaded sweep, ΔVDS/ΔVGS is −2. The local slope is approximately 1.00 + 0.10 × (−2) = 0.80 mS.","The trace uses microamperes and brackets the reported 200 microampere operating point."],
+"fix":"For a gm check, clamp drain, source and bulk biases, hold temperature fixed and perturb only gate voltage about the same operating point.",
+"proof":"The clamped trace gives 2 microamperes divided by 2 millivolts, or 1 mS. Repeat with smaller and larger steps to check sensitivity to numerical noise and curvature.",
+"trap":"A stage's current response can include feedback through the load. It need not equal an intrinsic partial derivative.",
+"follow":[["Can you estimate gds independently?","Hold gate and body bias fixed, step VDS around 0.800 V and divide the change in ID by the applied drain voltage difference."],["Why avoid an arbitrarily small step?","Numerical tolerances and rounding can dominate a tiny current difference. Look for a stable range of step sizes."],["What does a successful comparison certify?","Only local derivative consistency for this bias and model configuration. Other geometries, biases and temperatures need separate checks."]]
+}
+]

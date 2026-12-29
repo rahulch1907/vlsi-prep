@@ -1,0 +1,59 @@
+.vox:empty,.vox-msg:empty{display:none}
+.vox-panel{display:grid;gap:9px;margin:12px 0;padding:14px 16px;background:var(--inner);border:1px solid var(--border);border-radius:18px;min-width:0;text-align:left}
+.vox-row,.vox-actions,.vox-time,.vox-cap{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.vox-row{justify-content:flex-start}
+.vox-cap{justify-content:space-between;font-size:.875rem}
+.vox-time{color:var(--danger);font-weight:700;font-variant-numeric:tabular-nums}
+.vox-time i{display:block;width:10px;height:10px;border-radius:50%;background:currentColor}
+.vox-row meter{width:min(6rem,30%);height:1.2rem;accent-color:var(--green)}
+.vox-panel .vox-info,.vox-cap span,.vox-shelf small,.v41-note{font-size:.875rem;line-height:1.48;color:var(--sub)}
+.vox-panel .vox-msg{color:var(--green);font-size:.875rem}
+.vox-panel .btn.vox-stop,.vox-panel .btn.vox-mic{background:var(--soft);color:var(--accent-text);min-height:39px}
+.vox-panel .btn.vox-stop{background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger)}
+.vox-panel .btn.vox-link,.vox-link{color:var(--accent-text);padding:4px 0;min-height:30px;font-weight:700;font-size:.875rem;text-decoration:none;line-height:1.5;display:inline-flex;align-items:center;gap:6px}
+.vox-link:hover{text-decoration:underline;text-underline-offset:3px}
+.vox-keep{display:flex;flex-wrap:wrap;align-items:center;gap:9px 14px;min-width:0}
+.vox-keep .vox-info{flex:1 1 220px;margin:0;min-width:0}
+.btn.vox-download{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;white-space:normal;text-decoration:none;text-align:center}
+.vox-download:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}
+.vox-download:active{scale:.97}
+@media(max-width:560px){.vox-keep .vox-download{width:100%}}
+.vox-clip{display:grid;gap:10px;min-width:0;padding-top:4px}
+.vox-bars{display:flex;align-items:center;justify-content:space-between;gap:2px;height:30px}
+.vox-bars i{background:var(--accent-text);flex:1;max-width:6px;border-radius:12px}
+.vox-panel .vox-audio{width:100%;max-width:100%;min-width:0;height:42px;display:block;border-radius:25px}
+.vox-row.vox-switch{gap:6px}
+.vox-switch .btn.vox-link{padding:6px 11px;border-radius:14px;color:var(--sub)}
+.vox-switch .btn.vox-link[aria-pressed=true]{color:var(--text);background:var(--hover);box-shadow:inset 0 0 0 1px var(--accent-text)}
+.vox-shelf .btn.vox-file{display:flex;width:100%;gap:12px;margin-top:8px;padding:14px 16px;background:var(--inner);text-align:left;color:var(--text);white-space:normal}
+.vox-shelf .vox-file span{flex:1}
+.vox-shelf small{display:block;font-weight:400}
+.vox-shelf .vox-file[aria-pressed=true]{background:var(--soft)}
+.vox-panel input[hidden]{display:none}
+.v41-start{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.v41-start>div:first-of-type{flex:1 1 290px}
+.v41-start h2{margin:0 0 4px}
+.v41-start .actions{margin:0;flex-wrap:wrap}
+.v41-prompt{display:grid;gap:12px;min-width:0}
+.v41-prompt .vox-panel{margin:0}
+.v41-code{font: .89rem/1.58 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap;background:var(--pill);border:1px solid var(--border);border-radius:15px;padding:13px 16px;color:var(--text);margin:0}
+.v41-opts{display:grid;gap:8px}
+.v41-opts button{display:flex;align-items:center;gap:12px;padding:13px 15px;text-align:left;justify-content:flex-start;border:1px solid var(--border);border-radius:16px;background:var(--inner);font-size:.96rem;white-space:normal}
+.v41-opts button b{color:var(--accent-text)}
+.v41-opts button:hover,.v41-opts button[aria-pressed=true]{border-color:var(--accent-text);background:var(--soft)}
+.v41-opts button span{min-width:0;overflow-wrap:anywhere}
+.v41-prompt .actions{margin-top:3px}
+.v41-prompt .btn:disabled{opacity:.48}
+.v41-review{padding:18px 0;display:grid;gap:9px;border-top:1px solid var(--border)}
+.v41-review .vox-panel{margin-top:0}
+.v41-review strong{color:var(--green)}
+.v41-review strong.v41-miss{color:var(--danger)}
+@media(max-width:560px){.vox-panel{padding:12px}.vox-row,.vox-actions{gap:5px 11px}.v41-start .actions{width:100%}.vox-panel .btn.vox-link{min-height:36px}.v41-start .actions button{flex:1 1 auto}}
+
+.v41-start{margin-bottom:18px}
+.v41-opts small{font-size:.875rem;color:var(--sub)}
+.vox-actions .vox-link:active,.vox-row .btn:active{scale:.97}
+.v41-prompt textarea,.v41-prompt>label{display:block;width:100%;min-width:0}
+.v41-prompt>label textarea{margin-top:7px}
+.v41-prompt>.tag{justify-self:start}
+.v41-prompt>h2.prompt{margin:0}

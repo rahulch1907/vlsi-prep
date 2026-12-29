@@ -1,0 +1,85 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const events={},nodes={};let stored;
+const dom={addEventListener(k,f){(events[k]??=[]).push(f)},querySelector(k){return nodes[k]??={addEventListener(){},value:'',focus(){},querySelector(){return {focus(){}}},scrollIntoView(){},classList:{toggle(){}}}},querySelectorAll(){return []}};
+dom.documentElement=dom;dom.body={classList:{remove(){},contains:()=>false}};
+const env={document:dom,matchMedia:()=>dom,window:{...dom,scrollTo(){}},localStorage:{getItem:()=>null,setItem(k,v){stored=v}},assert,console,clearInterval,clearTimeout,setTimeout,getSaved:()=>stored,setInterval:()=>null};
+const scripts=Array.from(fs.readFileSync('dist/index.html','utf8').matchAll(/<script src="(.*?)"/g),m=>fs.readFileSync('dist/'+m[1],'utf8')).join('\n').trim().replace(/render\(\);$/,'');
+env.Blob=Blob;env.crypto=require('node:crypto').webcrypto;
+env.TextDecoder=TextDecoder;env.TextEncoder=TextEncoder;
+vm.runInNewContext(scripts+String.raw`
+(async()=>{
+let output='';toast=()=>{};
+show=v=>{output=v;assert(!/\b(?:undefined|NaN)\b|\[object Object\]|<script/i.test(v),v.slice(0,300))};
+refreshBehind=()=>{};updateCounts=()=>{};
+assert.doesNotThrow(()=>studioAction({dataset:{do:'openSync85'}}));
+assert.match(dash85(),/data-do="openSync85" data-v=""/);
+assert.match(cloudCard85(),/data-do="link85" data-v=""/);
+const legacy=JSON.parse(JSON.stringify(data));checkState67(legacy);
+for(let m=0;m<4;m++){
+ data.mode=m;page='bank';data.job35=-1;
+ const p=personal85(),q=bank()[0];
+ assert.equal(level85(q),0);markSeen(q);assert.equal(level85(q),1);
+ change85(q,2);assert.equal(level85(q),2);
+ change85(q,3);assert.equal(level85(q),3);assert(catalog().includes('Mark done'));
+ rate85(q,true);rate85(q,true);assert.equal(level85(q),2);
+ face85(q.id).wins=[plusDays(dayKey(),-9),plusDays(dayKey(),-3)];rate85(q,true);assert.equal(level85(q),4);
+ face85(q.id).due=dayKey();assert.equal(level85(q),3);
+ const csv='question,company,reference,answer,feedback,notes,status,due\r\n"Layer ""names"", how?",Sample,"Compare\nrows",My reply,Good,Private note,Completed,2099-01-01\n';
+ const a=parse85(csv,'auto',0);
+ assert.equal(a.items[0].q,'Layer "names", how?');
+ assert.equal(a.items[0].guide,'Compare\nrows');
+ assert.throws(()=>parse85('question,notes\n"x','csv',0));
+ assert.equal(parse85('["one","two","one",{}]','auto',0).skipped.length,2);
+ assert.equal(parse85('one\ntwo','text',1).items.length,2);
+ add85(a.items[0]);assert.equal(parse85(csv,'auto',0).items.length,0);
+ const mine=my85()[0];assert.equal(my85().length,1);assert.equal(level85(mine),2);
+ assert.equal(face85(mine.id).answer,'My reply');assert.equal(note85(mine.id).body,'Private note');
+ assert.equal(byId(mine.id).q,mine.q);assert(!questions.includes(mine));assert.equal(questions.length,9244);
+ add85({...a.items[0],q:'<b>Check</b> device?',status:3,due:dayKey()});
+ assert.equal(my85().length,1);assert.equal(level85(mine),3);assert(catalog().includes('&lt;b&gt;Check&lt;/b&gt;'));
+ formatFilter='mine85';assert.equal(filtered().length,1);formatFilter='';
+ assert(local63([m]).some(r=>r.kind==='q'&&r.value===mine.id));
+ assert(local63([m]).some(r=>r.kind==='work85'&&r.value===mine.id));
+ data.saved.push(mine.id);save();
+ for(const fn of [()=>editor85(mine.id),()=>notebook85(mine.id),()=>shelf85(),()=>shelf85(true),files85,goalForm85,weekly85])fn();
+ const now=dayKey(),g=schedule85('Sample',3,plusDays(now,10),60);
+ p.goals[m]=g;assert.equal(g.days.length,10);assert.equal(g.days[0].ids[0],mine.id);
+ assert(g.days.some(x=>x.mock));assert(g.days.every(d=>d.ids.every(id=>byId(id).mode===m)&&d.ids.length>0));
+ assert.equal(g.days.at(-1).minutes,30);goalPage85();assert(output.includes('Timed mock'));
+ assert.equal(schedule85('Today',-1,now,30).days.length,1);assert.throws(()=>schedule85('Bad',-1,plusDays(now,-1),20));
+ assert(dash85().includes('Sample'));assert(goalStrip85().includes('Sample'));
+ start([byId(mine.id)],'Practice');assert(output.includes('My answer, notes'));session.shown=true;drawSession();assert(output.includes('Compare'));
+ start([q,byId(mine.id)],'Mock interview',0,{name:'Sample round'});
+ session.answers[0]='I compared both areas.';nextMock();session.answers[1]='I checked the map.';nextMock();
+ assert(output.includes('Save replay'));const b={};await archive85(b);
+ assert.equal(b.textContent,'Replay saved');replays85();replayTurn85(p.replays[0].id,1);assert(output.includes('I checked the map.'));
+ assert(!JSON.stringify(legacy).includes('Sample'));
+ assert(!('audio85' in data.mocks[0]));
+ const originalTake=voice41.take;
+ voice41.take=()=>({no:1,words:'A selected transcript.',seconds:17,blob:new Blob(['synthetic']),url:'blob:temporary'});
+ replayOffer85({},'Audio session',[{ask:'What changed?',guide:'Compare logs.',answer:'Earlier draft.'}]);
+ const saveButton={};await archive85(saveButton);
+ const turn=p.replays[0].turns[0];
+ assert.equal(turn.answer,'A selected transcript.');assert.equal(turn.seconds,17);
+ assert(!('audio' in turn));assert(!JSON.stringify(turn).includes('blob:'));assert(!('blob' in turn));
+ assert.equal(voice41.pin85,undefined);
+ for(const [type,extension] of [['audio/mp4;codecs=mp4a.40.2','m4a'],['audio/webm;codecs=opus','webm'],['audio/ogg','ogg'],['audio/wav','wav'],['audio/mpeg','mp3']]){
+  const link=voice41.downloadLink({blob:{type},created:Date.now(),date:dayKey(),no:2},'blob:temporary');
+  assert(link.includes('href="blob:temporary"')&&link.includes('-take-2.'+extension+'"'));
+ }
+ voice41.take=originalTake;
+ const w=weekData85();assert.equal(w.days.length,7);assert(w.summary[0][1]>0);
+ const pdf=pdf85(w);assert(pdf.startsWith('%PDF-1.4'));assert(!pdf.includes('Private note'));
+ assert.equal(pdf.indexOf('xref'),Number(pdf.split('startxref\n')[1].split('\n')[0]));
+ const round=await unpack67(await pack67(JSON.parse(JSON.stringify(data)),[]));
+ assert.equal(round.state.personal85.mine.length,m+1);assert.equal(round.state.personal85.goals[m].days.length,10);
+ const restored=round.state.personal85.replays;
+ assert.equal(restored[0].turns[0].answer,'A selected transcript.');
+ assert(!('audio' in restored[0].turns[0]));
+ assert.equal(restored[1].turns[1].answer,'I checked the map.');
+}
+checkState67(JSON.parse(JSON.stringify(data)));
+assert(!linked85());
+console.log('V85 passed in four careers. Custom questions, CSV, text, JSON, linked notes, answers, revision and mastery, personalized plans, mock replay, PDF and backup round trips verified.');
+})()
+`,env).catch(e=>{console.error(e);process.exitCode=1});

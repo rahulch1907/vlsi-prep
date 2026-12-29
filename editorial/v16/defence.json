@@ -1,0 +1,1255 @@
+[
+  {
+    "title": "Writing a rule deck",
+    "tags": [
+      "rule deck writing",
+      "writing rules",
+      "rule coding",
+      "rule development",
+      "design rule manual",
+      "drm",
+      "deck authoring"
+    ],
+    "brief": "Translate a fictional metal width table into a check. Use grid units throughout.",
+    "turns": [
+      {
+        "label": "Read the table",
+        "q": "A track must be at least six units wide. What fails?",
+        "cues": [
+          "Identify the drawing layer.",
+          "Use width below six.",
+          "Allow equality."
+        ],
+        "probe": "Where would a width of exactly six appear in your results?",
+        "trap": "Rounding can change a boundary case."
+      },
+      {
+        "label": "Qualify the region",
+        "q": "The minimum rises to eight inside a box. What needs clarification?",
+        "cues": [
+          "Ask about crossing tracks.",
+          "Define treatment of touching.",
+          "Request a worked example."
+        ],
+        "probe": "Which limit applies to a seven-unit track straddling the box?",
+        "trap": "The wording leaves partial overlap unresolved."
+      },
+      {
+        "label": "Build the geometry",
+        "q": "Why might clipping the track at the box give a false error?",
+        "cues": [
+          "Sketch a narrow overlap.",
+          "Identify an artificial edge.",
+          "Consider measuring before filtering."
+        ],
+        "probe": "What if only one unit of a wide track enters the box?",
+        "trap": "Clipping creates new boundaries."
+      },
+      {
+        "label": "Report a violation",
+        "q": "What should a designer see for a track wholly inside the box?",
+        "cues": [
+          "Identify the rule.",
+          "Mark the offending edges.",
+          "Include the applicable minimum."
+        ],
+        "probe": "How would you distinguish this marker from the base width check?",
+        "trap": "Overlapping rules can create duplicate reports."
+      },
+      {
+        "label": "Review the rule",
+        "q": "How would you show that the new limit applies locally?",
+        "cues": [
+          "Place paired seven-unit tracks.",
+          "Vary only their location.",
+          "Predict which one fails."
+        ],
+        "probe": "What would you expect if both tracks moved outside?",
+        "trap": "Testing only inside misses leakage."
+      }
+    ]
+  },
+  {
+    "title": "Reviewing SVRF",
+    "tags": [
+      "svrf",
+      "calibre rule file",
+      "svrf deck",
+      "derived layer",
+      "rulecheck",
+      "boolean layers"
+    ],
+    "brief": "Review a fictional SVRF change that derives contact geometry. Describe intent in plain language where syntax is uncertain.",
+    "turns": [
+      {
+        "label": "Read the inputs",
+        "q": "Which layers feed a contact coverage check?",
+        "cues": [
+          "Locate the contact definition.",
+          "Trace the covering metal.",
+          "Check any exclusions."
+        ],
+        "probe": "Where could an upstream alias change the result?",
+        "trap": "A familiar layer name can conceal a different source."
+      },
+      {
+        "label": "Choose the operation",
+        "q": "What does intersecting a contact with metal preserve?",
+        "cues": [
+          "Describe the shared area.",
+          "Sketch a partial overlap.",
+          "Identify the lost portion."
+        ],
+        "probe": "How would you isolate contact area outside metal?",
+        "trap": "Any overlap alone leaves coverage uncertain."
+      },
+      {
+        "label": "Check the output",
+        "q": "The viewer shows only a thin sliver. Is that useful?",
+        "cues": [
+          "Locate the uncovered piece.",
+          "Check the reporting requirement.",
+          "Consider highlighting the whole contact."
+        ],
+        "probe": "Which shape would you want for measuring the defect?",
+        "trap": "A correct selection can still produce an unhelpful marker."
+      },
+      {
+        "label": "Trace reuse",
+        "q": "A colleague edits the shared derived layer. What else needs review?",
+        "cues": [
+          "Find downstream references.",
+          "Identify dependent checks.",
+          "Compare affected examples."
+        ],
+        "probe": "Which consumer could need the original full contact?",
+        "trap": "A local fix can alter unrelated checks."
+      },
+      {
+        "label": "Explain your role",
+        "q": "Which part of this SVRF review could you defend from experience?",
+        "cues": [
+          "Describe a genuine task.",
+          "Credit borrowed definitions.",
+          "Flag untested syntax."
+        ],
+        "probe": "What would you verify before submitting a change?",
+        "trap": "Reading a deck and authoring one involve different responsibilities."
+      }
+    ]
+  },
+  {
+    "title": "An ICV runset change",
+    "tags": [
+      "icv runset",
+      "ic validator",
+      "runset",
+      "run configuration",
+      "run options",
+      "icv drc"
+    ],
+    "brief": "Investigate a hypothetical runset that produces different results for two users of the same layout.",
+    "turns": [
+      {
+        "label": "Freeze the run",
+        "q": "What would you compare before opening the rule logic?",
+        "cues": [
+          "Identify the input revision.",
+          "Confirm the top cell.",
+          "Capture the resolved configuration."
+        ],
+        "probe": "What if both commands name the same runset file?",
+        "trap": "Relative paths may resolve differently."
+      },
+      {
+        "label": "Check selection",
+        "q": "One run reports fewer checks. Where do you look?",
+        "cues": [
+          "List enabled groups.",
+          "Inspect conditional settings.",
+          "Compare execution summaries."
+        ],
+        "probe": "How can you tell whether a check actually ran?",
+        "trap": "Zero markers can hide a skipped check."
+      },
+      {
+        "label": "Isolate the option",
+        "q": "How would you test a suspected metal stack setting?",
+        "cues": [
+          "Use a small relevant cell.",
+          "Change one setting.",
+          "Record the selected layers."
+        ],
+        "probe": "What should stay constant across the runs?",
+        "trap": "Changing the layout at the same time obscures the cause."
+      },
+      {
+        "label": "Reproduce the difference",
+        "q": "The discrepancy vanishes in a fresh directory. What next?",
+        "cues": [
+          "Retain the earlier logs.",
+          "Compare file origins.",
+          "Retest a suspected dependency."
+        ],
+        "probe": "How would you distinguish old results from a missing include?",
+        "trap": "A clean rerun leaves the cause open."
+      },
+      {
+        "label": "Hand back a fix",
+        "q": "How would you make this run repeatable for another user?",
+        "cues": [
+          "Document required settings.",
+          "Attach a safe test case.",
+          "Ask for independent reproduction."
+        ],
+        "probe": "Which missing option should stop the run immediately?",
+        "trap": "A personal setup can hide an undocumented dependency."
+      }
+    ]
+  },
+  {
+    "title": "Porting a PVL check",
+    "tags": [
+      "pvl",
+      "pegasus verification language",
+      "pvl deck",
+      "pvl rule",
+      "rule translation",
+      "deck migration"
+    ],
+    "brief": "Plan a PVL implementation from a written spacing rule. Describe any tool use you have actually verified.",
+    "turns": [
+      {
+        "label": "Set the target",
+        "q": "Which part of the reference check would you translate first?",
+        "cues": [
+          "State the allowed distance.",
+          "Define eligible edge pairs.",
+          "List exceptions separately."
+        ],
+        "probe": "Would two edges of one polygon qualify?",
+        "trap": "Similar operation names can hide different selection criteria."
+      },
+      {
+        "label": "Match inputs",
+        "q": "How would you establish that both decks see the same shapes?",
+        "cues": [
+          "Use one test layout.",
+          "Compare input layer mappings.",
+          "Inspect intermediate geometry."
+        ],
+        "probe": "What if a fill shape disappears before measurement?",
+        "trap": "A mapping difference can look like a translation error."
+      },
+      {
+        "label": "Challenge corners",
+        "q": "A diagonal pair fails only in the new deck. Why investigate distance first?",
+        "cues": [
+          "Sketch the nearest points.",
+          "Compare documented metrics.",
+          "Confirm units and grid."
+        ],
+        "probe": "Which simple parallel pair would you use as a control?",
+        "trap": "Corner distances depend on the measurement definition."
+      },
+      {
+        "label": "Compare reports",
+        "q": "One result highlights edges and the other highlights a region. How do you compare them?",
+        "cues": [
+          "Locate the same shape pair.",
+          "Check the rule intent.",
+          "Record reporting differences."
+        ],
+        "probe": "Could two markers describe one offending gap?",
+        "trap": "Marker counts alone can exaggerate disagreement."
+      },
+      {
+        "label": "State readiness",
+        "q": "What would justify recommending this PVL check for further review?",
+        "cues": [
+          "Summarize matching examples.",
+          "Identify unresolved cases.",
+          "Name the next reviewer."
+        ],
+        "probe": "Which claim would require a larger qualification suite?",
+        "trap": "A small comparison gives limited evidence of equivalence."
+      }
+    ]
+  },
+  {
+    "title": "DRC at a cell boundary",
+    "tags": [
+      "drc debug",
+      "drc violation",
+      "abutment",
+      "boundary drc",
+      "spacing error",
+      "cell boundary"
+    ],
+    "brief": "Two cells pass separately and fail when placed side by side. Investigate a fictional minimum spacing check.",
+    "turns": [
+      {
+        "label": "Locate the pair",
+        "q": "What do you inspect first in the assembled layout?",
+        "cues": [
+          "Find the reported edges.",
+          "Identify both instances.",
+          "Measure their separation."
+        ],
+        "probe": "Are both edges drawn inside the same master cell?",
+        "trap": "A marker can span multiple instances."
+      },
+      {
+        "label": "Rebuild the gap",
+        "q": "Each edge sits two units inside its boundary. The cells abut. What is the gap?",
+        "cues": [
+          "Check edge alignment.",
+          "Add both setbacks.",
+          "Compare four with the minimum."
+        ],
+        "probe": "Would a five-unit minimum pass?",
+        "trap": "The cell boundary itself adds no clearance."
+      },
+      {
+        "label": "Test orientation",
+        "q": "Only a mirrored placement fails. How would you isolate the effect?",
+        "cues": [
+          "Keep the placement grid fixed.",
+          "Track the transformed edge.",
+          "Compare neighbors in both orientations."
+        ],
+        "probe": "Which local edge now faces the neighboring cell?",
+        "trap": "Local coordinates can obscure the assembled geometry."
+      },
+      {
+        "label": "Choose a correction",
+        "q": "Should you increase the placement gap or change the cell?",
+        "cues": [
+          "Check legal placements.",
+          "Assess reuse of the master.",
+          "Consult the layout owner."
+        ],
+        "probe": "What if the library promises zero-gap placement?",
+        "trap": "Moving one instance may leave other legal pairs broken."
+      },
+      {
+        "label": "Verify the repair",
+        "q": "Where would you check for side effects?",
+        "cues": [
+          "Retest the failing pair.",
+          "Exercise allowed orientations.",
+          "Inspect new neighbors."
+        ],
+        "probe": "What if the spacing fix breaks pin access?",
+        "trap": "A disappearing marker covers only one requirement."
+      }
+    ]
+  },
+  {
+    "title": "MOS device extraction",
+    "tags": [
+      "device extraction",
+      "mos extraction",
+      "device recognition",
+      "gate recognition",
+      "extracted devices",
+      "bulk terminal"
+    ],
+    "brief": "Trace one hypothetical MOS device from layout shapes to an extracted netlist entry.",
+    "turns": [
+      {
+        "label": "Candidate gate",
+        "q": "Why inspect the crossing of gate material and active area?",
+        "cues": [
+          "Sketch the candidate channel.",
+          "Check device recognition layers.",
+          "Verify the selected device class."
+        ],
+        "probe": "What if a required implant marker is absent?",
+        "trap": "A crossing alone may be insufficient for recognition."
+      },
+      {
+        "label": "Terminal tracing",
+        "q": "How would you identify the nets on either side of the gate?",
+        "cues": [
+          "Locate diffusion regions.",
+          "Follow contacts to conductors.",
+          "Record the resulting nets."
+        ],
+        "probe": "What if both sides connect to one metal strap?",
+        "trap": "Geometric separation need not imply distinct nets."
+      },
+      {
+        "label": "Body connection",
+        "q": "The body net differs from the schematic. Where do you look?",
+        "cues": [
+          "Identify the well region.",
+          "Trace the appropriate tap.",
+          "Check body connection assumptions."
+        ],
+        "probe": "Could a missing tap explain this specific result?",
+        "trap": "Assuming every body is grounded hides well errors."
+      },
+      {
+        "label": "Finger count",
+        "q": "The layout shows four fingers and the report shows one device. What could explain it?",
+        "cues": [
+          "Check reduction settings.",
+          "Compare terminal connectivity.",
+          "Inspect width conventions."
+        ],
+        "probe": "What would you inspect before calling three fingers missing?",
+        "trap": "Parallel reduction can change device counts."
+      },
+      {
+        "label": "Make a prediction",
+        "q": "How could you test your recognition hypothesis on a toy cell?",
+        "cues": [
+          "Start with one known device.",
+          "Vary one recognition layer.",
+          "Predict the extracted change."
+        ],
+        "probe": "Which terminals should stay connected in your example?",
+        "trap": "An uncontrolled edit makes a count change ambiguous."
+      }
+    ]
+  },
+  {
+    "title": "Reading a SPICE subcircuit",
+    "tags": [
+      "spice netlist",
+      "subckt",
+      "subcircuit",
+      "spice deck",
+      "pin order",
+      "spice simulation"
+    ],
+    "brief": "Trace a fictional inverter call with positional ports through a SPICE testbench.",
+    "turns": [
+      {
+        "label": "Bind the pins",
+        "q": "The definition lists IN OUT VP VN. The call passes A Y VDD 0. Which nets supply the cell?",
+        "cues": [
+          "Match ports by position.",
+          "Map VP to VDD.",
+          "Map VN to zero."
+        ],
+        "probe": "What changes if the first two arguments swap?",
+        "trap": "Meaningful names cannot repair a positional swap."
+      },
+      {
+        "label": "Inspect the supply",
+        "q": "The output stays low. How would you check power first?",
+        "cues": [
+          "Locate the supply source.",
+          "Verify its reference.",
+          "Probe VP relative to VN."
+        ],
+        "probe": "What would a floating VDD connection look like in the deck?",
+        "trap": "A supply label alone provides no voltage."
+      },
+      {
+        "label": "Set the stimulus",
+        "q": "How would you demonstrate both inverter states?",
+        "cues": [
+          "Drive valid low and high levels.",
+          "Allow time to settle.",
+          "Observe input and output together."
+        ],
+        "probe": "Where would you look for a pulse too short to settle?",
+        "trap": "Sampling only during transitions obscures logic levels."
+      },
+      {
+        "label": "Read a warning",
+        "q": "A device model cannot be resolved. What do you inspect?",
+        "cues": [
+          "Match the instance model name.",
+          "Trace the included model file.",
+          "Check the selected section."
+        ],
+        "probe": "How would you confirm a saved plot belongs to this run?",
+        "trap": "An earlier waveform can survive a failed simulation."
+      },
+      {
+        "label": "Report the evidence",
+        "q": "What does one clean waveform establish?",
+        "cues": [
+          "State the tested conditions.",
+          "Describe the observed inversion.",
+          "List an untested load or corner."
+        ],
+        "probe": "Can you quote a delay without defining crossing levels?",
+        "trap": "One waveform gives limited evidence about timing."
+      }
+    ]
+  },
+  {
+    "title": "Tracing a layer map",
+    "tags": [
+      "layer mapping",
+      "layer map",
+      "gds",
+      "gdsii",
+      "stream out",
+      "stream in",
+      "datatype"
+    ],
+    "brief": "Find out why a metal pin appears in the editor and disappears after a layout round trip.",
+    "turns": [
+      {
+        "label": "Name the objects",
+        "q": "Which parts of a pin might travel separately?",
+        "cues": [
+          "Identify the metal shape.",
+          "Identify the pin purpose.",
+          "Locate any text label."
+        ],
+        "probe": "Can the metal remain visible after the name disappears?",
+        "trap": "Connectivity information and visible geometry may travel differently."
+      },
+      {
+        "label": "Follow export",
+        "q": "How would you establish what reached the stream file?",
+        "cues": [
+          "Record the source layer and purpose.",
+          "Read the export map.",
+          "Inspect the written objects."
+        ],
+        "probe": "Which layer and datatype identify your test polygon?",
+        "trap": "A successful export may omit unmapped objects."
+      },
+      {
+        "label": "Follow import",
+        "q": "The polygon exists in the file. Why check import next?",
+        "cues": [
+          "Read the target map.",
+          "Find the destination purpose.",
+          "Check display visibility."
+        ],
+        "probe": "How would you reveal geometry imported as drawing instead of pin?",
+        "trap": "Hidden layers can mimic lost data."
+      },
+      {
+        "label": "Catch collisions",
+        "q": "Two source purposes share one exported pair. What could be lost?",
+        "cues": [
+          "Describe the merged distinction.",
+          "Check other available metadata.",
+          "Test each purpose separately."
+        ],
+        "probe": "Could the importer recover both purposes from that pair alone?",
+        "trap": "A many-to-one map can discard information."
+      },
+      {
+        "label": "Prove the repair",
+        "q": "What checks would you run after correcting the map?",
+        "cues": [
+          "Repeat the round trip.",
+          "Verify target objects and names.",
+          "Check downstream pin recognition."
+        ],
+        "probe": "How could a visually correct result still fail extraction?",
+        "trap": "Matching screenshots leave electrical meaning untested."
+      }
+    ]
+  },
+  {
+    "title": "PCell parameters",
+    "tags": [
+      "pcell",
+      "parameterized cell",
+      "parameterised cell",
+      "pcell generation",
+      "pcell validation",
+      "layout generator"
+    ],
+    "brief": "Review a fictional rectangular contact array generator with rows, columns and pitch.",
+    "turns": [
+      {
+        "label": "Define the inputs",
+        "q": "Which inputs would you validate before generating shapes?",
+        "cues": [
+          "Require positive integer counts.",
+          "Specify pitch units.",
+          "Check legal grid values."
+        ],
+        "probe": "What should happen for zero columns?",
+        "trap": "Silent rounding can hide invalid input."
+      },
+      {
+        "label": "Predict the size",
+        "q": "Three columns have pitch five and cut width two. What is the array width?",
+        "cues": [
+          "Count two center intervals.",
+          "Add one cut width.",
+          "State twelve units before enclosure."
+        ],
+        "probe": "How wide is a single column?",
+        "trap": "Counting one pitch per column overestimates the span."
+      },
+      {
+        "label": "Add enclosure",
+        "q": "How much metal width is needed for one unit of enclosure on each side?",
+        "cues": [
+          "Start with the cut span.",
+          "Add both side margins.",
+          "Check any separate metal minimum."
+        ],
+        "probe": "Could you show how you arrived at fourteen units?",
+        "trap": "Other metal rules can require more area."
+      },
+      {
+        "label": "Regenerate",
+        "q": "A user changes three columns to one. What might go stale?",
+        "cues": [
+          "Inspect old cut locations.",
+          "Check the metal extent.",
+          "Verify any generated pin."
+        ],
+        "probe": "How would you compare this with a fresh one-column instance?",
+        "trap": "A correct first draw can conceal an update bug."
+      },
+      {
+        "label": "Protect existing layouts",
+        "q": "What would you test before changing a default pitch?",
+        "cues": [
+          "Compare saved parameters.",
+          "Regenerate representative instances.",
+          "Review geometry differences."
+        ],
+        "probe": "Which instances rely on an implicit default?",
+        "trap": "A default change can affect previously saved designs."
+      }
+    ]
+  },
+  {
+    "title": "Coding under a memory limit",
+    "tags": [
+      "coding tradeoffs",
+      "tradeoff",
+      "streaming",
+      "memory usage",
+      "data structures",
+      "algorithm",
+      "optimization"
+    ],
+    "brief": "Design a utility that counts verification markers by rule from a very large text export.",
+    "turns": [
+      {
+        "label": "Choose storage",
+        "q": "What needs to stay in memory to count markers by rule?",
+        "cues": [
+          "Define a complete record.",
+          "Keep a counter per rule.",
+          "Discard processed records when safe."
+        ],
+        "probe": "What input property determines the number of counters?",
+        "trap": "A small test file can hide memory growth."
+      },
+      {
+        "label": "Handle repeats",
+        "q": "The requirement changes to count distinct locations. What changes?",
+        "cues": [
+          "Define location identity.",
+          "Include hierarchy where relevant.",
+          "Estimate storage for distinct keys."
+        ],
+        "probe": "Could two rules at one coordinate share a key?",
+        "trap": "A coordinate alone can merge unrelated results."
+      },
+      {
+        "label": "Compare approaches",
+        "q": "Distinct keys no longer fit in memory. What would you try?",
+        "cues": [
+          "Consider external sorting.",
+          "Count adjacent equal keys once.",
+          "Budget temporary disk space."
+        ],
+        "probe": "How would you handle a full temporary volume?",
+        "trap": "Bounded memory can shift costs to storage."
+      },
+      {
+        "label": "Keep output stable",
+        "q": "How would you make two summaries easy to compare?",
+        "cues": [
+          "Specify output ordering.",
+          "Break ties consistently.",
+          "Test shuffled input."
+        ],
+        "probe": "Should record order change any reported count?",
+        "trap": "Incidental order creates noisy differences."
+      },
+      {
+        "label": "Defend the choice",
+        "q": "What would you measure before replacing the simpler version?",
+        "cues": [
+          "Use representative inputs.",
+          "Compare peak memory and time.",
+          "Verify identical intended counts."
+        ],
+        "probe": "Which workload could favor the original approach?",
+        "trap": "A complexity estimate alone gives no measured speedup."
+      }
+    ]
+  },
+  {
+    "title": "Shell jobs in CI",
+    "tags": [
+      "shell scripting",
+      "bash",
+      "continuous integration",
+      "ci pipeline",
+      "exit code",
+      "job runner",
+      "build failure"
+    ],
+    "brief": "Review a shell job that runs a verification tool and sends its output through a logger.",
+    "turns": [
+      {
+        "label": "Read the status",
+        "q": "The tool fails and the logger succeeds. Why might the job pass?",
+        "cues": [
+          "Identify the shell.",
+          "Check pipeline status behavior.",
+          "Capture the tool outcome."
+        ],
+        "probe": "Which command supplies the default pipeline status in Bash?",
+        "trap": "A successful logger can mask a tool error."
+      },
+      {
+        "label": "Test the wrapper",
+        "q": "How would you test error handling without a tool license?",
+        "cues": [
+          "Substitute a small test command.",
+          "Emit a known error.",
+          "Return a nonzero status."
+        ],
+        "probe": "What should the job show if the logger also fails?",
+        "trap": "A success-only test leaves the failure path unchecked."
+      },
+      {
+        "label": "Separate outcomes",
+        "q": "The tool exits normally and reports violations. What should CI do?",
+        "cues": [
+          "Check the tool contract.",
+          "Read the result summary.",
+          "Apply the agreed acceptance policy."
+        ],
+        "probe": "How would a missing summary appear to a reviewer?",
+        "trap": "Process completion and design acceptance are separate decisions."
+      },
+      {
+        "label": "Isolate jobs",
+        "q": "Two jobs write results for the same top cell. What could go wrong?",
+        "cues": [
+          "Identify shared paths.",
+          "Use separate run directories.",
+          "Tie artifacts to the job."
+        ],
+        "probe": "How could one job publish the other job’s report?",
+        "trap": "A shared filename invites collisions."
+      },
+      {
+        "label": "Preserve diagnostics",
+        "q": "What should survive a failed job?",
+        "cues": [
+          "Keep the relevant log excerpt.",
+          "Record safe run settings.",
+          "Restrict sensitive artifacts."
+        ],
+        "probe": "Which details would you remove from an interview example?",
+        "trap": "Verbose shell traces can expose private settings."
+      }
+    ]
+  },
+  {
+    "title": "Maintaining inherited code",
+    "tags": [
+      "legacy code",
+      "legacy",
+      "refactor",
+      "refactoring",
+      "maintenance",
+      "inherited script",
+      "backward compatibility"
+    ],
+    "brief": "Change an inherited report formatter while protecting scripts that consume its output.",
+    "turns": [
+      {
+        "label": "Identify consumers",
+        "q": "Who could rely on the exact layout of this file?",
+        "cues": [
+          "Find downstream readers.",
+          "Check examples and scheduled jobs.",
+          "Ask the maintainer about external users."
+        ],
+        "probe": "Which reader might rely on column position?",
+        "trap": "A human-readable report can double as a machine interface."
+      },
+      {
+        "label": "Capture behavior",
+        "q": "How would you characterize the formatter before editing it?",
+        "cues": [
+          "Choose typical and unusual inputs.",
+          "Save reviewed outputs.",
+          "Mark variable fields."
+        ],
+        "probe": "What if an output contains a timestamp?",
+        "trap": "Unstable fields can create meaningless test failures."
+      },
+      {
+        "label": "Handle a quirk",
+        "q": "A misspelled heading appears in every report. Should you correct it?",
+        "cues": [
+          "Search for the literal spelling.",
+          "Check documented expectations.",
+          "Discuss compatibility with users."
+        ],
+        "probe": "What if a downstream reader matches that exact text?",
+        "trap": "A spelling correction can break an integration."
+      },
+      {
+        "label": "Limit the patch",
+        "q": "How would you introduce a new optional column?",
+        "cues": [
+          "Preserve the default format.",
+          "Offer an explicit option.",
+          "Test both modes."
+        ],
+        "probe": "Where would you document the column’s units?",
+        "trap": "Mixing a rewrite with a format change complicates review."
+      },
+      {
+        "label": "Plan the rollout",
+        "q": "How would you detect a broken consumer early?",
+        "cues": [
+          "Trial the change with one reader.",
+          "Compare parsed values.",
+          "Keep a rollback path."
+        ],
+        "probe": "Which symptom would make you restore the old formatter?",
+        "trap": "A reader can succeed while extracting the wrong value."
+      }
+    ]
+  },
+  {
+    "title": "Designing a useful test",
+    "tags": [
+      "test design",
+      "test cases",
+      "unit testing",
+      "negative testing",
+      "boundary testing",
+      "edge cases",
+      "testbench"
+    ],
+    "brief": "Design independent tests for a fictional via rule requiring two grid units of enclosure on every side.",
+    "turns": [
+      {
+        "label": "Define a pass",
+        "q": "What does the smallest passing example look like?",
+        "cues": [
+          "Draw one rectangular via.",
+          "Extend metal two units all around.",
+          "Predict no enclosure marker."
+        ],
+        "probe": "How do you keep unrelated width rules from confusing the result?",
+        "trap": "An unexplained clean report can hide a disabled check."
+      },
+      {
+        "label": "Make it fail",
+        "q": "How would you expose a missing right-edge check?",
+        "cues": [
+          "Reduce only the right margin.",
+          "Keep three margins legal.",
+          "Predict a right-side failure."
+        ],
+        "probe": "Why avoid shrinking every margin at once?",
+        "trap": "Another failing edge could conceal the omission."
+      },
+      {
+        "label": "Catch equality errors",
+        "q": "Which margins distinguish a strict comparison from an inclusive one?",
+        "cues": [
+          "Test one, two and three.",
+          "Predict fail, pass and pass.",
+          "Identify equality as decisive."
+        ],
+        "probe": "Which case catches a checker that rejects exactly two?",
+        "trap": "Far-away examples may miss boundary errors."
+      },
+      {
+        "label": "Challenge asymmetry",
+        "q": "How could you reuse one failing fixture across orientations?",
+        "cues": [
+          "Rotate the whole example.",
+          "Track the short margin.",
+          "Predict the new marker position."
+        ],
+        "probe": "Which assumption about direction must hold first?",
+        "trap": "Direction-specific rules can invalidate a rotation test."
+      },
+      {
+        "label": "Verify the prediction",
+        "q": "Who or what should determine the reference answer?",
+        "cues": [
+          "Read the written requirement.",
+          "Calculate margins independently.",
+          "Request review of ambiguous cases."
+        ],
+        "probe": "What if the current deck disagrees with your calculation?",
+        "trap": "Copying current output can preserve an existing defect."
+      }
+    ]
+  },
+  {
+    "title": "A release review",
+    "tags": [
+      "release review",
+      "release notes",
+      "release readiness",
+      "go no go",
+      "release candidate",
+      "approval",
+      "rollback"
+    ],
+    "brief": "Prepare a recommendation for a hypothetical deck update with one unexplained change in results.",
+    "turns": [
+      {
+        "label": "Define the candidate",
+        "q": "Which artifacts are actually under review?",
+        "cues": [
+          "Identify the deck revision.",
+          "Record included dependencies.",
+          "Name the supported setup."
+        ],
+        "probe": "What if an include changed after testing?",
+        "trap": "A version label may omit external inputs."
+      },
+      {
+        "label": "Explain the difference",
+        "q": "A previously clean cell has one new marker. What do you show?",
+        "cues": [
+          "Locate the changed result.",
+          "Compare with the intended change.",
+          "Document remaining uncertainty."
+        ],
+        "probe": "Which observation would make this an expected correction?",
+        "trap": "A higher marker count can reflect better detection."
+      },
+      {
+        "label": "Assess exposure",
+        "q": "How would you estimate who is affected?",
+        "cues": [
+          "Identify the triggering geometry.",
+          "Find uses in available fixtures.",
+          "State coverage gaps."
+        ],
+        "probe": "What if the affected cell is widely reused?",
+        "trap": "One changed fixture may represent many placements."
+      },
+      {
+        "label": "Recommend a decision",
+        "q": "Would you recommend advancing this candidate?",
+        "cues": [
+          "State the acceptance criteria.",
+          "Describe the unresolved risk.",
+          "Name the person authorized to decide."
+        ],
+        "probe": "What evidence would change your recommendation?",
+        "trap": "An intern’s recommendation can be mistaken for approval."
+      },
+      {
+        "label": "Prepare a fallback",
+        "q": "What would a reviewer need to restore the earlier setup?",
+        "cues": [
+          "Identify a compatible prior bundle.",
+          "Record restoration steps.",
+          "Define a verification run."
+        ],
+        "probe": "How would you check that the old dependencies were restored too?",
+        "trap": "Rolling back one file may leave an inconsistent setup."
+      }
+    ]
+  },
+  {
+    "title": "Escalating across teams",
+    "tags": [
+      "cross team escalation",
+      "escalation",
+      "escalate",
+      "blocked",
+      "blocker",
+      "issue tracker",
+      "dependency"
+    ],
+    "brief": "A layout group and an extraction group disagree about a missing pin. Show how you would get a decision.",
+    "turns": [
+      {
+        "label": "State the problem",
+        "q": "What would your first issue report say?",
+        "cues": [
+          "Identify the missing pin generically.",
+          "State the expected behavior.",
+          "Describe the blocked task."
+        ],
+        "probe": "How could both teams check whether the pin survived export?",
+        "trap": "Assigning blame early can delay diagnosis."
+      },
+      {
+        "label": "Find the boundary",
+        "q": "What would you compare at the handoff between teams?",
+        "cues": [
+          "Inspect the exported pin object.",
+          "Check the receiving layer map.",
+          "Trace the extracted terminal."
+        ],
+        "probe": "Who can confirm the expected input format?",
+        "trap": "The team seeing the symptom may lack control of its cause."
+      },
+      {
+        "label": "Reduce the example",
+        "q": "How would you make the issue easy to reproduce?",
+        "cues": [
+          "Create a small permitted cell.",
+          "Keep the relevant pin purpose.",
+          "Confirm the same symptom."
+        ],
+        "probe": "What if the failure requires a parent instance?",
+        "trap": "Removing hierarchy can erase the trigger."
+      },
+      {
+        "label": "Ask for action",
+        "q": "A review deadline is approaching. How would you escalate?",
+        "cues": [
+          "State the deadline and impact.",
+          "Summarize completed checks.",
+          "Request a specific owner or decision."
+        ],
+        "probe": "What work can continue while the issue is open?",
+        "trap": "An urgent message without a request leaves ownership unclear."
+      },
+      {
+        "label": "Close the loop",
+        "q": "How would you confirm that the handoff works again?",
+        "cues": [
+          "Rerun the reduced case.",
+          "Check the original authorized flow.",
+          "Report the verified outcome."
+        ],
+        "probe": "What if only the reduced case passes?",
+        "trap": "A local workaround can leave the original issue open."
+      }
+    ]
+  },
+  {
+    "title": "A rejected proposal",
+    "tags": [
+      "rejected design",
+      "rejected proposal",
+      "rejection",
+      "pushback",
+      "disagreement",
+      "alternative design",
+      "design review"
+    ],
+    "brief": "Discuss a real rejected idea or use a hypothetical proposal to suppress repeated verification warnings.",
+    "turns": [
+      {
+        "label": "Pitch the idea",
+        "q": "Why consider reducing repeated warnings?",
+        "cues": [
+          "Describe the reader’s problem.",
+          "Give a safe example.",
+          "State the intended benefit."
+        ],
+        "probe": "Which warnings would still need immediate attention?",
+        "trap": "A shorter log can hide important context."
+      },
+      {
+        "label": "Hear the objection",
+        "q": "A reviewer says repeated warnings show the extent of a fault. How do you respond?",
+        "cues": [
+          "Restate the concern.",
+          "Identify information at risk.",
+          "Ask what the reviewer needs."
+        ],
+        "probe": "What if each occurrence belongs to a different block?",
+        "trap": "Identical wording can describe distinct problems."
+      },
+      {
+        "label": "Revise the design",
+        "q": "How could you reduce noise while retaining evidence?",
+        "cues": [
+          "Group by a defined key.",
+          "Display counts and sample locations.",
+          "Preserve the detailed record."
+        ],
+        "probe": "How would someone find every affected instance?",
+        "trap": "One sample may conceal the distribution of failures."
+      },
+      {
+        "label": "Test the revision",
+        "q": "How would you decide whether grouping is useful?",
+        "cues": [
+          "Choose a realistic triage question.",
+          "Compare both views.",
+          "Check for missed instances."
+        ],
+        "probe": "What result would make you abandon grouping?",
+        "trap": "Fewer lines alone say little about diagnosis quality."
+      },
+      {
+        "label": "Describe the outcome",
+        "q": "How did the decision end, or how would you seek one?",
+        "cues": [
+          "Identify the decision maker.",
+          "State what changed, if anything.",
+          "Separate proposals from adoption."
+        ],
+        "probe": "If the original format stayed, what did you learn?",
+        "trap": "Inventing a successful compromise weakens a credible story."
+      }
+    ]
+  },
+  {
+    "title": "Learning through mentoring",
+    "tags": [
+      "mentoring",
+      "mentorship",
+      "mentee",
+      "mentor feedback",
+      "code review feedback",
+      "coaching",
+      "knowledge transfer"
+    ],
+    "brief": "Describe a learning exchange from either side. Use a hypothetical exercise if you never mentored a colleague.",
+    "turns": [
+      {
+        "label": "Find the gap",
+        "q": "What exact step needed a mentor’s help?",
+        "cues": [
+          "Name the task.",
+          "Describe an attempted step.",
+          "Identify the uncertainty."
+        ],
+        "probe": "What could the learner already do independently?",
+        "trap": "A broad request for training hides the obstacle."
+      },
+      {
+        "label": "Ask clearly",
+        "q": "How would you ask for help with an unfamiliar marker?",
+        "cues": [
+          "Provide a safe minimal example.",
+          "State the expected result.",
+          "Ask one focused question."
+        ],
+        "probe": "Which failed explanation would you mention first?",
+        "trap": "A screenshot alone leaves the reasoning unclear."
+      },
+      {
+        "label": "Apply feedback",
+        "q": "A mentor suggests checking layer purpose first. How would you test that advice?",
+        "cues": [
+          "Inspect the source purpose.",
+          "Compare with the expected mapping.",
+          "Record whether the symptom changes."
+        ],
+        "probe": "What if the purpose was already correct?",
+        "trap": "A useful suggestion can still be a hypothesis."
+      },
+      {
+        "label": "Teach it back",
+        "q": "How would you tell whether the explanation stuck?",
+        "cues": [
+          "Use a fresh example.",
+          "Ask for a prediction.",
+          "Compare the reasoning with the result."
+        ],
+        "probe": "What if the prediction is right for the wrong reason?",
+        "trap": "Following copied steps can conceal a gap in understanding."
+      },
+      {
+        "label": "Credit the exchange",
+        "q": "What part of the learning can you claim personally?",
+        "cues": [
+          "Credit the original advice.",
+          "Describe your own follow-up.",
+          "State any observed reuse."
+        ],
+        "probe": "How would you describe sharing notes with one peer?",
+        "trap": "Sharing a tip alone gives little evidence of leading a training program."
+      }
+    ]
+  },
+  {
+    "title": "Spoken interview English",
+    "tags": [
+      "interview english",
+      "spoken english",
+      "english",
+      "fluency",
+      "explain simply",
+      "clarifying questions",
+      "concise answers"
+    ],
+    "brief": "Practise short spoken answers about a fictional missing-pin investigation. Pause between sentences and keep claims accurate.",
+    "turns": [
+      {
+        "label": "Open simply",
+        "q": "Explain a missing pin to a recruiter in two sentences.",
+        "cues": [
+          "Say what a pin connects.",
+          "Explain what was missing.",
+          "Describe why the team cared."
+        ],
+        "probe": "Can you say it again without abbreviations?",
+        "trap": "Several unexplained acronyms can lose the listener."
+      },
+      {
+        "label": "Clarify the question",
+        "q": "I ask whether you verified the fix. What could you ask me first?",
+        "cues": [
+          "Identify the ambiguous scope.",
+          "Offer two plausible meanings.",
+          "Ask one short question."
+        ],
+        "probe": "How would you distinguish a sample rerun from full qualification?",
+        "trap": "A quick yes can imply broader testing than you performed."
+      },
+      {
+        "label": "Use precise verbs",
+        "q": "Your mentor changed the map and you reran a test. How would you say that?",
+        "cues": [
+          "Name who made the change.",
+          "Use “I reran” for your action.",
+          "State the observed result if known."
+        ],
+        "probe": "Can you keep both roles clear in one sentence?",
+        "trap": "“I fixed it” may give the wrong impression."
+      },
+      {
+        "label": "Recover gracefully",
+        "q": "You cannot recall the exact layer number. How do you continue?",
+        "cues": [
+          "Say what you cannot recall.",
+          "Explain the layer’s purpose.",
+          "Describe where you would verify it."
+        ],
+        "probe": "What if I press you for a guess?",
+        "trap": "Invented precision distracts from sound reasoning."
+      },
+      {
+        "label": "Close briefly",
+        "q": "You have fifteen seconds left. What is your final answer?",
+        "cues": [
+          "Lead with the result or status.",
+          "Give one supporting observation.",
+          "State one remaining limitation."
+        ],
+        "probe": "Which detail would you save for a follow-up?",
+        "trap": "A rushed list of steps can bury the conclusion."
+      }
+    ]
+  }
+]

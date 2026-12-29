@@ -1,0 +1,17 @@
+.rubric-row51,.focus54,.timing54,.draft54,#result54:not(:empty){display:grid;gap:8px;min-width:0}
+.rubric-row51{padding-block:12px;border-bottom:1px solid var(--border)}
+.rubric-row51 .desk-top,.focus54 .desk-top{gap:10px;flex-wrap:wrap;align-items:center}
+.rubric-row51 .desk-top span{white-space:nowrap;color:var(--accent-text);font-variant-numeric:tabular-nums}
+.rubric-row51 progress{width:100%;height:6px}
+.rubric-row51 p,.focus54 p,.timing54 p{font-size:.91rem;line-height:1.5;margin:0;overflow-wrap:anywhere}
+.focus54{border-radius:17px;border:1px solid var(--border);background:var(--soft);padding:14px 16px;margin-block:10px}
+.focus54 .fold,.timing54 .actions{margin:0}
+.vox-panel .fold summary,.focus54 .fold summary{font-weight:650;color:var(--accent-text);cursor:pointer;overflow-wrap:anywhere}
+.vox-panel .timing54 .actions{flex-wrap:wrap}
+.timing54 .btn{font-variant-numeric:tabular-nums}
+#result54{margin-top:8px;overflow-wrap:anywhere}
+.draft54{font-weight:650}
+#draft54{display:block;resize:vertical;width:100%;max-width:100%;line-height:1.5;font-weight:400}
+#result54 h3{margin:0}
+#result54>.v42-block .fold,.vox-panel .fold,.focus54 .fold{min-width:0;overflow-wrap:anywhere}
+@media(max-width:540px){.rubric-row51{gap:6px}.focus54{padding:12px}.timing54 .btn{font-size:.84rem}}
